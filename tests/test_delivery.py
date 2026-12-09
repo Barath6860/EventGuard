@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.database import get_session
 from backend.app.event_schemas import EventSubmission
-from backend.app.models import Event
+from backend.app.models import DeliveryAttempt, Event
 from backend.worker import delivery
 from receiver.main import app
 from receiver.models import Order, ProcessedEvent
@@ -72,6 +72,7 @@ def payment(database_engine):
         with Session(database_engine) as session:
             session.execute(delete(Order).where(Order.source == event.source))
             session.execute(delete(ProcessedEvent).where(ProcessedEvent.source == event.source))
+            session.execute(delete(DeliveryAttempt).where(DeliveryAttempt.event_id == event_id))
             session.execute(delete(Event).where(Event.id == event_id))
             session.commit()
 
@@ -128,7 +129,7 @@ def test_order_conflict_rolls_back_new_processed_key(database_engine, receiver_p
         assert session.get_one(Order, event.payload["order_id"]).event_key == event.event_key
 
 
-def test_delivery_deadline_leaves_event_pending(database_engine, payment, monkeypatch):
+def test_delivery_deadline_records_failure(database_engine, payment, monkeypatch):
     _, event_id = payment
     async_client = httpx.AsyncClient
 
@@ -146,10 +147,10 @@ def test_delivery_deadline_leaves_event_pending(database_engine, payment, monkey
         delivery.deliver_event(event_id, database_engine, 8001)
 
     with Session(database_engine) as session:
-        assert session.get_one(Event, event_id).status == "PENDING"
+        assert session.get_one(Event, event_id).status == "FAILED"
 
 
-def test_wrong_confirmation_leaves_event_pending(database_engine, payment, monkeypatch):
+def test_wrong_confirmation_records_failure(database_engine, payment, monkeypatch):
     _, event_id = payment
     async_client = httpx.AsyncClient
     transport = httpx.MockTransport(
@@ -163,4 +164,4 @@ def test_wrong_confirmation_leaves_event_pending(database_engine, payment, monke
         delivery.deliver_event(event_id, database_engine, 8001)
 
     with Session(database_engine) as session:
-        assert session.get_one(Event, event_id).status == "PENDING"
+        assert session.get_one(Event, event_id).status == "FAILED"

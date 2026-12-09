@@ -1,0 +1,65 @@
+import argparse
+import logging
+import time
+
+from sqlalchemy import Engine
+from sqlalchemy.exc import SQLAlchemyError
+
+from backend.app.database import DEVELOPMENT_DATABASE, TEST_DATABASE, create_database_engine
+from backend.worker.delivery import DeliveryError, process_claim
+from backend.worker.queue import claim_due_event, recover_expired_lease
+
+
+POLL_INTERVAL_SECONDS = 1
+logger = logging.getLogger(__name__)
+
+
+def run_once(database_engine: Engine, receiver_port: int) -> bool:
+    recovered_id = recover_expired_lease(database_engine)
+    if recovered_id is not None:
+        logger.info("Reconciled expired lease event_id=%s", recovered_id)
+
+    claim = claim_due_event(database_engine)
+    if claim is None:
+        return recovered_id is not None
+
+    logger.info("Claimed event_id=%s attempt=%s", claim.event_id, claim.attempt_no)
+    try:
+        process_claim(claim, database_engine, receiver_port)
+    except DeliveryError as error:
+        logger.warning("event_id=%s attempt=%s result=%s", claim.event_id, claim.attempt_no, error)
+    else:
+        logger.info("Delivered event_id=%s attempt=%s", claim.event_id, claim.attempt_no)
+    return True
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Poll the EventGuard queue and deliver due events.")
+    parser.add_argument("--receiver-port", type=int, default=8001)
+    parser.add_argument("--database", choices=[DEVELOPMENT_DATABASE, TEST_DATABASE], default=DEVELOPMENT_DATABASE)
+    args = parser.parse_args()
+    if not 1 <= args.receiver_port <= 65535:
+        parser.error("--receiver-port must be between 1 and 65535.")
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    database_engine = create_database_engine(args.database)
+    logger.info("EventGuard worker started database=%s", args.database)
+    try:
+        while True:
+            try:
+                did_work = run_once(database_engine, args.receiver_port)
+            except SQLAlchemyError:
+                logger.warning("Database operation failed. Waiting before polling again.")
+                did_work = False
+
+            if not did_work:
+                time.sleep(POLL_INTERVAL_SECONDS)
+    except KeyboardInterrupt:
+        logger.info("EventGuard worker stopped")
+    finally:
+        database_engine.dispose()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

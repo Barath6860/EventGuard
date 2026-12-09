@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestones 1–5 are verified. Milestones 6–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1–6 are verified. Milestones 7–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -85,3 +85,15 @@ Suggested grouping: week 1 environment/intake; week 2 persistence/delivery; week
 - **Live evidence.** Intake returned 202 and PENDING for EG-M5-f94963de, ID 460080fc-812f-45be-bfe2-e4df86f411aa. Two runs of .venv/Scripts/python.exe -m backend.worker.delivery returned the same confirmation for ORD-M5-f94963de. Direct repeat returned HTTP 200 and changing only the amount returned HTTP 409. A PostgreSQL join returned one DELIVERED event, processed receipt, and CONFIRMED order for 2000 INR. The synthetic row remains in eventguard_dev for inspection.
 - **Learning checkpoint.** Trace the two transactions and the HTTP boundary. Resend the same event with its original idempotency key, then change the amount under that key and inspect the original order.
 - **Approval.** The student approved Milestone 5. Milestone 6 requires separate explicit approval.
+
+## Milestone 6 — Durable worker and attempt history
+
+- **Date and status.** 9 December 2026. Verified. Milestone 5 was reviewed for sensitive and unrelated files and committed locally as d276a63.
+- **Implementation.** Added a one-second idle poll in backend.worker.worker. The queue code picks one due pending event in a short PostgreSQL transaction using FOR UPDATE SKIP LOCKED. It commits the new lease and STARTED attempt before calling the existing HTTPX transport. Finalization checks the event ID, attempt number, lease token, and database time under a row lock before writing the attempt and event result.
+- **Schema.** Migration 0003_worker_attempts added next_attempt_at, attempt_count, lease_token, lease_until, last_error, due-work and expiry indexes, and delivery_attempts. Each attempt has a unique event ID and attempt number, start and finish times, duration, HTTP status, outcome, and error type. Existing pending events were backfilled from created_at. The previous delivered event and its receiver order were preserved.
+- **Lifecycle.** The existing loopback receiver, stable source-scoped idempotency key, HTTP phase limits, 10-second overall deadline, and 4 KiB response cap are preserved. The worker leases an event for 30 seconds. Observed failures are terminal for this milestone. An expired claim records ABANDONED with unknown HTTP status and duration, and requeues the event only while there is room in its six-attempt budget.
+- **One-event command.** A pending event sent by the previous milestone's command now uses the same lease and attempt history as the worker. An observed failure therefore records FAILED. The one-event command can still check the receiver's saved result for an already delivered event as a diagnostic, separate from the scheduled queue history.
+- **Test evidence.** Alembic upgrade, current, and check passed in both EventGuard databases at revision 0003_worker_attempts. Running .venv/Scripts/python.exe -m pytest -q gave 25 passed in 10.27 seconds. Tests verified due times, row-lock skipping, a committed attempt and released lock before HTTP, stale completion rejection, abandonment, budget exhaustion, recorded HTTP failure, and a total deadline that covers a streaming response.
+- **Live evidence.** In eventguard_test, a separate sender process exited after the receiver confirmed an order and before recording the result. A fresh worker running without an event ID delivered an independent pending event, then waited for the full 30-second lease to expire and recovered the interrupted event. Its history was ABANDONED then DELIVERED, with one receiver order for that payment. Both test events and their related records were removed after verification.
+- **Learning checkpoint.** Explain the row lock, lease token, commit before HTTP, and why a receiver-side confirmation can exist when an attempt is abandoned.
+- **Approval.** The student approved Milestone 6. Milestone 7 requires separate explicit approval.

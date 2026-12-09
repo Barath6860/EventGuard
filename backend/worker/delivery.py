@@ -1,17 +1,19 @@
 import argparse
 import asyncio
 import sys
+from time import perf_counter
 from uuid import UUID
 
 import httpx
 from pydantic import ValidationError
-from sqlalchemy import Engine, update
+from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from backend.app.database import engine
 from backend.app.event_schemas import EventSubmission
 from backend.app.models import Event
+from backend.worker.queue import Claim, claim_due_event, finish_claim
 from receiver.schemas import OrderConfirmation, delivery_key
 
 
@@ -20,7 +22,12 @@ MAX_RESPONSE_BYTES = 4 * 1024
 
 
 class DeliveryError(Exception):
-    pass
+    def __init__(
+        self, message: str, *, error_type: str = "delivery_error", http_status: int | None = None
+    ):
+        super().__init__(message)
+        self.error_type = error_type
+        self.http_status = http_status
 
 
 async def send_to_receiver(event: EventSubmission, port: int) -> OrderConfirmation:
@@ -28,6 +35,7 @@ async def send_to_receiver(event: EventSubmission, port: int) -> OrderConfirmati
         "Idempotency-Key": delivery_key(event.source, event.event_key),
         "Accept-Encoding": "identity",
     }
+    http_status = None
     try:
         async with asyncio.timeout(HTTP_DEADLINE_SECONDS):
             async with httpx.AsyncClient(
@@ -39,46 +47,94 @@ async def send_to_receiver(event: EventSubmission, port: int) -> OrderConfirmati
                     "POST", f"http://127.0.0.1:{port}/demo/receive",
                     json=event.model_dump(), headers=headers,
                 ) as response:
-                    if response.status_code != 200:
-                        raise DeliveryError(f"Receiver returned HTTP {response.status_code}.")
+                    http_status = response.status_code
+                    if http_status != 200:
+                        raise DeliveryError(
+                            f"Receiver returned HTTP {http_status}.",
+                            error_type="http_error",
+                            http_status=http_status,
+                        )
 
                     body = bytearray()
                     async for chunk in response.aiter_bytes():
                         if len(body) + len(chunk) > MAX_RESPONSE_BYTES:
-                            raise DeliveryError("Receiver response exceeded 4 KiB.")
+                            raise DeliveryError(
+                                "Receiver response exceeded 4 KiB.",
+                                error_type="invalid_response",
+                                http_status=http_status,
+                            )
                         body.extend(chunk)
 
                     result = OrderConfirmation.model_validate_json(body)
                     expected_order_id = event.payload.get("order_id")
                     if not isinstance(expected_order_id, str) or result.order_id != expected_order_id.strip():
-                        raise DeliveryError("Receiver confirmed a different order.")
+                        raise DeliveryError(
+                            "Receiver confirmed a different order.",
+                            error_type="invalid_response",
+                            http_status=http_status,
+                        )
                     return result
     except (TimeoutError, httpx.TimeoutException) as error:
-        raise DeliveryError("Delivery timed out.") from error
+        raise DeliveryError(
+            "Delivery timed out.", error_type="timeout", http_status=http_status
+        ) from error
     except httpx.HTTPError as error:
-        raise DeliveryError("Could not complete the HTTP request to the receiver.") from error
+        raise DeliveryError(
+            "Could not complete the HTTP request to the receiver.",
+            error_type="transport_error",
+            http_status=http_status,
+        ) from error
     except ValidationError as error:
-        raise DeliveryError("Receiver returned an invalid confirmation.") from error
+        raise DeliveryError(
+            "Receiver returned an invalid confirmation.",
+            error_type="invalid_response",
+            http_status=http_status,
+        ) from error
+
+
+def process_claim(claim: Claim, database_engine: Engine, receiver_port: int) -> OrderConfirmation:
+    result = None
+    failure = None
+    started = perf_counter()
+    try:
+        submission = EventSubmission.model_validate(claim.submission)
+        result = asyncio.run(send_to_receiver(submission, receiver_port))
+    except ValidationError:
+        failure = DeliveryError("Stored event is invalid.", error_type="invalid_event")
+    except DeliveryError as error:
+        failure = error
+
+    duration_ms = round((perf_counter() - started) * 1000)
+    saved = finish_claim(
+        database_engine,
+        claim,
+        duration_ms=duration_ms,
+        http_status=200 if failure is None else failure.http_status,
+        error_type=None if failure is None else failure.error_type,
+        error_message=None if failure is None else str(failure),
+    )
+    if not saved:
+        raise DeliveryError("Result discarded because the delivery lease is no longer valid.")
+    if failure is not None:
+        raise failure
+    return result
 
 
 def deliver_event(event_id: UUID, database_engine: Engine, receiver_port: int) -> OrderConfirmation:
+    claim = claim_due_event(database_engine, event_id)
+    if claim is not None:
+        return process_claim(claim, database_engine, receiver_port)
+
     with Session(database_engine) as session:
         event = session.get(Event, event_id)
         if event is None:
             raise DeliveryError("Event ID was not found.")
-        if event.status not in ("PENDING", "DELIVERED"):
-            raise DeliveryError(f"Cannot send an event with status {event.status}.")
+        if event.status != "DELIVERED":
+            raise DeliveryError(f"Event is not available for delivery. Current status: {event.status}.")
         submission = EventSubmission.model_validate(event, from_attributes=True)
 
-    result = asyncio.run(send_to_receiver(submission, receiver_port))
-
-    with Session(database_engine) as session:
-        session.execute(
-            update(Event).where(Event.id == event_id, Event.status == "PENDING").values(status="DELIVERED")
-        )
-        session.commit()
-
-    return result
+    # The previous milestone's delivered-event diagnostic only checks the receiver's saved result.
+    return asyncio.run(send_to_receiver(submission, receiver_port))
 
 
 def main() -> int:
