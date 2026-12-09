@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestones 1 and 2 are verified. Milestones 3–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1–3 are verified. Milestones 4–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -54,3 +54,13 @@ Suggested grouping: week 1 environment/intake; week 2 persistence/delivery; week
 - **Live verification.** Ran Uvicorn on loopback. GET /health returned 200 and {"status":"ok"}. GET /docs returned 200 and Swagger UI HTML. GET /openapi.json returned 200 and documented HealthResponse for GET /health.
 - **Learning checkpoint.** Explain how a request reaches the route function, how the model becomes JSON, and what this health check verifies. Practice by adding a service field and updating the test.
 - **Approval.** The student approved Milestone 2. Milestone 3 requires separate explicit approval.
+
+## Milestone 3 — PostgreSQL and SQLAlchemy
+
+- **Date and status.** 9 December 2026. Verified. The student also confirmed their Milestone 2 Swagger check, and Milestone 2 was committed locally as 18f26a0.
+- **Implementation.** Added the local SQLAlchemy connection, Event model, Alembic configuration and migration 0001_create_events, and PostgreSQL integration tests. The connection uses local pgpass authentication and accepts only eventguard_dev or eventguard_test.
+- **Schema.** The events table has a UUID primary key, source, event key, event type, JSONB payload, payload hash, PENDING default status, and timezone-aware creation and update timestamps. The SQLAlchemy connection returns UTC timestamps. PostgreSQL enforces a unique source and event key pair. Worker fields will be added with the worker milestones.
+- **Migration evidence.** Ran .venv/Scripts/python.exe -m alembic upgrade head, current, and check with EVENTGUARD_DB set separately to eventguard_dev and eventguard_test. Both databases reported 0001_create_events at head, and Alembic found no pending schema differences. Direct psql inspection confirmed the columns and both constraints.
+- **Test evidence.** Ran .venv/Scripts/python.exe -m pytest -q. Four tests passed in 1.44 seconds. The checks covered the health endpoint, commit and read from a new session, JSONB and UTC values, duplicate-key rejection with rollback, and rejection of an unrelated database name. The fixture removed its own rows. Direct verification found zero development events and zero rows from the test fixture.
+- **Learning checkpoint.** Explain models, migrations, sessions, and the composite unique constraint. Explore public.events and public.alembic_version in pgAdmin.
+- **Approval.** The student approved Milestone 3. Milestone 4 requires separate explicit approval.
