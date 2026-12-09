@@ -1,0 +1,47 @@
+# EventGuard implementation roadmap
+
+Milestone 1 is verified. Milestones 2–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+
+| # | Milestone | Acceptance / learning checkpoint |
+|---|---|---|
+| 1 | Environment setup and folder structure | Verify Python, Node/npm, PostgreSQL, Git; create venv and minimal folders; explain each tool. |
+| 2 | FastAPI backend skeleton | Health endpoint works, Swagger opens; explain request/response and validation. |
+| 3 | PostgreSQL and SQLAlchemy | Persist event schema with unique constraints; verify database connection and commit. |
+| 4 | Source and event intake | Simulate payment notification; validate and return 202 only after durable insert; deduplicate intake. |
+| 5 | Receiver and basic delivery | One successful local end-to-end event through HTTPX; explain stable key and receiver contract. |
+| 6 | Worker, scheduling and logging | Persist attempts, due times and leases; test pending work and restart behaviour. |
+| 7 | Fault simulator | Normal, temporary 503, permanent 400, slow response and commit-before-timeout modes. |
+| 8 | Retry mechanism | Classify outcomes; enforce finite attempt budget; show recovery and terminal failure. |
+| 9 | Exponential backoff and jitter | Persist next attempt time; test nominal delay, cap, jitter and Retry-After policy. |
+| 10 | Receiver idempotency | Atomic unique key and business transaction; ambiguous timeout and concurrent duplicate tests. Ensure safe receiver behaviour before enabling repeated side effects in demos. |
+| 11 | Metric aggregation and dataset | Fixed windows, correct denominators, normal and injected fault runs, separate evaluation labels. |
+| 12 | Isolation Forest | Train, validate, score held-out windows; record threshold/version and compare fixed rules. |
+| 13 | Alerts and monitoring APIs | Return event details, metrics and anomaly evidence; no fabricated alerts. |
+| 14 | Basic React dashboard | Components, state, fetch, effects, tables, loading/error states, simple charts. |
+| 15 | Frontend-backend integration | Configure CORS, test polling, filters and local demo controls; optional safe manual replay. |
+| 16 | Integration testing and experiments | Verify full scenarios, recovery rate, duplicates, latency, throughput, ML precision/recall/F1 and detection delay. |
+| 17 | Docker Compose and reproducible setup | Local services start from documented commands with test credentials and persistent database. |
+| 18 | Documentation and viva | README, architecture, actual results, limitations, demo script and interview questions; student can explain and change code. |
+
+Suggested grouping: week 1 environment/intake; week 2 persistence/delivery; week 3 recovery/idempotency; week 4 metrics/ML; week 5 dashboard; week 6 evaluation/deployment. This is an indicative schedule only, not a deadline. Prioritize correctness and understanding over speed.
+
+## Milestone log template
+- Milestone and date:
+- Status (not started / in progress / verified):
+- Files changed and why:
+- Commands and actual test results:
+- Design decisions / assumptions:
+- Student understanding questions and practice task:
+- Blockers and next step:
+- Student approval to continue:
+
+## Milestone 1 — Environment setup and folder structure
+
+- **Date and status.** 9 December 2026. Verified.
+- **Workspace setup.** Copied `PROJECT.md`, `AGENTS.md`, and this roadmap into the repository. Added `.gitignore`, created `.venv/`, and used `.gitkeep` to preserve the empty `backend/app/` and `tests/` directories in Git.
+- **Tool checks.** The venv interpreter reported Python 3.13.14. Node reported 24.13.0, npm 11.6.2, Git 2.53.0, and the PostgreSQL client 18.3. `git check-ignore -v -- .venv/Scripts/python.exe .env .env.local pgpass.conf` matched all four paths. `.env.example` remained eligible for tracking.
+- **Python compatibility.** Installed Windows wheels into the venv. `python -m pip check` reported `No broken requirements found.` The interpreter imported FastAPI 0.166.0, Uvicorn 0.56.0, Pydantic 2.14.4, SQLAlchemy 2.1.10, Psycopg 3.3.10 with its binary wheel, HTTPX 0.29.0, Alembic 1.20.1, pytest 9.2.0, scikit-learn 1.9.1, pandas 3.1.2, and NumPy 2.5.5.
+- **Database checks.** Used the approved local PostgreSQL 18.3 instance on port 5432. Created only `eventguard_dev` and `eventguard_test` after confirming both were absent. The query `SELECT 1, current_database(), inet_server_port()` returned `1|eventguard_dev|5432` and `1|eventguard_test|5432` through psql. Psycopg returned the same values through the project venv. The report contains no credentials.
+- **Relocation check.** Continued from the repository at Downloads/Desktop/EventGuard. Rebuilt the copied virtual environment because its pip launcher referenced the old folder. Verified the new interpreter path, all 39 package versions from pip freeze, all 11 planned imports, and pip check. Both databases returned their expected names on port 5432 through psql and Psycopg.
+- **Learning checkpoint.** The student reviewed the milestone and confirmed their understanding.
+- **Approval.** The student approved this milestone and the revised plan. Milestone 2 requires separate explicit approval.
