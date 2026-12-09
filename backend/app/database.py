@@ -1,4 +1,7 @@
+from collections.abc import Iterator
+
 from sqlalchemy import URL, Engine, create_engine
+from sqlalchemy.orm import Session
 
 
 DEVELOPMENT_DATABASE = "eventguard_dev"
@@ -17,4 +20,16 @@ def create_database_engine(database: str = DEVELOPMENT_DATABASE) -> Engine:
         port=5432,
         database=database,
     )
-    return create_engine(url, connect_args={"connect_timeout": 5, "options": "-c timezone=UTC"})
+    return create_engine(
+        url,
+        isolation_level="READ COMMITTED",
+        connect_args={"connect_timeout": 5, "options": "-c timezone=UTC"},
+    )
+
+
+engine = create_database_engine()
+
+
+def get_session() -> Iterator[Session]:
+    with Session(engine) as session:
+        yield session

@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestones 1–3 are verified. Milestones 4–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1–4 are verified. Milestones 5–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -64,3 +64,13 @@ Suggested grouping: week 1 environment/intake; week 2 persistence/delivery; week
 - **Test evidence.** Ran .venv/Scripts/python.exe -m pytest -q. Four tests passed in 1.44 seconds. The checks covered the health endpoint, commit and read from a new session, JSONB and UTC values, duplicate-key rejection with rollback, and rejection of an unrelated database name. The fixture removed its own rows. Direct verification found zero development events and zero rows from the test fixture.
 - **Learning checkpoint.** Explain models, migrations, sessions, and the composite unique constraint. Explore public.events and public.alembic_version in pgAdmin.
 - **Approval.** The student approved Milestone 3. Milestone 4 requires separate explicit approval.
+
+## Milestone 4 — Event intake and payment source
+
+- **Date and status.** 9 December 2026. Verified. Milestone 3 was committed locally as e19c6c9 after reviewing the staged file list and scanning its contents for credentials.
+- **Implementation.** Added POST /events, a one-session-per-request dependency, the request and response models, and the loopback payment simulator in source/payment.py. The intake accepts a JSON object with nonblank event labels of up to 128 characters and caps the normalized payload at 64 KiB.
+- **Deduplication.** Hash sorted-key UTF-8 JSON with SHA-256. PostgreSQL uses its existing unique source and event key constraint to resolve concurrent inserts. A repeated type and payload returns the original ID and current status. A different type or payload returns 409 and keeps the original row. The insert branch commits before returning 202.
+- **Test evidence.** Ran .venv/Scripts/python.exe -m pytest -q. Fourteen tests passed in 1.68 seconds. Covered accepted intake, invalid fields and payloads, reordered JSON keys, conflicting payloads and types, concurrent duplicate submissions, and rollback after a simulated commit failure. Verified the test fixture left zero Milestone 4 rows.
+- **Live evidence.** Verified Swagger and OpenAPI on loopback. The simulator sent and resent key EG-M4-fb34a5bc. Both requests returned 202 with ID b13ea5e4-88cb-4add-b076-2779810bb52a. A changed amount returned 409 and a blank event key returned 422. One synthetic row remains in eventguard_dev for inspection with status PENDING and amount 2000 INR.
+- **Learning checkpoint.** Explain why the commit precedes the HTTP response, how the database resolves concurrent duplicates, and why the payload hash uses sorted object keys. Practice resending and then changing the payload under the same key.
+- **Approval.** The student approved Milestone 4. Milestone 5 requires separate explicit approval.
