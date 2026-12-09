@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestone 1 is verified. Milestones 2–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1 and 2 are verified. Milestones 3–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -45,3 +45,12 @@ Suggested grouping: week 1 environment/intake; week 2 persistence/delivery; week
 - **Relocation check.** Continued from the repository at Downloads/Desktop/EventGuard. Rebuilt the copied virtual environment because its pip launcher referenced the old folder. Verified the new interpreter path, all 39 package versions from pip freeze, all 11 planned imports, and pip check. Both databases returned their expected names on port 5432 through psql and Psycopg.
 - **Learning checkpoint.** The student reviewed the milestone and confirmed their understanding.
 - **Approval.** The student approved this milestone and the revised plan. Milestone 2 requires separate explicit approval.
+
+## Milestone 2 — FastAPI backend skeleton
+
+- **Date and status.** 9 December 2026. Verified.
+- **Implementation.** Created the FastAPI app and GET /health handler in backend/app/main.py. The Pydantic HealthResponse model defines one field with the value "ok". This endpoint verifies the API request path and documents its response in OpenAPI.
+- **Tests.** Ran .venv/Scripts/python.exe -m pytest -q and got 1 passed in 0.45s. The test uses HTTPX ASGITransport to send a request to the app in process. This uses the installed HTTPX package without the warning emitted by Starlette's TestClient integration.
+- **Live verification.** Ran Uvicorn on loopback. GET /health returned 200 and {"status":"ok"}. GET /docs returned 200 and Swagger UI HTML. GET /openapi.json returned 200 and documented HealthResponse for GET /health.
+- **Learning checkpoint.** Explain how a request reaches the route function, how the model becomes JSON, and what this health check verifies. Practice by adding a service field and updating the test.
+- **Approval.** The student approved Milestone 2. Milestone 3 requires separate explicit approval.
