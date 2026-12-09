@@ -1,16 +1,11 @@
 import asyncio
-import socket
-import threading
-import time
 from uuid import uuid4
 
 import httpx
 import pytest
-import uvicorn
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from backend.app.database import get_session
 from backend.app.event_schemas import EventSubmission
 from backend.app.models import DeliveryAttempt, Event
 from backend.worker import delivery
@@ -20,31 +15,9 @@ from receiver.schemas import delivery_key
 
 
 @pytest.fixture
-def receiver_port(database_engine):
-    def test_session():
-        with Session(database_engine) as session:
-            yield session
-
-    app.dependency_overrides[get_session] = test_session
-    try:
-        with socket.socket() as listener:
-            listener.bind(("127.0.0.1", 0))
-            server = uvicorn.Server(uvicorn.Config(app, log_level="error", ws="none"))
-            thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
-            thread.start()
-            try:
-                for _ in range(30):
-                    if server.started:
-                        break
-                    time.sleep(0.1)
-                assert server.started, "Receiver did not start."
-                yield listener.getsockname()[1]
-            finally:
-                server.should_exit = True
-                thread.join(5)
-                assert not thread.is_alive(), "Receiver did not stop."
-    finally:
-        del app.dependency_overrides[get_session]
+def receiver_port(live_receiver):
+    with live_receiver(app) as port:
+        yield port
 
 
 @pytest.fixture

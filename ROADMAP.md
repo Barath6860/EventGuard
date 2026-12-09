@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestones 1–6 are verified. Milestones 7–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1–7 are verified. Milestones 8–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -97,3 +97,14 @@ Suggested grouping: week 1 environment/intake; week 2 persistence/delivery; week
 - **Live evidence.** In eventguard_test, a separate sender process exited after the receiver confirmed an order and before recording the result. A fresh worker running without an event ID delivered an independent pending event, then waited for the full 30-second lease to expire and recovered the interrupted event. Its history was ABANDONED then DELIVERED, with one receiver order for that payment. Both test events and their related records were removed after verification.
 - **Learning checkpoint.** Explain the row lock, lease token, commit before HTTP, and why a receiver-side confirmation can exist when an attempt is abandoned.
 - **Approval.** The student approved Milestone 6. Milestone 7 requires separate explicit approval.
+
+## Milestone 7 — Local fault simulator
+
+- **Date and status.** 10 December 2026. Verified. Milestone 6 was committed locally as 2ac01c3 after reviewing the eight staged files and checking for credentials and unrelated content.
+- **Implementation.** receiver/faults.py provides one active, in-memory configuration. The receiver registers POST /demo/fault-mode only with EVENTGUARD_DEMO_FAULTS=1. The endpoint accepts loopback clients and each active fault targets a specific source and event key. POST with mode normal resets it. A receiver restart also resets it.
+- **Modes.** normal confirms normally. unavailable returns HTTP 503 and bad_request returns HTTP 400. rate_limit returns HTTP 429 and defaults to Retry-After 5. The 429 and 503 modes accept explicit nonnegative seconds up to 86400 or an HTTP date. slow waits two seconds before confirmation. timeout waits six seconds and leaves the order unconfirmed. post_commit_timeout commits confirmation and then waits six seconds on the first successful receipt, while matching duplicates return the saved confirmation promptly.
+- **Safety and scope.** Sleeps happen outside the receiver transaction. It still commits the key, order, and saved result atomically. The worker keeps its existing timeouts, lease, and outcomes. It records the observed status, duration, outcome, and error type in delivery_attempts and a readable error in events.last_error. No schema migration was needed. Both databases remain at 0003_worker_attempts.
+- **Automated evidence.** Ran .venv/Scripts/python.exe -m pytest -q. All 37 tests passed in 67.74 seconds. Verified all seven modes through PostgreSQL and loopback HTTP, attempt history, reset and targeting, seconds and HTTP-date Retry-After, default-off and remote access checks, and a successful duplicate receipt after a post-commit timeout.
+- **Live evidence.** Against the receiver and worker in eventguard_test, normal recorded DELIVERED, HTTP 200, 253 ms, one order. Outage recorded FAILED, HTTP 503, 280 ms, zero orders. Slow recorded DELIVERED, HTTP 200, 3129 ms, one order. Pre-commit timeout recorded FAILED, no HTTP status, 6491 ms, zero orders. Post-commit timeout recorded FAILED, no HTTP status, 6156 ms, one order after a successful direct repeat. Verification rows were cleaned up.
+- **Learning checkpoint.** Compare the two timeout cases in pgAdmin. Set rate_limit for a fresh payment, inspect Retry-After on a direct receiver request, reset normal, and compare a new payment.
+- **Approval.** The student approved Milestone 7. Milestone 8 requires separate explicit approval.
