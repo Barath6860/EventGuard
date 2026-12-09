@@ -1,5 +1,3 @@
-import hashlib
-import json
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -9,26 +7,12 @@ from sqlalchemy.exc import DataError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from backend.app.database import get_session
+from backend.app.event_payload import payload_hash
 from backend.app.event_schemas import EventAccepted, EventSubmission
 from backend.app.models import Event
 
 
-MAX_PAYLOAD_BYTES = 64 * 1024
 router = APIRouter()
-
-
-def payload_hash(event: EventSubmission) -> str:
-    try:
-        encoded = json.dumps(
-            event.payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
-        ).encode("utf-8")
-    except ValueError as error:
-        raise HTTPException(422, "Payload must contain valid JSON values.") from error
-
-    if len(encoded) > MAX_PAYLOAD_BYTES:
-        raise HTTPException(422, "Payload must be at most 64 KiB when encoded as JSON.")
-
-    return hashlib.sha256(encoded).hexdigest()
 
 
 @router.post(

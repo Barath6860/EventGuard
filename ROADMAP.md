@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestones 1–4 are verified. Milestones 5–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1–5 are verified. Milestones 6–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -74,3 +74,14 @@ Suggested grouping: week 1 environment/intake; week 2 persistence/delivery; week
 - **Live evidence.** Verified Swagger and OpenAPI on loopback. The simulator sent and resent key EG-M4-fb34a5bc. Both requests returned 202 with ID b13ea5e4-88cb-4add-b076-2779810bb52a. A changed amount returned 409 and a blank event key returned 422. One synthetic row remains in eventguard_dev for inspection with status PENDING and amount 2000 INR.
 - **Learning checkpoint.** Explain why the commit precedes the HTTP response, how the database resolves concurrent duplicates, and why the payload hash uses sorted object keys. Practice resending and then changing the payload under the same key.
 - **Approval.** The student approved Milestone 4. Milestone 5 requires separate explicit approval.
+
+## Milestone 5 — Safe receiver and basic event delivery
+
+- **Date and status.** 9 December 2026. Verified. The student confirmed Milestone 4 through Swagger, Postman, and pgAdmin. Its nine reviewed files were scanned and committed locally as 6239358.
+- **Implementation.** Added POST /demo/receive on a separate loopback FastAPI service, receiver schema models and migration 0002_receiver_orders, shared payload fingerprinting, and a one-event command at backend.worker.delivery. The command holds no database transaction during HTTP. It updates PENDING to DELIVERED after HTTP 200 with a valid confirmation for the expected order.
+- **Receiver data.** receiver.processed_events stores a unique source and event key pair, event type, payload hash, processing time, and saved result. receiver.orders stores the confirmed order, amount, currency, and a reference to its processed event. One transaction commits the claim, order, and result. A matching repeat returns the saved result. A different payload under the same key or an independently claimed order returns 409.
+- **Delivery boundary.** A stable ASCII Idempotency-Key is derived from the source and event key. The destination is loopback with configurable port. HTTPX disables redirects and environment proxies. A 10-second end-to-end deadline covers connection, send, receive, and validation, with per-phase timeouts and a 4 KiB response cap. A failed attempt leaves the event state unchanged. This milestone uses a one-event command for the smoke test.
+- **Test evidence.** Alembic upgrade, current, and check passed in both EventGuard databases at revision 0002_receiver_orders. Running .venv/Scripts/python.exe -m pytest -q gave 19 passed in 11.80 seconds. The new tests covered delivery and repeat, payload conflict, rollback of a new key after an order conflict, the delivery deadline, and a mismatched confirmation. The delivery fixtures left zero test rows.
+- **Live evidence.** Intake returned 202 and PENDING for EG-M5-f94963de, ID 460080fc-812f-45be-bfe2-e4df86f411aa. Two runs of .venv/Scripts/python.exe -m backend.worker.delivery returned the same confirmation for ORD-M5-f94963de. Direct repeat returned HTTP 200 and changing only the amount returned HTTP 409. A PostgreSQL join returned one DELIVERED event, processed receipt, and CONFIRMED order for 2000 INR. The synthetic row remains in eventguard_dev for inspection.
+- **Learning checkpoint.** Trace the two transactions and the HTTP boundary. Resend the same event with its original idempotency key, then change the amount under that key and inspect the original order.
+- **Approval.** The student approved Milestone 5. Milestone 6 requires separate explicit approval.

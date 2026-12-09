@@ -4,7 +4,11 @@ from alembic import context
 from sqlalchemy import text
 
 from backend.app.database import DEVELOPMENT_DATABASE, create_database_engine
-from backend.app.models import Base
+from receiver.models import Base
+
+
+def include_name(name, type_, parent_names):
+    return type_ != "schema" or name in (None, "receiver")
 
 
 def run_migrations() -> None:
@@ -16,7 +20,12 @@ def run_migrations() -> None:
                 raise RuntimeError("The PostgreSQL connection reached an unexpected database.")
             connection.commit()
 
-            context.configure(connection=connection, target_metadata=Base.metadata)
+            context.configure(
+                connection=connection,
+                target_metadata=Base.metadata,
+                include_schemas=True,
+                include_name=include_name,
+            )
             with context.begin_transaction():
                 context.run_migrations()
     finally:
