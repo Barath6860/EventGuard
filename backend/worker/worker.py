@@ -1,12 +1,14 @@
 import argparse
 import logging
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend.app.database import DEVELOPMENT_DATABASE, TEST_DATABASE, create_database_engine
 from backend.ml.aggregation import aggregate_closed_windows
+from backend.ml.scoring import score_completed_windows
 from backend.worker.delivery import DeliveryError, process_claim, receiver_url
 from backend.worker.queue import claim_due_event, recover_expired_lease
 from backend.worker.retry_policy import DEFAULT_RETRYABLE_HTTP_STATUSES
@@ -40,6 +42,12 @@ def run_once(
     return True
 
 
+def load_anomaly_model():
+    from backend.ml.anomaly_model import fit_model
+
+    return fit_model()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Poll the EventGuard queue and deliver due events.")
     parser.add_argument("--receiver-port", type=int, default=8001)
@@ -56,6 +64,9 @@ def main() -> int:
 
     database_engine = create_database_engine(args.database)
     logger.info("EventGuard worker started database=%s", args.database)
+    model_loader = ThreadPoolExecutor(max_workers=1)
+    model_future = model_loader.submit(load_anomaly_model)
+    model = None
     next_metrics_tick = time.monotonic() + METRICS_INTERVAL_SECONDS
     try:
         while True:
@@ -70,13 +81,32 @@ def main() -> int:
                     aggregate_closed_windows(database_engine)
                 except SQLAlchemyError:
                     logger.warning("Metric aggregation failed. Delivery polling will continue.")
-                next_metrics_tick = time.monotonic() + METRICS_INTERVAL_SECONDS
 
+                if model_future is not None and model_future.done():
+                    try:
+                        model = model_future.result()
+                        logger.info("Anomaly model ready version=%s", model.version)
+                    except Exception:
+                        model = None
+                        logger.warning("Anomaly model unavailable. Delivery and aggregation will continue.")
+                    model_future = None
+
+                if model is not None:
+                    try:
+                        score_completed_windows(database_engine, model)
+                    except Exception as error:
+                        logger.warning(
+                            "Anomaly scoring failed (%s). Delivery polling will continue.",
+                            type(error).__name__,
+                        )
+
+                next_metrics_tick = time.monotonic() + METRICS_INTERVAL_SECONDS
             if not did_work:
                 time.sleep(POLL_INTERVAL_SECONDS)
     except KeyboardInterrupt:
         logger.info("EventGuard worker stopped")
     finally:
+        model_loader.shutdown(wait=False, cancel_futures=True)
         database_engine.dispose()
     return 0
 

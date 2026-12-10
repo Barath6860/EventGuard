@@ -67,6 +67,7 @@ def test_worker_flag_controls_http_500(arguments, monkeypatch):
         raise KeyboardInterrupt
 
     monkeypatch.setattr(worker, "run_once", stop_after_reading_policy)
+    monkeypatch.setattr(worker, "load_anomaly_model", lambda: None)
     assert worker.main() == 0
     assert observed == [bool(arguments)]
 

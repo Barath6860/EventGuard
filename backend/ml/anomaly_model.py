@@ -1,0 +1,93 @@
+import hashlib
+import json
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+import sklearn
+from sklearn.ensemble import IsolationForest
+
+from backend.ml.metrics import FEATURE_COLUMNS
+from source.generate_dataset import dataset_rows
+
+
+DATASET_SEED = 42
+FEATURE_CONTRACT_VERSION = 1
+MODEL_PARAMETERS = {
+    "n_estimators": 100,
+    "max_samples": "auto",
+    "max_features": 1.0,
+    "contamination": "auto",
+    "random_state": 42,
+    "n_jobs": 1,
+}
+
+
+@dataclass(frozen=True)
+class AnomalyModel:
+    forest: IsolationForest
+    threshold: float
+    version: str
+    configuration: dict
+
+    def score(self, values) -> np.ndarray:
+        return self.forest.decision_function(np.asarray(values, dtype=np.float64))
+
+
+def load_split(split: str, seed: int) -> tuple[np.ndarray, pd.DataFrame]:
+    features, labels = zip(*dataset_rows(split, seed))
+    values = pd.DataFrame(features, columns=list(FEATURE_COLUMNS)).to_numpy(dtype=np.float64)
+    return values, pd.DataFrame(labels)
+
+
+def classification_metrics(actual: np.ndarray, detected: np.ndarray) -> dict:
+    tp = int(np.count_nonzero(actual & detected))
+    fp = int(np.count_nonzero(~actual & detected))
+    fn = int(np.count_nonzero(actual & ~detected))
+    return {
+        "true_positives": tp,
+        "false_positives": fp,
+        "missed_anomalies": fn,
+        "precision": tp / (tp + fp) if tp + fp else 0.0,
+        "recall": tp / (tp + fn) if tp + fn else 0.0,
+        "f1": 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else 0.0,
+    }
+
+
+def choose_threshold(validation_scores: np.ndarray, labels: np.ndarray) -> float:
+    candidates = np.r_[np.nextafter(validation_scores.min(), -np.inf), np.unique(validation_scores)]
+
+    def rank(threshold):
+        metrics = classification_metrics(labels, validation_scores <= threshold)
+        return -metrics["f1"], metrics["false_positives"], threshold
+
+    return float(min(candidates, key=rank))
+
+
+def fit_model(seed: int = DATASET_SEED) -> AnomalyModel:
+    training, _ = load_split("train", seed)
+    validation, validation_labels = load_split("validation", seed)
+    actual = validation_labels["is_anomaly"].to_numpy(dtype=bool)
+
+    forest = IsolationForest(**MODEL_PARAMETERS)
+    forest.fit(training)
+    threshold = choose_threshold(forest.decision_function(validation), actual)
+
+    configuration = {
+        "algorithm": "IsolationForest",
+        "feature_contract_version": FEATURE_CONTRACT_VERSION,
+        "feature_columns": FEATURE_COLUMNS,
+        "dataset_seed": seed,
+        "training_windows": len(training),
+        "validation_windows": len(validation),
+        "training_sha256": hashlib.sha256(training.astype("<f8").tobytes()).hexdigest(),
+        "validation_sha256": hashlib.sha256(
+            validation.astype("<f8").tobytes() + actual.tobytes()
+        ).hexdigest(),
+        "parameters": MODEL_PARAMETERS,
+        "sklearn_version": sklearn.__version__,
+        "numpy_version": np.__version__,
+        "threshold": threshold,
+    }
+    digest = hashlib.sha256(json.dumps(configuration, sort_keys=True).encode()).hexdigest()
+    return AnomalyModel(forest, threshold, f"if-{digest[:16]}", configuration)

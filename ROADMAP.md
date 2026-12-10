@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestones 1–11 are verified. Milestones 12–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1–12 are verified. Milestones 13–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -149,3 +149,78 @@ Suggested grouping: week 1 environment/intake; week 2 persistence/delivery; week
 - **Live periodic evidence.** Seeded known completed attempts in eventguard_test and ran the worker's usual periodic loop. Its first tick published four five-attempt windows. Normal recorded 0 percent errors and P95 250 ms. Failure spike recorded 60 percent errors, 20 percent retries, and P95 350 ms. Slow success recorded 0 percent errors and P95 2600 ms. Timeout spike recorded 40 percent errors, 40 percent timeouts, and P95 5300 ms. Test data was cleaned up.
 - **Learning checkpoint.** Compare observed and abandoned attempts, explain half-open windows, and inspect the feature and label files. Isolation Forest remains Milestone 12.
 - **Approval.** The student approved Milestone 11. Milestone 12 requires separate explicit approval.
+
+## Milestone 12 — Isolation Forest and baseline evaluation
+
+- **Date and status.** 10 December 2026. Verified. Milestone 11 was reviewed for credentials and unrelated files and committed locally as 07f1250.
+- **Model and evaluation.** Isolation Forest fits once at worker startup in the background using the 72 seed-42 normal windows. It uses all five features in their fixed order. The 180 validation windows select the cutoff and baseline thresholds by maximum F1, with fewer false positives winning ties. The 180 held-out windows from 15 independent runs, including 108 anomalous windows, are used for final evaluation. Alerting uses the Isolation Forest score. The baseline is evaluated separately.
+- **Configuration.** scikit-learn 1.9.1 and NumPy 2.5.5, 100 trees, max_samples auto (all 72 training rows), all five features, contamination auto, random_state 42, one fitting job. The decision score is score_samples minus the sklearn offset. Lower means more unusual. The validation cutoff is -0.03911712719232241, inclusive. Version if-3eed57f24e1005ca hashes the feature contract, dataset digests, model settings, libraries, and cutoff.
+- **Storage and worker.** Migration 0006_anomaly_scores added metric_windows.revision, anomaly_scores, and anomaly_alerts. Only closed windows with at least five observed attempts and all features present are scored. A bounded batch of at most ten runs on the existing five-second telemetry tick. A failed model load or scoring error leaves delivery and aggregation available. The database keeps one score per window and model version and one alert per score. Changed features trigger a rescore on the existing row. A refreshed normal result deactivates its old alert and retains the first detection timestamp.
+- **Automated evidence.** Alembic upgrade and schema checks succeeded in eventguard_dev and eventguard_test. Ran .venv/Scripts/python.exe -m pytest -q. All 110 tests passed in 107.50 seconds. Verified feature order, reproducibility, validation-only policy selection, open and sparse windows, refresh and deduplication, and model-unavailable operation. A real idle worker scored five seeded closed windows and skipped the four-attempt window. On restart the same version scored zero new rows and retained the original score IDs and alert times. The test records were cleaned up.
+- **Held-out evidence.** Isolation Forest precision 0.836538, recall 0.805556, F1 0.820755, 87 true positives, 17 false positives, 21 missed windows. Baseline precision 0.990826, recall 1.0, F1 0.995392, 108 true positives, one false positive, zero missed windows. The baseline flags P95 at least 300 ms, error rate at least 30 percent, or timeout rate at least 30 percent. Both detected all 12 abnormal runs. Offline median detection delay was 60 seconds for both, with a 60 to 300 second range for Isolation Forest and 60 seconds for every baseline detection. The baseline performed better on this synthetic dataset. Isolation Forest detected six of 27 slow-success windows and all 27 in each of the other three fault categories. Reproduce with .venv/Scripts/python.exe -m backend.ml.evaluate. The generated report includes per-scenario results.
+- **Live score example.** Normal -0.002887 and slow success 0.026731 were classified normal. Failure spike -0.120010, timeout spike -0.240075, and combined -0.250603 created active alerts. These are seeded synthetic window examples. Live delay can include time until the telemetry tick and model readiness.
+- **Verification handoff.** Automated verification is complete. The pre-commit rerun passed all 110 tests in 97.38 seconds. Student-side manual verification is pending.
+- **Approval.** The student approved Milestone 12. Milestone 13 requires separate explicit approval.
+
+## Notes to carry into the Milestone 18 interview guide
+
+### Delivery, duplicates and recovery
+
+- Intake validates the source, event key, event type, and JSON payload. It commits the event before returning 202. A repeated source and key with matching content gets the existing ID. Changed type or payload gets 409. The SHA-256 payload fingerprint uses sorted JSON keys.
+- The worker claims due work with a short PostgreSQL row lock and commits a STARTED attempt before sending HTTP. The 30-second lease has a unique token. Finalization checks the token, attempt number, and database time. The 10-second overall delivery deadline covers connect, send, read, and response validation, with 2-second connect and pool timeouts and 5-second read and write timeouts. An abandoned attempt counts toward the six-attempt budget and carries no observed HTTP outcome.
+- Automatic retries apply to 429, 502, 503, 504, connection failures, and timeouts. HTTP 500 requires an opt-in. HTTP 400 and 409 are terminal. The six slots include the initial attempt and abandoned claims. Nominal waits are 1, 2, 4, 8, and 16 seconds, with uniform positive jitter up to 25 percent and a 30-second automatic cap. Use the later of the calculated wait and a valid Retry-After. A 45-second header stops automatic retries and preserves the manual not-before time. The database schedule survives restarts and leaves the worker free to deliver other due events.
+- Receiver idempotency protects the business effect. The same source-scoped key travels on every send. A unique processed-event identity and unique order ID arbitrate concurrent writes. One transaction claims the key, writes the order, and saves the confirmation. A late failure rolls all three back. A timeout after commit can be followed by a second HTTP request and a single confirmed order.
+- For a practical retry check, target a fresh payment with unavailable, then reset normal before the next attempt. Expect 503 then 200. Keep the outage active to see six attempts. Compare Retry-After values 30 and 45 in next_attempt_at and retry_not_before. For a duplicate check, send the same body and Idempotency-Key twice to /demo/receive, change only amount for a conflict, then restart the receiver and verify the original processed_at. For the combined recovery check, use post_commit_timeout on a fresh event and verify a timeout then 200 plus one order.
+
+### Feature windows, model and evaluation
+
+- Use half-open 60-second UTC windows by completion time and destination. The worker checks every five seconds when idle or between sends and limits aggregation and scoring to ten rows each per tick. Increment the revision only if the persisted window metrics change.
+- The five ordered features are attempt count, error rate, timeout rate, P95 latency in milliseconds, and retry rate. With 20 observed attempts, four failures give 20 percent errors, two timeouts give 10 percent, and five attempts numbered above one give 25 percent retries. Sort durations and take rank ceil(0.95 times 20) = 19 for P95. If the nineteenth duration is 1900 ms, P95 is 1900 ms. Abandoned attempts have their own count. Empty windows have unavailable rates and P95. Fewer than five observed attempts gives no P95 or model score.
+- Train on normal windows using only the five features. Select the threshold with separate labeled validation runs. Evaluate once with independent held-out runs. Precision is TP divided by TP plus FP, recall is TP divided by TP plus FN, and F1 is two times TP divided by two times TP plus FP plus FN. Measure offline delay from fault onset to the end of the first correctly flagged window. Report missed runs separately.
+- Interview example for version if-3eed57f24e1005ca. A score of -0.12 is at or below -0.039117 and raises an alert. A score of -0.0029 stays normal. An alert marks an unusual observed window. A simpler rule performed better on this synthetic dataset.
+
+### Manual scoring cases and inspection SQL
+
+Start the intake and receiver on loopback ports 8000 and 8001, with EVENTGUARD_DEMO_FAULTS=1 on the receiver. Start the worker with .venv/Scripts/python.exe -m backend.worker.worker. Use Swagger or Postman to submit synthetic payments to POST /events. Set POST /demo/fault-mode before each targeted payment. Use fresh event keys and order IDs, keep scenarios in separate UTC minutes, and wait for each minute to close and the worker tick. Aim for at least five observed attempts per window.
+
+| Case | Fault mode and signals to inspect |
+| --- | --- |
+| Normal | Reset normal and submit successful payments. Inspect low error and timeout rates and the classification. |
+| Slow successful | Target payments with slow. P95 rises while error and timeout rates stay low. The forest may miss this pattern. |
+| High errors | Target payments with bad_request. HTTP 400 raises the error rate. |
+| Timeouts | Target payments with timeout. Timeouts count in both rates. Retries can land in a later window. |
+
+Reset normal after the demonstration. Use eventguard_dev in pgAdmin and replace the sample UUID in the following queries.
+
+~~~sql
+SELECT status, attempt_count, next_attempt_at, retry_not_before, last_error
+FROM public.events WHERE id = '<event_id>';
+
+SELECT attempt_no, outcome, http_status, error_type,
+       extract(epoch FROM (
+           lead(started_at) OVER (ORDER BY attempt_no) - finished_at
+       )) AS seconds_until_next_attempt
+FROM public.delivery_attempts WHERE event_id = '<event_id>'
+ORDER BY attempt_no;
+
+SELECT
+  (SELECT count(*) FROM public.delivery_attempts a WHERE a.event_id = e.id) AS attempts,
+  (SELECT count(*) FROM receiver.processed_events p
+   WHERE (p.source, p.event_key) = (e.source, e.event_key)) AS receipts,
+  (SELECT count(*) FROM receiver.orders o
+   WHERE (o.source, o.event_key) = (e.source, e.event_key)
+     AND o.status = 'CONFIRMED') AS confirmed_orders
+FROM public.events e WHERE e.id = '<event_id>';
+
+SELECT w.window_start AT TIME ZONE 'UTC' AS utc_start, w.attempt_count,
+       w.error_rate, w.timeout_rate, w.p95_latency_ms, w.retry_rate,
+       w.abandoned_count, s.score, s.threshold, s.is_anomaly, s.model_version,
+       s.evidence, a.active, a.first_detected_at
+FROM public.metric_windows w
+LEFT JOIN public.anomaly_scores s
+  ON s.window_id = w.id AND s.window_revision = w.revision
+LEFT JOIN public.anomaly_alerts a ON a.score_id = s.id
+WHERE w.destination = 'http://127.0.0.1:8001/demo/receive'
+ORDER BY w.window_start DESC
+LIMIT 20;
+~~~

@@ -79,3 +79,28 @@ class MetricWindow(Base):
     p95_latency_ms: Mapped[int | None] = mapped_column(Integer)
     retry_rate: Mapped[float | None] = mapped_column(Float)
     abandoned_count: Mapped[int] = mapped_column(Integer)
+    revision: Mapped[int] = mapped_column(Integer, server_default="1")
+
+
+class AnomalyScore(Base):
+    __tablename__ = "anomaly_scores"
+    __table_args__ = (UniqueConstraint("window_id", "model_version", name="uq_anomaly_scores_window_model"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    window_id: Mapped[UUID] = mapped_column(ForeignKey("metric_windows.id"))
+    model_version: Mapped[str] = mapped_column(Text)
+    window_revision: Mapped[int] = mapped_column(Integer)
+    score: Mapped[float] = mapped_column(Float)
+    threshold: Mapped[float] = mapped_column(Float)
+    is_anomaly: Mapped[bool] = mapped_column(Boolean)
+    evidence: Mapped[dict] = mapped_column(JSONB)
+    scored_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class AnomalyAlert(Base):
+    __tablename__ = "anomaly_alerts"
+
+    score_id: Mapped[UUID] = mapped_column(ForeignKey("anomaly_scores.id"), primary_key=True)
+    active: Mapped[bool] = mapped_column(Boolean)
+    first_detected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

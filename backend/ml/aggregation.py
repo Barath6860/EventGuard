@@ -1,7 +1,7 @@
 from dataclasses import asdict
 from datetime import datetime
 
-from sqlalchemy import Engine, func, select, update
+from sqlalchemy import Engine, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -67,7 +67,8 @@ def store_window(session: Session, start: datetime, end: datetime, destination: 
     )
     session.execute(statement.on_conflict_do_update(
         index_elements=[MetricWindow.destination, MetricWindow.window_start, MetricWindow.window_end],
-        set_=values,
+        set_={**values, "revision": MetricWindow.revision + 1},
+        where=or_(*(getattr(MetricWindow, name).is_distinct_from(value) for name, value in values.items())),
     ))
 
     pending_ids = [attempt.id for attempt in attempts if not attempt.metrics_recorded]
