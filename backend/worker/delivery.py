@@ -14,6 +14,7 @@ from backend.app.database import engine
 from backend.app.event_schemas import EventSubmission
 from backend.app.models import Event
 from backend.worker.queue import Claim, claim_due_event, finish_claim
+from backend.worker.retry_policy import DEFAULT_RETRYABLE_HTTP_STATUSES, retry_delay
 from receiver.schemas import OrderConfirmation, delivery_key
 
 
@@ -78,6 +79,12 @@ async def send_to_receiver(event: EventSubmission, port: int) -> OrderConfirmati
         raise DeliveryError(
             "Delivery timed out.", error_type="timeout", http_status=http_status
         ) from error
+    except httpx.NetworkError as error:
+        raise DeliveryError(
+            "Could not complete the connection to the receiver.",
+            error_type="connection_error",
+            http_status=http_status,
+        ) from error
     except httpx.HTTPError as error:
         raise DeliveryError(
             "Could not complete the HTTP request to the receiver.",
@@ -92,7 +99,12 @@ async def send_to_receiver(event: EventSubmission, port: int) -> OrderConfirmati
         ) from error
 
 
-def process_claim(claim: Claim, database_engine: Engine, receiver_port: int) -> OrderConfirmation:
+def process_claim(
+    claim: Claim,
+    database_engine: Engine,
+    receiver_port: int,
+    retryable_http_statuses: frozenset[int] = DEFAULT_RETRYABLE_HTTP_STATUSES,
+) -> OrderConfirmation:
     result = None
     failure = None
     started = perf_counter()
@@ -105,6 +117,9 @@ def process_claim(claim: Claim, database_engine: Engine, receiver_port: int) -> 
         failure = error
 
     duration_ms = round((perf_counter() - started) * 1000)
+    delay = None
+    if failure is not None:
+        delay = retry_delay(failure.error_type, failure.http_status, retryable_http_statuses)
     saved = finish_claim(
         database_engine,
         claim,
@@ -112,6 +127,7 @@ def process_claim(claim: Claim, database_engine: Engine, receiver_port: int) -> 
         http_status=200 if failure is None else failure.http_status,
         error_type=None if failure is None else failure.error_type,
         error_message=None if failure is None else str(failure),
+        retry_delay=delay,
     )
     if not saved:
         raise DeliveryError("Result discarded because the delivery lease is no longer valid.")

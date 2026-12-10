@@ -136,9 +136,9 @@ def test_expired_lease_stops_at_attempt_budget(database_engine, queued_event):
         ] * MAX_ATTEMPTS
 
 
-def test_observed_http_failure_is_recorded_without_another_send(database_engine, queued_event, monkeypatch):
+def test_bad_request_is_recorded_without_another_send(database_engine, queued_event, monkeypatch):
     async_client = httpx.AsyncClient
-    transport = httpx.MockTransport(lambda request: httpx.Response(503))
+    transport = httpx.MockTransport(lambda request: httpx.Response(400))
     monkeypatch.setattr(
         delivery.httpx, "AsyncClient", lambda **kwargs: async_client(transport=transport, **kwargs)
     )
@@ -149,7 +149,7 @@ def test_observed_http_failure_is_recorded_without_another_send(database_engine,
         event = session.get_one(Event, queued_event)
         attempt, = attempts(session, queued_event)
         assert event.status == "FAILED" and event.next_attempt_at is None
-        assert (attempt.outcome, attempt.http_status, attempt.error_type) == ("FAILED", 503, "http_error")
+        assert (attempt.outcome, attempt.http_status, attempt.error_type) == ("FAILED", 400, "http_error")
 
 
 def test_total_deadline_includes_streaming_response(database_engine, queued_event, monkeypatch):

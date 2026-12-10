@@ -8,13 +8,18 @@ from sqlalchemy.exc import SQLAlchemyError
 from backend.app.database import DEVELOPMENT_DATABASE, TEST_DATABASE, create_database_engine
 from backend.worker.delivery import DeliveryError, process_claim
 from backend.worker.queue import claim_due_event, recover_expired_lease
+from backend.worker.retry_policy import DEFAULT_RETRYABLE_HTTP_STATUSES
 
 
 POLL_INTERVAL_SECONDS = 1
 logger = logging.getLogger(__name__)
 
 
-def run_once(database_engine: Engine, receiver_port: int) -> bool:
+def run_once(
+    database_engine: Engine,
+    receiver_port: int,
+    retryable_http_statuses: frozenset[int] = DEFAULT_RETRYABLE_HTTP_STATUSES,
+) -> bool:
     recovered_id = recover_expired_lease(database_engine)
     if recovered_id is not None:
         logger.info("Reconciled expired lease event_id=%s", recovered_id)
@@ -25,7 +30,7 @@ def run_once(database_engine: Engine, receiver_port: int) -> bool:
 
     logger.info("Claimed event_id=%s attempt=%s", claim.event_id, claim.attempt_no)
     try:
-        process_claim(claim, database_engine, receiver_port)
+        process_claim(claim, database_engine, receiver_port, retryable_http_statuses)
     except DeliveryError as error:
         logger.warning("event_id=%s attempt=%s result=%s", claim.event_id, claim.attempt_no, error)
     else:
@@ -37,17 +42,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Poll the EventGuard queue and deliver due events.")
     parser.add_argument("--receiver-port", type=int, default=8001)
     parser.add_argument("--database", choices=[DEVELOPMENT_DATABASE, TEST_DATABASE], default=DEVELOPMENT_DATABASE)
+    parser.add_argument("--retry-http-500", action="store_true", help="Treat HTTP 500 as retryable.")
     args = parser.parse_args()
     if not 1 <= args.receiver_port <= 65535:
         parser.error("--receiver-port must be between 1 and 65535.")
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    retryable_http_statuses = DEFAULT_RETRYABLE_HTTP_STATUSES
+    if args.retry_http_500:
+        retryable_http_statuses = retryable_http_statuses | {500}
+
     database_engine = create_database_engine(args.database)
     logger.info("EventGuard worker started database=%s", args.database)
     try:
         while True:
             try:
-                did_work = run_once(database_engine, args.receiver_port)
+                did_work = run_once(database_engine, args.receiver_port, retryable_http_statuses)
             except SQLAlchemyError:
                 logger.warning("Database operation failed. Waiting before polling again.")
                 did_work = False

@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestones 1–7 are verified. Milestones 8–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1–8 are verified. Milestones 9–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -108,3 +108,13 @@ Suggested grouping: week 1 environment/intake; week 2 persistence/delivery; week
 - **Live evidence.** Against the receiver and worker in eventguard_test, normal recorded DELIVERED, HTTP 200, 253 ms, one order. Outage recorded FAILED, HTTP 503, 280 ms, zero orders. Slow recorded DELIVERED, HTTP 200, 3129 ms, one order. Pre-commit timeout recorded FAILED, no HTTP status, 6491 ms, zero orders. Post-commit timeout recorded FAILED, no HTTP status, 6156 ms, one order after a successful direct repeat. Verification rows were cleaned up.
 - **Learning checkpoint.** Compare the two timeout cases in pgAdmin. Set rate_limit for a fresh payment, inspect Retry-After on a direct receiver request, reset normal, and compare a new payment.
 - **Approval.** The student approved Milestone 7. Milestone 8 requires separate explicit approval.
+
+## Milestone 8 — Retry classification and attempt budget
+
+- **Date and status.** 10 December 2026. Verified. The student manually verified Milestone 7. Its six reviewed files were checked for credentials and unrelated content and committed locally as d0468fc.
+- **Implementation.** backend/worker/retry_policy.py classifies observed HTTP codes and transport errors. HTTP 429, 502, 503, and 504, connection failures, and timeouts are eligible. Other HTTP failures such as 400 and 409 are terminal. HTTP 500 is terminal by default, with --retry-http-500 as an explicit worker startup option. The simulator's mode does not enter the classification.
+- **Scheduling and budget.** The worker uses a fixed two-second delay for this milestone. With a valid lease, it records the failed attempt and atomically sets RETRY_SCHEDULED with next_attempt_at based on PostgreSQL time. The queue picks it up after the due time. The first attempt and abandoned claims count toward the same six-attempt limit. Success, a terminal failure, or exhaustion clears the schedule. All sends reuse the original source-scoped idempotency key. Existing fields and tables support the change, so both databases remain at 0003_worker_attempts.
+- **Automated evidence.** Ran .venv/Scripts/python.exe -m pytest -q. All 59 tests passed in 64.27 seconds. Covered the allowlist, HTTPX connection and timeout errors, the HTTP 500 command-line option, durable schedule, HTTP 400 terminal handling, lease and abandoned-attempt budget, and a duplicate-safe resend after timeout.
+- **Live evidence.** With real loopback HTTP and unmodified two-second due times in eventguard_test, a cleared 503 outage yielded 503 then 200 and one order. HTTP 400 ended after one attempt. Persistent HTTP 503 ended after exactly six attempts with no scheduled time. A post-commit timeout yielded no first HTTP status then 200, with one processed receipt and one order. The receiver observed the same Idempotency-Key on every send for each event. Test rows were cleaned up.
+- **Learning checkpoint.** Compare the event's RETRY_SCHEDULED state with the attempt's FAILED outcome. Explain why the same key and a finite attempt budget both matter. Retry-After scheduling, jitter, and exponential backoff remain the next milestone.
+- **Approval.** The student approved Milestone 8. Milestone 9 requires separate explicit approval.

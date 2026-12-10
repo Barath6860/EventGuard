@@ -61,7 +61,7 @@ def recover_expired_lease(database_engine: Engine) -> UUID | None:
 def claim_due_event(database_engine: Engine, event_id: UUID | None = None) -> Claim | None:
     with Session(database_engine) as session, session.begin():
         statement = select(Event).where(
-            Event.status == "PENDING",
+            Event.status.in_(("PENDING", "RETRY_SCHEDULED")),
             Event.next_attempt_at <= func.now(),
             Event.attempt_count < MAX_ATTEMPTS,
         )
@@ -113,6 +113,7 @@ def finish_claim(
     http_status: int | None,
     error_type: str | None = None,
     error_message: str | None = None,
+    retry_delay: timedelta | None = None,
 ) -> bool:
     with Session(database_engine) as session, session.begin():
         event = session.scalar(
@@ -141,6 +142,10 @@ def finish_claim(
         attempt.error_type = error_type
 
         event.status = outcome
+        event.next_attempt_at = None
+        if error_type is not None and retry_delay is not None and event.attempt_count < MAX_ATTEMPTS:
+            event.status = "RETRY_SCHEDULED"
+            event.next_attempt_at = now + retry_delay
         event.lease_token = None
         event.lease_until = None
         event.last_error = error_message

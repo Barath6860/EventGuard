@@ -120,7 +120,7 @@ def test_delivery_deadline_records_failure(database_engine, payment, monkeypatch
         delivery.deliver_event(event_id, database_engine, 8001)
 
     with Session(database_engine) as session:
-        assert session.get_one(Event, event_id).status == "FAILED"
+        assert session.get_one(Event, event_id).status == "RETRY_SCHEDULED"
 
 
 def test_wrong_confirmation_records_failure(database_engine, payment, monkeypatch):

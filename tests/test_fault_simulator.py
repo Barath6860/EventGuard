@@ -3,12 +3,14 @@ from uuid import uuid4
 
 import httpx
 import pytest
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from backend.app.event_payload import payload_hash
 from backend.app.event_schemas import EventSubmission
 from backend.app.models import DeliveryAttempt, Event
+from backend.worker.queue import MAX_ATTEMPTS, claim_due_event
+from backend.worker.retry_policy import FIXED_RETRY_DELAY
 from backend.worker.worker import run_once
 from receiver.main import create_app
 from receiver.models import Order, ProcessedEvent
@@ -82,12 +84,12 @@ def test_controls_are_hidden_by_default_and_reject_remote_clients():
     "mode, expected_status, http_status, error_type, min_ms, confirmed",
     [
         ("normal", "DELIVERED", 200, None, 0, True),
-        ("unavailable", "FAILED", 503, "http_error", 0, False),
+        ("unavailable", "RETRY_SCHEDULED", 503, "http_error", 0, False),
         ("bad_request", "FAILED", 400, "http_error", 0, False),
-        ("rate_limit", "FAILED", 429, "http_error", 0, False),
+        ("rate_limit", "RETRY_SCHEDULED", 429, "http_error", 0, False),
         ("slow", "DELIVERED", 200, None, 1900, True),
-        ("timeout", "FAILED", None, "timeout", 4700, False),
-        ("post_commit_timeout", "FAILED", None, "timeout", 4700, True),
+        ("timeout", "RETRY_SCHEDULED", None, "timeout", 4700, False),
+        ("post_commit_timeout", "RETRY_SCHEDULED", None, "timeout", 4700, True),
     ],
 )
 def test_worker_records_fault_scenario(
@@ -112,8 +114,13 @@ def test_worker_records_fault_scenario(
             attempt = session.scalars(
                 select(DeliveryAttempt).where(DeliveryAttempt.event_id == event_id)
             ).one()
-            assert row.status == attempt.outcome == expected_status
-            assert row.attempt_count == 1 and row.next_attempt_at is None
+            assert row.status == expected_status
+            assert attempt.outcome == ("DELIVERED" if expected_status == "DELIVERED" else "FAILED")
+            assert row.attempt_count == 1
+            if expected_status == "RETRY_SCHEDULED":
+                assert row.next_attempt_at - attempt.finished_at == FIXED_RETRY_DELAY
+            else:
+                assert row.next_attempt_at is None
             assert attempt.http_status == http_status and attempt.error_type == error_type
             assert attempt.duration_ms >= min_ms and attempt.finished_at >= attempt.started_at
             assert (row.last_error is None) == (error_type is None)
@@ -161,3 +168,107 @@ def test_fault_is_targeted_and_can_be_reset(payment, live_receiver):
             reset = client.post("/demo/fault-mode", json={"mode": "normal"})
             assert reset.status_code == 200 and reset.json()["mode"] == "normal"
             assert send_payment(client, event).json() == original.json()
+
+
+def read_history(database_engine, event_id):
+    with Session(database_engine) as session:
+        event = session.get_one(Event, event_id)
+        attempts = session.scalars(
+            select(DeliveryAttempt)
+            .where(DeliveryAttempt.event_id == event_id)
+            .order_by(DeliveryAttempt.attempt_no)
+        ).all()
+        return event, attempts
+
+
+def make_retry_due(database_engine, event_id):
+    with Session(database_engine) as session, session.begin():
+        event = session.get_one(Event, event_id)
+        assert event.status == "RETRY_SCHEDULED"
+        event.next_attempt_at = session.scalar(select(func.now()))
+
+
+def test_worker_recovers_when_outage_clears(database_engine, payment, live_receiver):
+    event, event_id = payment
+    with live_receiver(create_app(enable_faults=True)) as port:
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=3, trust_env=False) as client:
+            configure(client, event, "unavailable")
+            assert run_once(database_engine, port)
+            row, (first,) = read_history(database_engine, event_id)
+            assert row.status == "RETRY_SCHEDULED"
+            assert row.next_attempt_at - first.finished_at == FIXED_RETRY_DELAY
+            assert first.http_status == 503 and first.outcome == "FAILED"
+            client.post("/demo/fault-mode", json={"mode": "normal"}).raise_for_status()
+
+        make_retry_due(database_engine, event_id)
+        assert run_once(database_engine, port)
+        assert claim_due_event(database_engine, event_id) is None
+
+    row, attempts = read_history(database_engine, event_id)
+    assert row.status == "DELIVERED" and row.next_attempt_at is None
+    assert row.last_error is None
+    assert [(a.attempt_no, a.outcome, a.http_status) for a in attempts] == [
+        (1, "FAILED", 503), (2, "DELIVERED", 200)
+    ]
+
+
+@pytest.mark.parametrize("abandon_first", [False, True])
+def test_persistent_outage_respects_shared_budget(database_engine, payment, live_receiver, abandon_first):
+    event, event_id = payment
+    if abandon_first:
+        claim = claim_due_event(database_engine, event_id)
+        assert claim is not None
+        with Session(database_engine) as session, session.begin():
+            session.get_one(Event, event_id).lease_until = session.scalar(select(func.now()))
+
+    with live_receiver(create_app(enable_faults=True)) as port:
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=3, trust_env=False) as client:
+            configure(client, event, "unavailable")
+
+        first_send = 2 if abandon_first else 1
+        for number in range(first_send, MAX_ATTEMPTS + 1):
+            if number > first_send:
+                make_retry_due(database_engine, event_id)
+            assert run_once(database_engine, port)
+
+        assert claim_due_event(database_engine, event_id) is None
+
+    row, attempts = read_history(database_engine, event_id)
+    assert row.status == "FAILED" and row.next_attempt_at is None
+    assert row.attempt_count == MAX_ATTEMPTS
+    assert [a.attempt_no for a in attempts] == list(range(1, MAX_ATTEMPTS + 1))
+    assert [a.http_status for a in attempts] == ([None] if abandon_first else []) + [503] * (7 - first_send)
+    if abandon_first:
+        assert attempts[0].outcome == "ABANDONED"
+    assert all(a.outcome == "FAILED" for a in attempts[first_send - 1:])
+
+
+def test_post_commit_timeout_reuses_wire_key_and_confirms_once(database_engine, payment, live_receiver):
+    event, event_id = payment
+    app = create_app(enable_faults=True)
+    keys = []
+
+    @app.middleware("http")
+    async def capture_key(request, call_next):
+        if request.url.path == "/demo/receive":
+            keys.append(request.headers["Idempotency-Key"])
+        return await call_next(request)
+
+    with live_receiver(app) as port:
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=3, trust_env=False) as client:
+            configure(client, event, "post_commit_timeout")
+        assert run_once(database_engine, port)
+        row, (first,) = read_history(database_engine, event_id)
+        assert row.status == "RETRY_SCHEDULED" and first.error_type == "timeout"
+
+        make_retry_due(database_engine, event_id)
+        assert run_once(database_engine, port)
+        assert claim_due_event(database_engine, event_id) is None
+
+    row, attempts = read_history(database_engine, event_id)
+    assert row.status == "DELIVERED" and row.attempt_count == 2
+    assert [(a.outcome, a.http_status) for a in attempts] == [("FAILED", None), ("DELIVERED", 200)]
+    assert keys == [delivery_key(event.source, event.event_key)] * 2
+    with Session(database_engine) as session:
+        orders = session.scalars(select(Order).where(Order.source == event.source)).all()
+        assert len(orders) == 1 and orders[0].order_id == event.payload["order_id"]
