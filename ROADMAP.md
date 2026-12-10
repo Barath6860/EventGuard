@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestones 1–8 are verified. Milestones 9–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1–9 are verified. Milestones 10–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -118,3 +118,13 @@ Suggested grouping: week 1 environment/intake; week 2 persistence/delivery; week
 - **Live evidence.** With real loopback HTTP and unmodified two-second due times in eventguard_test, a cleared 503 outage yielded 503 then 200 and one order. HTTP 400 ended after one attempt. Persistent HTTP 503 ended after exactly six attempts with no scheduled time. A post-commit timeout yielded no first HTTP status then 200, with one processed receipt and one order. The receiver observed the same Idempotency-Key on every send for each event. Test rows were cleaned up.
 - **Learning checkpoint.** Compare the event's RETRY_SCHEDULED state with the attempt's FAILED outcome. Explain why the same key and a finite attempt budget both matter. Retry-After scheduling, jitter, and exponential backoff remain the next milestone.
 - **Approval.** The student approved Milestone 8. Milestone 9 requires separate explicit approval.
+
+## Milestone 9 — Exponential backoff, jitter, and Retry-After
+
+- **Date and status.** 10 December 2026. Verified. The pre-commit rerun for Milestone 8 reported 59 passed in 66.10 seconds. Nine staged files were checked for credentials and unrelated content and committed locally as 1b47dc6.
+- **Policy.** Calculate base delays of 1, 2, 4, 8, and 16 seconds for failures on the first five attempts. Add uniform positive jitter between zero and 25 percent of the base. Cap the calculated delay at 30 seconds. On an eligible response the later of the calculated due time and a valid Retry-After wins. Accept decimal seconds or an HTTP date. Missing, invalid, or expired date hints use the calculated delay. A numeric wait outside the timestamp range fails closed at the latest representable UTC timestamp.
+- **Persistence.** Migration 0004_retry_not_before added the nullable events.retry_not_before timestamp and preserved existing records. Finalization writes attempt history and the schedule in one valid-lease transaction using PostgreSQL time. A Retry-After above 30 seconds records FAILED, clears next_attempt_at, preserves retry_not_before, and records the reason. Valid hints are retained when the six-attempt budget is exhausted. The worker continues to claim other due rows.
+- **Automated evidence.** Alembic upgrade, current, and check passed in both EventGuard databases at revision 0004_retry_not_before. Running .venv/Scripts/python.exe -m pytest -q gave 87 passed in 72.96 seconds. Verified jitter endpoints, the cap, header parsing and fallback, stale-lease rejection, preserving an exhausted-budget hint, duplicate-safe recovery, and progress on other eligible events.
+- **Live evidence.** In eventguard_test a persistent loopback HTTP 503 scheduled waits of 1.117993, 2.246717, 4.186432, 9.747953, and 16.664305 seconds. All five sends started at or after their saved time. The event stopped after attempt six. A 30-second Retry-After was saved as exactly 30 seconds and another event delivered while it waited. A 45-second hint stopped automatic sends with a 45-second manual hold. The verification rows were cleaned up.
+- **Learning checkpoint.** Compare stored due times with observed attempt start times. Test Retry-After at 30 and 45 seconds and explain why the automatic cap cannot shorten a server's requested wait.
+- **Approval.** The student approved Milestone 9. Milestone 10 requires separate explicit approval.

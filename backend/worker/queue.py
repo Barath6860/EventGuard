@@ -6,6 +6,7 @@ from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
 from backend.app.models import DeliveryAttempt, Event
+from backend.worker.retry_policy import MAX_RETRY_DELAY, backoff_delay, retry_not_before
 
 
 LEASE_SECONDS = 30
@@ -113,7 +114,8 @@ def finish_claim(
     http_status: int | None,
     error_type: str | None = None,
     error_message: str | None = None,
-    retry_delay: timedelta | None = None,
+    retryable: bool = False,
+    retry_after: str | None = None,
 ) -> bool:
     with Session(database_engine) as session, session.begin():
         event = session.scalar(
@@ -143,10 +145,17 @@ def finish_claim(
 
         event.status = outcome
         event.next_attempt_at = None
-        if error_type is not None and retry_delay is not None and event.attempt_count < MAX_ATTEMPTS:
-            event.status = "RETRY_SCHEDULED"
-            event.next_attempt_at = now + retry_delay
+        event.retry_not_before = None
         event.lease_token = None
         event.lease_until = None
         event.last_error = error_message
+
+        if error_type is not None and retryable:
+            earliest = retry_not_before(retry_after, now)
+            event.retry_not_before = earliest
+            if earliest is not None and earliest - now > MAX_RETRY_DELAY:
+                event.last_error = f"{error_message} Retry-After exceeds the 30-second automatic limit."
+            elif event.attempt_count < MAX_ATTEMPTS:
+                event.status = "RETRY_SCHEDULED"
+                event.next_attempt_at = max(now + backoff_delay(event.attempt_count), earliest or now)
         return True

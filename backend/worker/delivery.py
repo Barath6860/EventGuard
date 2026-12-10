@@ -14,7 +14,7 @@ from backend.app.database import engine
 from backend.app.event_schemas import EventSubmission
 from backend.app.models import Event
 from backend.worker.queue import Claim, claim_due_event, finish_claim
-from backend.worker.retry_policy import DEFAULT_RETRYABLE_HTTP_STATUSES, retry_delay
+from backend.worker.retry_policy import DEFAULT_RETRYABLE_HTTP_STATUSES, is_retryable
 from receiver.schemas import OrderConfirmation, delivery_key
 
 
@@ -24,11 +24,17 @@ MAX_RESPONSE_BYTES = 4 * 1024
 
 class DeliveryError(Exception):
     def __init__(
-        self, message: str, *, error_type: str = "delivery_error", http_status: int | None = None
+        self,
+        message: str,
+        *,
+        error_type: str = "delivery_error",
+        http_status: int | None = None,
+        retry_after: str | None = None,
     ):
         super().__init__(message)
         self.error_type = error_type
         self.http_status = http_status
+        self.retry_after = retry_after
 
 
 async def send_to_receiver(event: EventSubmission, port: int) -> OrderConfirmation:
@@ -50,9 +56,11 @@ async def send_to_receiver(event: EventSubmission, port: int) -> OrderConfirmati
                 ) as response:
                     http_status = response.status_code
                     if http_status != 200:
+                        hints = response.headers.get_list("Retry-After")
                         raise DeliveryError(
                             f"Receiver returned HTTP {http_status}.",
                             error_type="http_error",
+                            retry_after=hints[0] if len(hints) == 1 else None,
                             http_status=http_status,
                         )
 
@@ -117,9 +125,9 @@ def process_claim(
         failure = error
 
     duration_ms = round((perf_counter() - started) * 1000)
-    delay = None
-    if failure is not None:
-        delay = retry_delay(failure.error_type, failure.http_status, retryable_http_statuses)
+    retryable = failure is not None and is_retryable(
+        failure.error_type, failure.http_status, retryable_http_statuses
+    )
     saved = finish_claim(
         database_engine,
         claim,
@@ -127,7 +135,8 @@ def process_claim(
         http_status=200 if failure is None else failure.http_status,
         error_type=None if failure is None else failure.error_type,
         error_message=None if failure is None else str(failure),
-        retry_delay=delay,
+        retryable=retryable,
+        retry_after=None if failure is None else failure.retry_after,
     )
     if not saved:
         raise DeliveryError("Result discarded because the delivery lease is no longer valid.")

@@ -105,12 +105,18 @@ def test_recovery_records_abandonment_and_rejects_stale_completion(database_engi
     first = claim_due_event(database_engine, queued_event)
     assert first is not None
     expire_lease(database_engine, queued_event)
-    assert not finish_claim(database_engine, first, duration_ms=2, http_status=200)
+    assert not finish_claim(
+        database_engine, first, duration_ms=2, http_status=503,
+        error_type="http_error", retryable=True, retry_after="45",
+    )
     assert recover_expired_lease(database_engine) == queued_event
 
     second = claim_due_event(database_engine, queued_event)
     assert second.attempt_no == 2 and second.token != first.token
-    assert not finish_claim(database_engine, first, duration_ms=2, http_status=200)
+    assert not finish_claim(
+        database_engine, first, duration_ms=2, http_status=503,
+        error_type="http_error", retryable=True, retry_after="45",
+    )
     assert finish_claim(database_engine, second, duration_ms=4, http_status=200)
 
     with Session(database_engine) as session:
@@ -171,3 +177,42 @@ def test_total_deadline_includes_streaming_response(database_engine, queued_even
     with Session(database_engine) as session:
         attempt, = attempts(session, queued_event)
         assert (attempt.outcome, attempt.http_status, attempt.error_type) == ("FAILED", 200, "timeout")
+
+
+def test_malformed_retry_after_falls_back_to_backoff(database_engine, queued_event, monkeypatch):
+    async_client = httpx.AsyncClient
+    transport = httpx.MockTransport(
+        lambda request: httpx.Response(503, headers={"Retry-After": "invalid"})
+    )
+    monkeypatch.setattr(
+        delivery.httpx, "AsyncClient", lambda **kwargs: async_client(transport=transport, **kwargs)
+    )
+
+    assert worker.run_once(database_engine, 8001)
+    with Session(database_engine) as session:
+        row = session.get_one(Event, queued_event)
+        attempt, = attempts(session, queued_event)
+        assert row.status == "RETRY_SCHEDULED" and row.retry_not_before is None
+        assert timedelta(seconds=1) <= row.next_attempt_at - attempt.finished_at <= timedelta(seconds=1.25)
+
+
+def test_valid_wait_is_retained_when_attempt_budget_is_exhausted(database_engine, queued_event):
+    for number in range(1, MAX_ATTEMPTS + 1):
+        claim = claim_due_event(database_engine, queued_event)
+        assert claim.attempt_no == number
+        if number < MAX_ATTEMPTS:
+            expire_lease(database_engine, queued_event)
+            assert recover_expired_lease(database_engine) == queued_event
+        else:
+            assert finish_claim(
+                database_engine, claim, duration_ms=10, http_status=503,
+                error_type="http_error", error_message="Receiver returned HTTP 503.",
+                retryable=True, retry_after="20",
+            )
+
+    assert claim_due_event(database_engine, queued_event) is None
+    with Session(database_engine) as session:
+        row = session.get_one(Event, queued_event)
+        last = attempts(session, queued_event)[-1]
+        assert row.status == "FAILED" and row.next_attempt_at is None
+        assert row.retry_not_before - last.finished_at == timedelta(seconds=20)

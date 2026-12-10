@@ -1,4 +1,6 @@
 import asyncio
+from datetime import UTC, datetime, timedelta
+from email.utils import format_datetime
 from uuid import uuid4
 
 import httpx
@@ -10,7 +12,6 @@ from backend.app.event_payload import payload_hash
 from backend.app.event_schemas import EventSubmission
 from backend.app.models import DeliveryAttempt, Event
 from backend.worker.queue import MAX_ATTEMPTS, claim_due_event
-from backend.worker.retry_policy import FIXED_RETRY_DELAY
 from backend.worker.worker import run_once
 from receiver.main import create_app
 from receiver.models import Order, ProcessedEvent
@@ -40,8 +41,10 @@ def payment(database_engine):
         with Session(database_engine) as session, session.begin():
             session.execute(delete(Order).where(Order.source == event.source))
             session.execute(delete(ProcessedEvent).where(ProcessedEvent.source == event.source))
-            session.execute(delete(DeliveryAttempt).where(DeliveryAttempt.event_id == event_id))
-            session.execute(delete(Event).where(Event.id == event_id))
+            session.execute(delete(DeliveryAttempt).where(
+                DeliveryAttempt.event_id.in_(select(Event.id).where(Event.source == event.source))
+            ))
+            session.execute(delete(Event).where(Event.source == event.source))
 
 
 def configure(client, event, mode, **options):
@@ -118,7 +121,11 @@ def test_worker_records_fault_scenario(
             assert attempt.outcome == ("DELIVERED" if expected_status == "DELIVERED" else "FAILED")
             assert row.attempt_count == 1
             if expected_status == "RETRY_SCHEDULED":
-                assert row.next_attempt_at - attempt.finished_at == FIXED_RETRY_DELAY
+                delay = row.next_attempt_at - attempt.finished_at
+                if mode == "rate_limit":
+                    assert delay == timedelta(seconds=5)
+                else:
+                    assert timedelta(seconds=1) <= delay <= timedelta(seconds=1.25)
             else:
                 assert row.next_attempt_at is None
             assert attempt.http_status == http_status and attempt.error_type == error_type
@@ -196,7 +203,7 @@ def test_worker_recovers_when_outage_clears(database_engine, payment, live_recei
             assert run_once(database_engine, port)
             row, (first,) = read_history(database_engine, event_id)
             assert row.status == "RETRY_SCHEDULED"
-            assert row.next_attempt_at - first.finished_at == FIXED_RETRY_DELAY
+            assert timedelta(seconds=1) <= row.next_attempt_at - first.finished_at <= timedelta(seconds=1.25)
             assert first.http_status == 503 and first.outcome == "FAILED"
             client.post("/demo/fault-mode", json={"mode": "normal"}).raise_for_status()
 
@@ -272,3 +279,48 @@ def test_post_commit_timeout_reuses_wire_key_and_confirms_once(database_engine, 
     with Session(database_engine) as session:
         orders = session.scalars(select(Order).where(Order.source == event.source)).all()
         assert len(orders) == 1 and orders[0].order_id == event.payload["order_id"]
+
+
+@pytest.mark.parametrize("seconds, scheduled", [(5, True), (30, True), (45, False)])
+def test_retry_after_seconds_enforces_minimum_and_cap(
+    database_engine, payment, live_receiver, seconds, scheduled
+):
+    event, event_id = payment
+    with live_receiver(create_app(enable_faults=True)) as port:
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=3, trust_env=False) as client:
+            configure(client, event, "rate_limit", retry_after=seconds)
+        assert run_once(database_engine, port)
+
+    row, (attempt,) = read_history(database_engine, event_id)
+    assert attempt.outcome == "FAILED" and attempt.http_status == 429
+    assert row.retry_not_before - attempt.finished_at == timedelta(seconds=seconds)
+    if scheduled:
+        assert row.status == "RETRY_SCHEDULED" and row.next_attempt_at == row.retry_not_before
+    else:
+        assert row.status == "FAILED" and row.next_attempt_at is None
+        assert "Retry-After exceeds the 30-second automatic limit." in row.last_error
+
+
+def test_retry_after_date_does_not_block_other_due_event(database_engine, payment, live_receiver):
+    event, event_id = payment
+    other_id = uuid4()
+    other = event.model_copy(update={
+        "event_key": "PAY-002",
+        "payload": {**event.payload, "order_id": f"ORD-{other_id}"},
+    })
+
+    with live_receiver(create_app(enable_faults=True)) as port:
+        earliest = datetime.now(UTC).replace(microsecond=0) + timedelta(seconds=25)
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=3, trust_env=False) as client:
+            configure(client, event, "unavailable", retry_after=format_datetime(earliest, usegmt=True))
+        assert run_once(database_engine, port)
+
+        with Session(database_engine) as session, session.begin():
+            session.add(Event(id=other_id, **other.model_dump(), payload_hash=payload_hash(other)))
+        assert run_once(database_engine, port)
+
+    row, (first,) = read_history(database_engine, event_id)
+    other_row, (second,) = read_history(database_engine, other_id)
+    assert row.status == "RETRY_SCHEDULED" and row.retry_not_before == row.next_attempt_at == earliest
+    assert other_row.status == "DELIVERED" and second.finished_at < row.next_attempt_at
+    assert first.http_status == 503 and second.http_status == 200
