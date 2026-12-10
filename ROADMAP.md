@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestones 1–9 are verified. Milestones 10–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1–10 are verified. Milestones 11–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -128,3 +128,13 @@ Suggested grouping: week 1 environment/intake; week 2 persistence/delivery; week
 - **Live evidence.** In eventguard_test a persistent loopback HTTP 503 scheduled waits of 1.117993, 2.246717, 4.186432, 9.747953, and 16.664305 seconds. All five sends started at or after their saved time. The event stopped after attempt six. A 30-second Retry-After was saved as exactly 30 seconds and another event delivered while it waited. A 45-second hint stopped automatic sends with a 45-second manual hold. The verification rows were cleaned up.
 - **Learning checkpoint.** Compare stored due times with observed attempt start times. Test Retry-After at 30 and 45 seconds and explain why the automatic cap cannot shorten a server's requested wait.
 - **Approval.** The student approved Milestone 9. Milestone 10 requires separate explicit approval.
+
+## Milestone 10 — Receiver-side idempotency and duplicate correctness
+
+- **Date and status.** 10 December 2026. Verified. The student manually verified Milestone 9. The nine reviewed files were checked for credentials and unrelated content and committed locally as 3715ad4.
+- **Implementation review.** The existing receiver claims the unique source and event key, inserts the unique order ID, and saves the response in the same transaction. A matching duplicate returns the saved result, and a different payload or event type under that identity returns HTTP 409. The production receiver, retry policy, and schema passed the added regression coverage.
+- **Concurrency and rollback evidence.** Real loopback requests overlapped on separate PostgreSQL connections. pg_blocking_pids proved the duplicate waited for the first transaction. A third connection saw neither uncommitted row. After commit both responses were HTTP 200 with the same result, and there was one receipt and one order. A forced failure after the writes returned 503 and rolled everything back. Resending that identity then confirmed it once.
+- **Identity and restart evidence.** Distinct source-scoped events confirmed independently. Reusing an existing order ID with a new event key returned 409 without retaining a second receipt. A post-commit timeout followed by a fresh receiver instance and a new worker process produced two attempt rows and one confirmed order. Both HTTP requests carried the same Idempotency-Key. Separately, two distinct receiver OS processes returned the previously stored Milestone 5 confirmation with the same processed_at and one order.
+- **Automated evidence.** Ran .venv/Scripts/python.exe -m pytest -q. All 94 tests passed in 97.19 seconds, including seven new receiver cases and the full existing retry and lease suite. The initial Windows test subprocess needed a larger harness timeout. The worker and receiver timeouts were unchanged in production. The test fixture cleaned up the synthetic Milestone 10 rows. Both databases remain at 0004_retry_not_before.
+- **Learning checkpoint.** Verify a duplicate, conflict, post-commit timeout, and restart from the API tools and PostgreSQL. Count delivery attempts, processed receipts, and confirmed orders separately.
+- **Approval.** The student approved Milestone 10. Milestone 11 requires separate explicit approval.
