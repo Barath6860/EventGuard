@@ -37,6 +37,10 @@ class DeliveryError(Exception):
         self.retry_after = retry_after
 
 
+def receiver_url(port: int) -> str:
+    return f"http://127.0.0.1:{port}/demo/receive"
+
+
 async def send_to_receiver(event: EventSubmission, port: int) -> OrderConfirmation:
     headers = {
         "Idempotency-Key": delivery_key(event.source, event.event_key),
@@ -51,7 +55,7 @@ async def send_to_receiver(event: EventSubmission, port: int) -> OrderConfirmati
                 trust_env=False,
             ) as client:
                 async with client.stream(
-                    "POST", f"http://127.0.0.1:{port}/demo/receive",
+                    "POST", receiver_url(port),
                     json=event.model_dump(), headers=headers,
                 ) as response:
                     http_status = response.status_code
@@ -146,7 +150,7 @@ def process_claim(
 
 
 def deliver_event(event_id: UUID, database_engine: Engine, receiver_port: int) -> OrderConfirmation:
-    claim = claim_due_event(database_engine, event_id)
+    claim = claim_due_event(database_engine, event_id, destination=receiver_url(receiver_port))
     if claim is not None:
         return process_claim(claim, database_engine, receiver_port)
 

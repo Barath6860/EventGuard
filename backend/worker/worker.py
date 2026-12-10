@@ -6,12 +6,14 @@ from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend.app.database import DEVELOPMENT_DATABASE, TEST_DATABASE, create_database_engine
-from backend.worker.delivery import DeliveryError, process_claim
+from backend.ml.aggregation import aggregate_closed_windows
+from backend.worker.delivery import DeliveryError, process_claim, receiver_url
 from backend.worker.queue import claim_due_event, recover_expired_lease
 from backend.worker.retry_policy import DEFAULT_RETRYABLE_HTTP_STATUSES
 
 
 POLL_INTERVAL_SECONDS = 1
+METRICS_INTERVAL_SECONDS = 5
 logger = logging.getLogger(__name__)
 
 
@@ -24,7 +26,7 @@ def run_once(
     if recovered_id is not None:
         logger.info("Reconciled expired lease event_id=%s", recovered_id)
 
-    claim = claim_due_event(database_engine)
+    claim = claim_due_event(database_engine, destination=receiver_url(receiver_port))
     if claim is None:
         return recovered_id is not None
 
@@ -54,6 +56,7 @@ def main() -> int:
 
     database_engine = create_database_engine(args.database)
     logger.info("EventGuard worker started database=%s", args.database)
+    next_metrics_tick = time.monotonic() + METRICS_INTERVAL_SECONDS
     try:
         while True:
             try:
@@ -61,6 +64,13 @@ def main() -> int:
             except SQLAlchemyError:
                 logger.warning("Database operation failed. Waiting before polling again.")
                 did_work = False
+
+            if time.monotonic() >= next_metrics_tick:
+                try:
+                    aggregate_closed_windows(database_engine)
+                except SQLAlchemyError:
+                    logger.warning("Metric aggregation failed. Delivery polling will continue.")
+                next_metrics_tick = time.monotonic() + METRICS_INTERVAL_SECONDS
 
             if not did_work:
                 time.sleep(POLL_INTERVAL_SECONDS)

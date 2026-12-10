@@ -59,7 +59,9 @@ def recover_expired_lease(database_engine: Engine) -> UUID | None:
         return event.id
 
 
-def claim_due_event(database_engine: Engine, event_id: UUID | None = None) -> Claim | None:
+def claim_due_event(
+    database_engine: Engine, event_id: UUID | None = None, *, destination: str | None = None
+) -> Claim | None:
     with Session(database_engine) as session, session.begin():
         statement = select(Event).where(
             Event.status.in_(("PENDING", "RETRY_SCHEDULED")),
@@ -91,6 +93,7 @@ def claim_due_event(database_engine: Engine, event_id: UUID | None = None) -> Cl
                 attempt_no=event.attempt_count,
                 started_at=now,
                 outcome="STARTED",
+                destination=destination,
             )
         )
         return Claim(

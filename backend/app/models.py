@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, Uuid, func
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, Uuid, false, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -43,6 +43,11 @@ class DeliveryAttempt(Base):
     __tablename__ = "delivery_attempts"
     __table_args__ = (
         UniqueConstraint("event_id", "attempt_no", name="uq_delivery_attempts_event_number"),
+        Index("ix_delivery_attempts_destination_finished", "destination", "finished_at"),
+        Index(
+            "ix_delivery_attempts_unrecorded_metrics", "finished_at",
+            postgresql_where=text("NOT metrics_recorded AND finished_at IS NOT NULL"),
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
@@ -54,3 +59,23 @@ class DeliveryAttempt(Base):
     http_status: Mapped[int | None] = mapped_column(Integer)
     outcome: Mapped[str] = mapped_column(Text)
     error_type: Mapped[str | None] = mapped_column(Text)
+    destination: Mapped[str | None] = mapped_column(Text)
+    metrics_recorded: Mapped[bool] = mapped_column(Boolean, server_default=false())
+
+
+class MetricWindow(Base):
+    __tablename__ = "metric_windows"
+    __table_args__ = (
+        UniqueConstraint("destination", "window_start", "window_end", name="uq_metric_windows_destination_period"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    destination: Mapped[str] = mapped_column(Text)
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    window_end: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempt_count: Mapped[int] = mapped_column(Integer)
+    error_rate: Mapped[float | None] = mapped_column(Float)
+    timeout_rate: Mapped[float | None] = mapped_column(Float)
+    p95_latency_ms: Mapped[int | None] = mapped_column(Integer)
+    retry_rate: Mapped[float | None] = mapped_column(Float)
+    abandoned_count: Mapped[int] = mapped_column(Integer)

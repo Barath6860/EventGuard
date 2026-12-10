@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestones 1–10 are verified. Milestones 11–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1–11 are verified. Milestones 12–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -138,3 +138,14 @@ Suggested grouping: week 1 environment/intake; week 2 persistence/delivery; week
 - **Automated evidence.** Ran .venv/Scripts/python.exe -m pytest -q. All 94 tests passed in 97.19 seconds, including seven new receiver cases and the full existing retry and lease suite. The initial Windows test subprocess needed a larger harness timeout. The worker and receiver timeouts were unchanged in production. The test fixture cleaned up the synthetic Milestone 10 rows. Both databases remain at 0004_retry_not_before.
 - **Learning checkpoint.** Verify a duplicate, conflict, post-commit timeout, and restart from the API tools and PostgreSQL. Count delivery attempts, processed receipts, and confirmed orders separately.
 - **Approval.** The student approved Milestone 10. Milestone 11 requires separate explicit approval.
+
+## Milestone 11 — Metric aggregation and dataset preparation
+
+- **Date and status.** 10 December 2026. Verified. Milestone 10 was checked for credentials and unrelated content and committed locally as 457ced7.
+- **Schema and scheduling.** Migration 0005_metric_windows added metric_windows, delivery_attempts.destination, and delivery_attempts.metrics_recorded. Each window is unique by destination, start, and end. New transport attempts record the configured receiver URL. Earlier attempts with an unknown destination aggregate under legacy-unknown. The worker checks for closed windows every five seconds when idle or between deliveries and processes at most ten per tick.
+- **Metric rules.** Group finished observations by destination and UTC interval [start, end). Use attempt count, failed attempts divided by observed attempts, timeouts divided by observed attempts, nearest-rank P95 duration, and attempts numbered above one divided by observed attempts. Count abandoned attempts separately. Empty windows store missing rates and P95. Sparse windows with fewer than five observations store rates and leave P95 missing. An upsert refreshes the same row if a completed attempt arrives late.
+- **Dataset evidence.** Ran .venv/Scripts/python.exe -m source.generate_dataset --seed 42. It generated 72 normal training windows, 180 validation windows, and 180 held-out test windows under datasets/generated. Runs and random streams are separate by split. The validation and test splits cover normal, high-latency success, failure spikes, timeout spikes, and combined behaviour. Labels are separate from the five ordered features and join by run_id and window_start. Repeating the seed produced byte-identical exports in tests.
+- **Automated evidence.** Alembic upgrade and schema checks passed in both EventGuard databases at 0005_metric_windows. Running .venv/Scripts/python.exe -m pytest -q gave 101 passed in 80.39 seconds. Tests checked hand-calculated formulas, timezone and minute boundaries, empty and sparse windows, late arrivals, no duplicate windows, bounded catch-up, the worker tick, and dataset separation.
+- **Live periodic evidence.** Seeded known completed attempts in eventguard_test and ran the worker's usual periodic loop. Its first tick published four five-attempt windows. Normal recorded 0 percent errors and P95 250 ms. Failure spike recorded 60 percent errors, 20 percent retries, and P95 350 ms. Slow success recorded 0 percent errors and P95 2600 ms. Timeout spike recorded 40 percent errors, 40 percent timeouts, and P95 5300 ms. Test data was cleaned up.
+- **Learning checkpoint.** Compare observed and abandoned attempts, explain half-open windows, and inspect the feature and label files. Isolation Forest remains Milestone 12.
+- **Approval.** The student approved Milestone 11. Milestone 12 requires separate explicit approval.

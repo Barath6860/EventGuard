@@ -13,3 +13,6 @@ pgpass.conf
 # Frontend generated files
 node_modules/
 dist/
+
+# Reproducible synthetic metric exports
+datasets/generated/
