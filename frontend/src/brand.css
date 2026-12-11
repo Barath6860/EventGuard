@@ -1,0 +1,40 @@
+@font-face {
+  font-family: "EventGuard Geist";
+  src: url("/fonts/geist-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500 750;
+  font-display: swap;
+}
+
+.brand {
+  gap: 11px;
+  overflow: visible;
+}
+.brand img {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 9px;
+  box-shadow: none;
+}
+.brand-copy {
+  gap: 4px;
+  font-family: "EventGuard Geist", "Segoe UI", system-ui, sans-serif;
+}
+.brand-copy strong {
+  color: #f2eee4;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+.brand-copy > span {
+  color: #b5bdb2;
+  margin-top: 0;
+  font-size: 9.75px;
+  font-weight: 500;
+  letter-spacing: .018em;
+}
+.collapsed .sidebar .brand-link { margin-inline: 13px; }
+.sign-in-card .brand-copy strong { font-size: 23px; }
+
