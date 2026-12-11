@@ -1,14 +1,24 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { createMockApi } from "./data/mock.js";
+import { getAlerts, getEvent, getEvents, getMetrics, getSummary, retryEvent } from "./data/api.js";
+import { usePolling } from "./data/usePolling.js";
 import { Shell, pages } from "./ui/Shell.jsx";
-import { Empty, Skeleton, Toasts } from "./ui/Primitives.jsx";
+import { clock, Dialog, Empty, Skeleton, Toasts } from "./ui/Primitives.jsx";
 import TrailingCursor from "./ui/TrailingCursor.jsx";
 import Overview from "./pages/Overview.jsx";
 import Events, { EventDetail } from "./pages/Events.jsx";
 import Metrics from "./pages/Metrics.jsx";
 import Alerts, { AlertDetail } from "./pages/Alerts.jsx";
 
-const mockApi = createMockApi();
+const initialEvents = { status: "", source: "", event_type: "", limit: 10, offset: 0 };
+const initialAlerts = { active: "", model_version: "", limit: 20, offset: 0 };
+const waiting = status => ["PENDING", "RETRY_SCHEDULED", "IN_PROGRESS"].includes(status);
+
+async function latestWindows(signal) {
+  const end = Math.floor(Date.now() / 60_000) * 60_000;
+  const start = end - 60 * 60_000;
+  const page = await getMetrics({ start_at: new Date(start).toISOString(), end_at: new Date(end).toISOString() }, signal);
+  return page.items;
+}
 function selectedPage() {
   const hash = location.hash.slice(1);
   return Object.hasOwn(pages, hash) ? hash : "overview";
@@ -20,18 +30,17 @@ function preference(key, fallback) {
 
 export default function App({ onSignOut, justSignedIn, account }) {
   const [page, setPage] = useState(selectedPage);
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [eventQuery, setEventQuery] = useState(initialEvents);
+  const [alertQuery, setAlertQuery] = useState(initialAlerts);
   const [signingOut, setSigningOut] = useState(false);
   const [collapsed, setCollapsed] = useState(() => preference("eventguard.sidebar", false));
   const [effects, setEffects] = useState(() => preference("eventguard.cursor", true));
   const [mobile, setMobile] = useState(false);
   const [eventId, setEventId] = useState(null);
-  const [alertId, setAlertId] = useState(null);
+  const [openAlert, setOpenAlert] = useState(null);
   const [toasts, setToasts] = useState([]);
   const timerIds = useRef(new Map());
-  const latestRead = useRef(0);
+  const lastEvent = useRef(null);
 
   const remove = useCallback(id => {
     clearTimeout(timerIds.current.get(id));
@@ -44,37 +53,48 @@ export default function App({ onSignOut, justSignedIn, account }) {
     timerIds.current.set(id, setTimeout(() => remove(id), 4000));
   }, [remove]);
 
-  const read = useCallback(async (announce = false) => {
-    const requestId = ++latestRead.current;
-    setLoading(true);
-    setError("");
-    try {
-      const snapshot = await mockApi.read();
-      if (requestId !== latestRead.current) return;
-      setData(snapshot);
-      if (announce) notify("Demo data refreshed.", "info");
-    } catch (failure) {
-      if (requestId === latestRead.current) setError(failure.message);
-    } finally {
-      if (requestId === latestRead.current) setLoading(false);
-    }
-  }, [notify]);
+  const read = useCallback(async signal => {
+    if (page === "events") return getEvents(eventQuery.limit, eventQuery.offset, eventQuery, signal);
+    if (page === "alerts") return getAlerts(alertQuery, signal);
+    if (page === "metrics") return latestWindows(signal);
+
+    const [summary, events, alerts, windows] = await Promise.all([
+      getSummary(signal), getEvents(5, 0, {}, signal), getAlerts({ limit: 3, active: true }, signal), latestWindows(signal),
+    ]);
+    return { summary, events: events.items, alerts: alerts.items, windows };
+  }, [page, eventQuery, alertQuery]);
+
+  const queryKey = page + JSON.stringify(page === "events" ? eventQuery : page === "alerts" ? alertQuery : {});
+  const live = usePolling(queryKey, read);
+  const readDetail = useCallback(signal => getEvent(eventId, signal), [eventId]);
+  const previousDetail = lastEvent.current;
+  const interval = !previousDetail || previousDetail.id !== eventId || waiting(previousDetail.status) ? 1000 : 5000;
+  const details = usePolling(eventId, readDetail, interval);
 
   useEffect(() => {
-    read();
+    const event = details.data;
+    if (!event) return;
+    const previous = lastEvent.current;
+    lastEvent.current = event;
+    if (previous?.id !== event.id || !waiting(previous.status)) return;
+    if (event.status === "DELIVERED" && event.attempt_count > 1) notify("Delivery recovered for " + event.event_key + ".", "success");
+    if (event.status === "FAILED") notify("Delivery ended in failure for " + event.event_key + ".", "error");
+  }, [details.data, notify]);
+
+  useEffect(() => {
     const onNavigate = () => {
       if (location.hash === "#main-content") return;
       setPage(selectedPage());
-      setEventId(null); setAlertId(null); setMobile(false);
+      setEventId(null); setOpenAlert(null); setMobile(false);
+      lastEvent.current = null;
     };
     addEventListener("hashchange", onNavigate);
     const timers = timerIds.current;
     return () => {
-      ++latestRead.current;
       removeEventListener("hashchange", onNavigate);
       timers.forEach(clearTimeout); timers.clear();
     };
-  }, [read]);
+  }, []);
 
   useEffect(() => {
     try {
@@ -83,11 +103,18 @@ export default function App({ onSignOut, justSignedIn, account }) {
     } catch { /* preferences still work for this session */ }
   }, [collapsed, effects]);
 
-  const event = data?.events.find(item => item.id === eventId);
-  const alert = data?.alerts.find(item => item.id === alertId);
+  function selectEvent(id) {
+    lastEvent.current = null;
+    setEventId(id);
+  }
+
   async function retry(id, expected) {
-    const snapshot = await mockApi.retry(id, { expected_attempt_count: expected });
-    setData(snapshot);
+    try {
+      return await retryEvent(id, expected);
+    } finally {
+      details.refresh();
+      live.refresh();
+    }
   }
 
   async function signOut() {
@@ -98,21 +125,38 @@ export default function App({ onSignOut, justSignedIn, account }) {
     finally { setSigningOut(false); }
   }
 
-  const pageView = data && {
-    overview: <Overview data={data} onSelect={setEventId} onAlert={setAlertId} notify={notify} />,
-    events: <Events events={data.events} notify={notify} onSelect={setEventId} />,
-    metrics: <Metrics windows={data.windows} />,
-    alerts: <Alerts alerts={data.alerts} onSelect={setAlertId} />,
+  const data = live.data;
+  const alert = openAlert && (page === "alerts" ? data?.items : data?.alerts)?.find(row => row.id === openAlert.id) || openAlert;
+  const pageView = {
+    overview: data && <Overview data={data} asOf={live.at} onSelect={selectEvent} onAlert={setOpenAlert} notify={notify} />,
+    events: <Events result={data} filters={eventQuery} setFilters={setEventQuery} initial={initialEvents} error={live.error} refresh={live.refresh} notify={notify} onSelect={selectEvent} />,
+    metrics: data && <Metrics windows={data} asOf={live.at} />,
+    alerts: <Alerts result={data} filters={alertQuery} setFilters={setAlertQuery} error={live.error} refresh={live.refresh} onSelect={setOpenAlert} />,
   }[page];
+
+  function refresh() {
+    live.refresh();
+    details.refresh();
+  }
 
   return <>
     <Shell page={page} justSignedIn={justSignedIn} account={account} collapsed={collapsed} toggleCollapse={() => setCollapsed(value => !value)} mobile={mobile}
-      setMobile={setMobile} effects={effects} toggleEffects={() => setEffects(value => !value)} refresh={() => read(true)} loading={loading} onSignOut={signOut} signingOut={signingOut}>
-      {error ? <Empty title="Unable to load the demo" message={error}
-        action={<button className="button" onClick={() => read(true)}>Try again</button>} /> : !data ? <Skeleton showTitle={page !== "overview"} /> : pageView}
+      setMobile={setMobile} effects={effects} toggleEffects={() => setEffects(value => !value)} refresh={refresh} loading={live.loading} onSignOut={signOut} signingOut={signingOut}>
+      {live.at && <div className={"data-freshness" + (live.error ? " stale" : "")} role={live.error ? "status" : undefined}>
+        {live.error ? "Stale data. " + live.error + " " : ""}Last updated {clock(live.at)} UTC
+      </div>}
+      {!pageView ? live.error ?
+        <Empty title="Live dashboard unavailable" message={live.error} action={<button className="button" onClick={refresh}>Try again</button>} /> :
+        <Skeleton showTitle={page !== "overview"} /> : pageView}
     </Shell>
-    {event && <EventDetail event={event} key={event.id} onClose={() => setEventId(null)} onRetry={retry} notify={notify} />}
-    {alert && <AlertDetail alert={alert} onClose={() => setAlertId(null)} notify={notify} />}
+    {eventId && (details.data ?
+      <EventDetail key={eventId} event={details.data} error={details.error} onClose={() => setEventId(null)} onRetry={retry} notify={notify} /> :
+      <Dialog title="Event details" onClose={() => setEventId(null)}>
+        <Empty title={details.error ? "Event details unavailable" : "Loading delivery history"}
+          message={details.error || "Reading the event and its attempts."}
+          action={details.error && <button className="button" onClick={details.refresh}>Try again</button>} />
+      </Dialog>)}
+    {alert && <AlertDetail key={alert.id} alert={alert} onClose={() => setOpenAlert(null)} notify={notify} />}
     <Toasts items={toasts} remove={remove} />
     <TrailingCursor enabled={effects} layoutKey={page + String(collapsed)} />
   </>;

@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
-import { METRICS, STATUS } from "../data/mock.js";
+import { METRICS, STATUS } from "../data/monitoring.js";
 import { scaleMax, segments } from "../data/chart.js";
 import { decimal, integer, minute, percent } from "./Primitives.jsx";
 
@@ -17,7 +17,6 @@ export function TrendChart({ rows, series, label, height = 224, area = false }) 
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  useEffect(() => setSelected(null), [rows]);
 
   const left = 49, right = 13, top = 14, bottom = height - 27;
   const plotWidth = width - left - right;
@@ -55,6 +54,10 @@ export function TrendChart({ rows, series, label, height = 224, area = false }) 
         {rows[index] && minute(rows[index].window_start)}
       </text>)}
       {series.flatMap(key => segments(rows, key).map((part, i) => {
+        if (part.length === 1) {
+          const [[index, value]] = part;
+          return <circle key={key + i} cx={x(index)} cy={y(value)} r="3" fill={METRICS[key].color} />;
+        }
         const line = part.map(([index, value], j) => (j ? "L" : "M") + x(index) + " " + y(value)).join(" ");
         const first = x(part[0][0]), last = x(part.at(-1)[0]);
         return <g key={key + i}>
@@ -68,11 +71,16 @@ export function TrendChart({ rows, series, label, height = 224, area = false }) 
         {series.map(key => focus[key] != null && <circle key={key} cx={x(selected)} cy={y(focus[key])} r="4.5" fill={METRICS[key].color} stroke="#101622" strokeWidth="2" />)}
       </g>}
     </svg>
+    {!focus && rows.every(row => row.missing) && <p className="chart-empty">No stored windows in this range</p>}
     {focus && <div className="chart-tooltip" role="status" style={{ left: Math.max(4, Math.min(width - 184, x(selected) + 10)) }}>
       <strong>{minute(focus.window_start)} UTC</strong>
       {series.map(key => <div key={key}><span>{METRICS[key].label}</span><b>{fmt(key, focus[key])}</b></div>)}
-      {!focus.eligible && <small>{focus.attempt_count ? "Sparse window" : "Empty window"} · unscored</small>}
-      {focus.anomaly_score?.is_anomaly && <small className="red-text">Anomaly · score {decimal(focus.anomaly_score.score)}<br />Threshold {decimal(focus.anomaly_score.threshold)}</small>}
+      {focus.missing ? <small>No stored window</small> :
+        !focus.eligible ? <small>{focus.attempt_count ? "Sparse window" : "Empty window"} · unscored</small> :
+        !focus.anomaly_score && <small>Eligible · score unavailable</small>}
+      {focus.anomaly_score && <small className={focus.anomaly_score.is_anomaly ? "red-text" : undefined}>
+        {focus.anomaly_score.is_anomaly ? "Anomaly" : "Normal"} · score {decimal(focus.anomaly_score.score)}<br />
+        Threshold {decimal(focus.anomaly_score.threshold)}</small>}
     </div>}
   </div>;
 }

@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
+from secrets import token_bytes
 from uuid import UUID, uuid4
 
 import httpx
@@ -9,6 +10,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
+from backend.app import auth
 from backend.app.database import get_session
 from backend.app.main import app
 from backend.app.models import AnomalyAlert, AnomalyScore, DeliveryAttempt, Event, MetricWindow
@@ -18,17 +20,28 @@ from receiver.main import create_app
 from receiver.models import Order, ProcessedEvent
 
 
+ORIGIN = "http://127.0.0.1"
+PASSWORD = "monitoring-test-fixture"
+
+
 @pytest.fixture
-def demo(database_engine):
+def demo(database_engine, monkeypatch):
     source = f"phase-13b-{uuid4()}"
 
     def test_session():
         with Session(database_engine) as session:
             yield session
 
+    salt = token_bytes(16)
+    account = auth.LocalAccount("operator", salt, auth.hash_password(PASSWORD, salt), token_bytes(32))
+    monkeypatch.setattr(auth, "load_account", lambda: account)
     app.dependency_overrides[get_session] = test_session
     try:
-        yield TestClient(app, client=("127.0.0.1", 12345)), source
+        with TestClient(app, base_url=ORIGIN, client=("127.0.0.1", 12345)) as client:
+            response = client.post("/api/auth/login", headers={"Origin": ORIGIN},
+                                   json={"username": "operator", "password": PASSWORD})
+            assert response.status_code == 200
+            yield client, source
     finally:
         del app.dependency_overrides[get_session]
         with Session(database_engine) as session, session.begin():
@@ -75,7 +88,7 @@ def failed_event(engine, demo, *, key="PAY-1", count=1, code=503, classification
 
 
 def retry(client, event_id, count):
-    return client.post(f"/events/{event_id}/retry", json={"expected_attempt_count": count})
+    return client.post(f"/events/{event_id}/retry", headers={"Origin": ORIGIN}, json={"expected_attempt_count": count})
 
 
 def test_events_filter_pagination_and_full_history(database_engine, demo):
@@ -220,7 +233,7 @@ def test_concurrent_requests_reserve_one_slot(database_engine, demo):
     barrier = Barrier(2)
 
     def request_retry():
-        with TestClient(app, client=("127.0.0.1", 12345)) as contender:
+        with TestClient(app, base_url=ORIGIN, client=("127.0.0.1", 12345), cookies=client.cookies) as contender:
             barrier.wait(timeout=5)
             return retry(contender, event_id, 1).status_code
 
@@ -278,3 +291,19 @@ def test_post_commit_timeout_then_manual_retry_is_idempotent(database_engine, de
     with Session(database_engine) as session:
         assert len(session.scalars(select(Order).where(Order.source == source)).all()) == 1
         assert len(session.scalars(select(ProcessedEvent).where(ProcessedEvent.source == source)).all()) == 1
+
+
+def test_monitoring_requires_session_and_intake_remains_independent(demo):
+    dashboard, source = demo
+    with TestClient(app, base_url=ORIGIN, client=("127.0.0.1", 12345)) as machine:
+        event_id = submit(machine, source)
+        for path in ("/events", f"/events/{event_id}", "/metrics", "/alerts", "/dashboard/summary"):
+            assert machine.get(path).status_code == 401
+        assert retry(machine, event_id, 1).status_code == 401
+    assert dashboard.get(f"/events/{event_id}").status_code == 200
+    assert dashboard.post(f"/events/{event_id}/retry", headers={"Origin": "http://other.test"},
+                          json={"expected_attempt_count": 1}).status_code == 403
+    summary = dashboard.get("/dashboard/summary").json()
+    assert summary["totals"]["PENDING"] >= 1
+    assert summary["total_events"] == sum(summary["totals"].values())
+    assert summary["active_alerts"] >= 0

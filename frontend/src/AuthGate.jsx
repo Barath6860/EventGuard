@@ -133,6 +133,11 @@ export default function AuthGate() {
   }, []);
 
   useEffect(() => {
+    window.addEventListener("eventguard:session-expired", expire);
+    return () => window.removeEventListener("eventguard:session-expired", expire);
+  }, [expire]);
+
+  useEffect(() => {
     const controller = new AbortController();
     authRequest("session", { signal: controller.signal })
       .then(value => { if (!controller.signal.aborted) setSession(value); })

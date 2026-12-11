@@ -1,5 +1,5 @@
-import React, { useId, useMemo, useState } from "react";
-import { STATUS, filterEvents, pageItems, retryReason } from "../data/mock.js";
+import React, { useEffect, useId, useState } from "react";
+import { STATUS, retryReason } from "../data/monitoring.js";
 import { Icon } from "../ui/Icons.jsx";
 import {
   Badge,
@@ -9,9 +9,31 @@ import {
   Dialog,
   Empty,
   Pager,
+  Skeleton,
   shortId,
   Status,
 } from "../ui/Primitives.jsx";
+
+function RetryTiming({ event }) {
+  const scheduled = event.status === "RETRY_SCHEDULED" && event.next_attempt_at;
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!scheduled) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [scheduled]);
+
+  if (event.status === "IN_PROGRESS") {
+    return <span className="delivery-state"><i className="delivery-pulse" aria-hidden="true" />
+      {event.attempt_count ? "Processing attempt " + event.attempt_count : "Processing"}</span>;
+  }
+  if (!scheduled) return clock(event.next_attempt_at);
+  const seconds = Math.max(0, Math.ceil((Date.parse(scheduled) - now) / 1000));
+  return <span className="retry-clock"><time dateTime={scheduled}>{dateUtc.format(new Date(scheduled))} · {clock(scheduled)} UTC</time>
+    <small className="delivery-state"><i className="delivery-pulse" aria-hidden="true" />
+      {seconds > 0 ? "Retry in " + seconds + "s" : "Awaiting worker pickup"}</small></span>;
+}
 
 export function EventsTable({ events, onSelect, notify, compact = false }) {
   function selectRow(click, id) {
@@ -108,7 +130,7 @@ export function EventsTable({ events, onSelect, notify, compact = false }) {
                     clock(event.created_at)}
               </td>
               {!compact && (
-                <td className="mono">{clock(event.next_attempt_at)}</td>
+                <td className="mono"><RetryTiming event={event} /></td>
               )}
               <td>
                 <span className="event-row-arrow" aria-hidden="true">
@@ -123,98 +145,47 @@ export function EventsTable({ events, onSelect, notify, compact = false }) {
   );
 }
 
-const initial = { search: "", status: "", source: "", event_type: "" };
-
-export default function Events({ events, notify, onSelect }) {
-  const [filters, setFilters] = useState(initial);
-  const [offset, setOffset] = useState(0);
-  const [limit, setLimit] = useState(10);
-  const filtered = useMemo(
-    () => filterEvents(events, filters),
-    [events, filters],
-  );
-  const visibleOffset = Math.min(
-    offset,
-    Math.max(0, Math.ceil(filtered.length / limit) - 1) * limit,
-  );
-  const page = pageItems(filtered, visibleOffset, limit);
-  const options = (key) =>
-    [...new Set(events.map((event) => event[key]))].sort();
-  function change(key, value) {
-    setFilters((previous) => ({ ...previous, [key]: value }));
-    setOffset(0);
+export default function Events({ result, filters, setFilters, initial, notify, onSelect, error, refresh }) {
+  const [search, setSearch] = useState("");
+  const [source, setSource] = useState(filters.source);
+  const [eventType, setEventType] = useState(filters.event_type);
+  const term = search.trim().toLowerCase();
+  const shown = (result?.items ?? []).filter(event => !term ||
+    [event.event_key, event.id, event.source, event.event_type].some(value => value.toLowerCase().includes(term)));
+  function change(values) {
+    setFilters(previous => ({ ...previous, offset: 0, ...values }));
   }
-  return (
-    <section className="panel event-panel">
-      <div className="filters">
-        <label className="searchbox">
-          <Icon name="search" size={17} />
-          <input
-            value={filters.search}
-            placeholder="Search events…"
-            aria-label="Search events"
-            onChange={(event) => change("search", event.target.value)}
-          />
-        </label>
-        <select
-          aria-label="Status filter"
-          value={filters.status}
-          onChange={(event) => change("status", event.target.value)}
-        >
-          <option value="">All statuses</option>
-          {Object.entries(STATUS).map(([key, item]) => (
-            <option key={key} value={key}>
-              {item.label}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Source filter"
-          value={filters.source}
-          onChange={(event) => change("source", event.target.value)}
-        >
-          <option value="">All sources</option>
-          {options("source").map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-        </select>
-        <select
-          aria-label="Event type filter"
-          value={filters.event_type}
-          onChange={(event) => change("event_type", event.target.value)}
-        >
-          <option value="">All event types</option>
-          {options("event_type").map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-        </select>
-        <button
-          className="button reset"
-          type="button"
-          onClick={() => {
-            setFilters(initial);
-            setOffset(0);
-          }}
-        >
-          Reset
-        </button>
-      </div>
-      <EventsTable events={page.items} onSelect={onSelect} notify={notify} />
-      <Pager
-        offset={visibleOffset}
-        total={filtered.length}
-        limit={limit}
-        onPage={setOffset}
-        onLimit={(value) => {
-          setLimit(value);
-          setOffset(0);
-        }}
-      />
-    </section>
-  );
+  return <section className="panel event-panel">
+    <form className="filters" onSubmit={event => {
+      event.preventDefault();
+      change({ source: source.trim(), event_type: eventType.trim() });
+    }}>
+      <label className="searchbox"><Icon name="search" size={17} />
+        <input value={search} onChange={event => setSearch(event.target.value)}
+          placeholder="Search this page…" aria-label="Search this event page" /></label>
+      <select aria-label="Status filter" value={filters.status} onChange={event => change({ status: event.target.value })}>
+        <option value="">All statuses</option>
+        {Object.entries(STATUS).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}
+      </select>
+      <label className="searchbox"><input aria-label="Source filter" placeholder="Exact source" value={source}
+        maxLength={128} onChange={event => setSource(event.target.value)} /></label>
+      <label className="searchbox"><input aria-label="Event type filter" placeholder="Exact event type" value={eventType}
+        maxLength={128} onChange={event => setEventType(event.target.value)} /></label>
+      <button className="button" type="submit">Apply filters</button>
+      <button className="button reset" type="button" onClick={() => {
+        setSource(""); setEventType(""); setSearch(""); setFilters(initial);
+      }}>Reset</button>
+    </form>
+    {result ? <>
+      <EventsTable events={shown} onSelect={onSelect} notify={notify} />
+      <Pager offset={filters.offset} count={result.items.length} hasMore={result.has_more} limit={filters.limit}
+        onPage={offset => change({ offset })} onLimit={limit => change({ limit })} />
+    </> : error ? <Empty title="Events unavailable" message={error}
+      action={<button className="button" onClick={refresh}>Try again</button>} /> : <Skeleton showTitle={false} />}
+  </section>;
 }
 
-export function EventDetail({ event, onClose, onRetry, notify }) {
+export function EventDetail({ event, error, onClose, onRetry, notify }) {
   const [confirm, setConfirm] = useState(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(null);
@@ -227,13 +198,14 @@ export function EventDetail({ event, onClose, onRetry, notify }) {
       await onRetry(event.id, confirm.expected_attempt_count);
       setFeedback({
         tone: "success",
-        message: "Mock retry scheduled. No delivery request was sent.",
+        message: "Manual retry accepted by EventGuard.",
       });
-      notify("Mock retry scheduled.", "success");
+      notify("Retry accepted and scheduled.", "success");
       setConfirm(null);
     } catch (error) {
-      setFeedback({ tone: "error", message: error.message });
-      notify(error.message, "error");
+      const message = error.status === 409 ? "The event changed or is currently ineligible. " + error.message : error.message;
+      setFeedback({ tone: "error", message });
+      if (error.status !== 401) notify(message, "error");
       setConfirm(null);
     } finally {
       setBusy(false);
@@ -243,6 +215,7 @@ export function EventDetail({ event, onClose, onRetry, notify }) {
     <>
       <Dialog title="Event details" onClose={onClose}>
         <div className="details-body">
+          {error && <p className="data-freshness stale" role="status">Stale event details. {error}</p>}
           <div className="detail-title">
             <div>
               <span className="muted">{event.event_type}</span>
@@ -271,19 +244,20 @@ export function EventDetail({ event, onClose, onRetry, notify }) {
             </div>
             <div>
               <dt>Next retry UTC</dt>
-              <dd className="mono">{clock(event.next_attempt_at)}</dd>
+              <dd className="mono"><RetryTiming event={event} /></dd>
             </div>
             <div>
               <dt>Retry after UTC</dt>
               <dd className="mono">{clock(event.retry_not_before)}</dd>
             </div>
+            <div><dt>Automatic attempts</dt><dd>{event.attempts.filter(attempt => !attempt.is_manual).length}</dd></div>
+            <div><dt>Manual attempts</dt><dd>{event.attempts.filter(attempt => attempt.is_manual).length}</dd></div>
           </dl>
           <section className="retry-box">
             <div>
               <strong>Manual retry</strong>
               <p>
-                {2 - event.manual_retry_count} of 2 manual slots available ·
-                Mock action
+                {2 - event.manual_retry_count} of 2 manual slots available
               </p>
             </div>
             <button
@@ -291,7 +265,7 @@ export function EventDetail({ event, onClose, onRetry, notify }) {
               type="button"
               disabled={Boolean(reason)}
               aria-describedby={reason ? retryReasonId : undefined}
-              title={reason || "Reserve a mock retry"}
+              title={reason || "Schedule a manual retry"}
               onClick={() =>
                 setConfirm({ expected_attempt_count: event.attempt_count })
               }
@@ -314,7 +288,7 @@ export function EventDetail({ event, onClose, onRetry, notify }) {
           </section>
           <div className="timeline-head">
             <h3>Delivery timeline</h3>
-            <span>{event.attempt_count} attempts</span>
+            <span>{event.attempt_count} {event.attempt_count === 1 ? "attempt" : "attempts"}</span>
           </div>
           {event.attempts.length ? (
             <ol className="timeline">
@@ -348,10 +322,8 @@ export function EventDetail({ event, onClose, onRetry, notify }) {
                         {attempt.is_manual ? "Manual" : "Automatic"}
                       </Badge>
                     </div>
-                    <p className="mono">
-                      {clock(attempt.started_at)} → {clock(attempt.finished_at)}{" "}
-                      UTC
-                    </p>
+                    <p className="mono">Started {clock(attempt.started_at)} UTC</p>
+                    <p className="mono">Completed {attempt.finished_at ? clock(attempt.finished_at) + " UTC" : "—"}</p>
                     {attempt.error_type && (
                       <p>{attempt.error_type.replaceAll("_", " ")}</p>
                     )}
@@ -381,25 +353,11 @@ export function EventDetail({ event, onClose, onRetry, notify }) {
               message="The worker has not claimed this event."
             />
           )}
-          {event.mock_payload && (
-            <details className="payload">
-              <summary>Mock payload</summary>
-              <div>
-                <Copy
-                  value={JSON.stringify(event.mock_payload, null, 2)}
-                  notify={notify}
-                />
-                <pre data-native-cursor>
-                  {JSON.stringify(event.mock_payload, null, 2)}
-                </pre>
-              </div>
-            </details>
-          )}
         </div>
       </Dialog>
       {confirm && (
         <Dialog
-          title="Schedule a mock retry?"
+          title="Schedule a manual retry?"
           variant="modal"
           dismissible={!busy}
           onClose={() => setConfirm(null)}
@@ -410,7 +368,7 @@ export function EventDetail({ event, onClose, onRetry, notify }) {
             </span>
             <p>
               This reserves one manual slot for{" "}
-              <strong className="mono">{event.event_key}</strong> in the demo.
+              <strong className="mono">{event.event_key}</strong>.
             </p>
             <div className="confirm-info">
               <span>Expected attempt count</span>
@@ -434,7 +392,7 @@ export function EventDetail({ event, onClose, onRetry, notify }) {
                   size={16}
                   className={busy ? "spinning" : ""}
                 />
-                {busy ? "Scheduling…" : "Confirm mock retry"}
+                {busy ? "Scheduling…" : "Confirm retry"}
               </button>
             </div>
           </div>

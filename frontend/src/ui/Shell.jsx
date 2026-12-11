@@ -26,7 +26,6 @@ function SidebarContent({ page, onAction, collapsed, toggle, account }) {
     <a className="brand-link" href="#overview" onClick={onAction} aria-label="EventGuard overview"><Brand /></a>
     <div className="side-nav"><span className="side-label">MONITORING</span><Links page={page} onAction={onAction} /></div>
     <div className="side-bottom">
-      <span className="demo-indicator" title="Mock data"><i aria-hidden="true" /><span>Mock data</span></span>
       <div className="account-card" tabIndex={collapsed ? 0 : undefined}>
         <span className="account-icon"><Icon name="person" size={18} /></span>
         <div className="account-copy"><strong>Admin</strong><small>{account.display_name}</small></div>

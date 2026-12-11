@@ -14,6 +14,7 @@ from starlette.concurrency import run_in_threadpool
 
 COOKIE = "eventguard_session"
 COOKIE_PATH = "/api/auth"
+COOKIE_SCOPE = "/"
 IDLE_SECONDS = 60 * 60
 ABSOLUTE_SECONDS = 8 * 60 * 60
 RENEWAL_INTERVAL_SECONDS = 15
@@ -116,7 +117,7 @@ def issue_session(request: Request, response: Response, account: LocalAccount, s
         account.signing_key,
         algorithm="HS256",
     )
-    response.set_cookie(COOKIE, token, max_age=expires - now, path=COOKIE_PATH,
+    response.set_cookie(COOKIE, token, max_age=expires - now, path=COOKIE_SCOPE,
                         httponly=True, samesite="strict", secure=request.url.scheme == "https")
     return view
 
@@ -143,6 +144,10 @@ def read_session(request: Request, now: int) -> tuple[LocalAccount, int, int]:
     return account, started, active
 
 
+def require_dashboard_session(request: Request) -> None:
+    read_session(request, session_now())
+
+
 @router.post("/login", response_model=SessionView, dependencies=[Depends(require_same_origin)])
 async def login(request: Request, response: Response) -> SessionView:
     try:
@@ -164,6 +169,9 @@ async def login(request: Request, response: Response) -> SessionView:
 
     now = session_now()
     response.headers["Cache-Control"] = "no-store"
+    # Clear the narrower Milestone 14 cookie so it cannot shadow the dashboard cookie.
+    response.delete_cookie(COOKIE, path=COOKIE_PATH, httponly=True, samesite="strict",
+                           secure=request.url.scheme == "https")
     return issue_session(request, response, account, now, now)
 
 
@@ -187,6 +195,8 @@ def renew(request: Request, response: Response) -> SessionView:
 @router.post("/logout", status_code=204, dependencies=[Depends(require_same_origin)])
 def logout(request: Request) -> Response:
     response = Response(status_code=204, headers={"Cache-Control": "no-store"})
+    response.delete_cookie(COOKIE, path=COOKIE_SCOPE, httponly=True, samesite="strict",
+                           secure=request.url.scheme == "https")
     response.delete_cookie(COOKIE, path=COOKIE_PATH, httponly=True, samesite="strict",
                            secure=request.url.scheme == "https")
     return response

@@ -21,6 +21,12 @@ class Page(BaseModel, Generic[T]):
     has_more: bool
 
 
+class DashboardSummary(BaseModel):
+    totals: dict[EventStatus, int]
+    total_events: int
+    active_alerts: int
+
+
 class EventSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

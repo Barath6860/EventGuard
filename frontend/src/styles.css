@@ -50,9 +50,6 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .active-track::before { content: ""; position: absolute; left: -1px; top: 9px; bottom: 9px; width: 2px; border-radius: 2px; background: #6caeff; box-shadow: 0 0 12px #5d9dff6b; }
 .nav-links .nav-tooltip { display: none; }
 .side-bottom { margin: auto 12px 14px; }
-.demo-indicator { display: flex; align-items: center; gap: 6px; margin: 0 0 8px 8px;
-  color: var(--muted); font-size: 10px; white-space: nowrap; }
-.demo-indicator i { width: 5px; height: 5px; border-radius: 50%; background: #b8a77f; }
 .account-card { position: relative; display: flex; align-items: center; gap: 9px; padding: 9px;
   border: 1px solid #3b4037; border-radius: 9px; background: #22251f;
   transition: border-color .18s, box-shadow .18s, background .18s; }
@@ -70,8 +67,6 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .collapsed .sidebar .side-nav { margin-top: 20px; }
 .collapsed .sidebar .nav-links a { justify-content: center; }
 .collapsed .sidebar .account-card { padding: 5px; justify-content: center; }
-.collapsed .sidebar .demo-indicator { justify-content: center; margin-left: 0; }
-.collapsed .sidebar .demo-indicator span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .collapsed .sidebar .account-copy { position: absolute; z-index: 2; bottom: 0; left: calc(100% + 10px);
   max-width: 170px; padding: 6px 9px; border: 1px solid #486356; border-radius: 7px; background: #222b23;
   pointer-events: none; opacity: 0; transform: translateX(-5px); transition: opacity .17s, transform .17s; }
@@ -453,3 +448,11 @@ html[data-enhanced-pointer] button:disabled { cursor: not-allowed; }
 .score-inspection, .score-explanation { margin-top: 8px; color: var(--muted); font-size: 11px; }
 .score-inspection { color: var(--text); font-family: var(--mono); overflow-wrap: anywhere; }
 
+
+.data-freshness { margin: 10px 0 0; color: var(--muted); font-size: 11px; text-align: right; }
+.data-freshness.stale { color: var(--amber); }
+.retry-clock { display: grid; gap: 3px; }
+.delivery-state { display: inline-flex; align-items: center; gap: 5px; color: var(--amber); }
+.delivery-pulse { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: delivery-pulse 1.6s ease-in-out infinite; }
+@keyframes delivery-pulse { 50% { opacity: .4; } }
+.chart-empty { position: absolute; inset: 42% 16px auto; text-align: center; color: var(--muted); font-size: 12px; pointer-events: none; }

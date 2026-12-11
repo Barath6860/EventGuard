@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "./Icons.jsx";
-import { STATUS } from "../data/mock.js";
+import { STATUS } from "../data/monitoring.js";
 
 export const integer = new Intl.NumberFormat("en-US");
 export const utc = new Intl.DateTimeFormat("en-GB", {
@@ -95,12 +95,12 @@ export function Range({ value, onChange }) {
   )}</div>;
 }
 
-export function Pager({ offset, limit, total, onPage, onLimit }) {
-  return <div className="pager"><span>{total ? integer.format(offset + 1) + "–" + integer.format(Math.min(offset + limit, total)) : "0"} of {integer.format(total)} records</span>
+export function Pager({ offset, limit, count, hasMore, onPage, onLimit }) {
+  return <div className="pager"><span>{count ? integer.format(offset + 1) + "–" + integer.format(offset + count) : "0"} records</span>
     <div><label className="page-limit">Rows <select aria-label="Rows per page" value={limit} onChange={event => onLimit(Number(event.target.value))}>
       {[10, 25, 50].map(size => <option key={size}>{size}</option>)}</select></label>
       <IconButton icon="left" label="Previous page" disabled={offset === 0} onClick={() => onPage(offset - limit)} />
-      <IconButton icon="right" label="Next page" disabled={offset + limit >= total} onClick={() => onPage(offset + limit)} />
+      <IconButton icon="right" label="Next page" disabled={!hasMore || offset + limit > 100_000} onClick={() => onPage(offset + limit)} />
     </div></div>;
 }
 

@@ -1,22 +1,6 @@
+import { MODEL, STATUS, METRICS } from "./monitoring.js";
+export { MODEL, STATUS, METRICS };
 export const SNAPSHOT = "2026-12-11T10:00:00Z";
-export const MODEL = {
-  version: "if-v2-d98e52d236ac428c", threshold: -0.018367479674222253,
-  training: 1000, trees: 128, samples: 256, features: 5,
-};
-export const STATUS = {
-  DELIVERED: { label: "Delivered", tone: "green" },
-  FAILED: { label: "Failed", tone: "red" },
-  RETRY_SCHEDULED: { label: "Retry scheduled", tone: "amber" },
-  PENDING: { label: "Pending", tone: "amber" },
-  IN_PROGRESS: { label: "In progress", tone: "blue" },
-};
-export const METRICS = {
-  p95_latency_ms: { label: "P95 latency", color: "#55a3ff", unit: "ms" },
-  attempt_count: { label: "Attempts", color: "#65ddba", unit: "" },
-  error_rate: { label: "Error rate", color: "#fa788e", unit: "%" },
-  timeout_rate: { label: "Timeout rate", color: "#f5ba64", unit: "%" },
-  retry_rate: { label: "Retry rate", color: "#a999fe", unit: "%" },
-};
 const route = "http://127.0.0.1:8001/demo/receive";
 const time = seconds => new Date(Date.parse(SNAPSHOT) + seconds * 1000).toISOString();
 const uuid = (kind, number) => kind + "0000000-0000-4000-8000-" + String(number).padStart(12, "0");

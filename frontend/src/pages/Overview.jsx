@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from "react";
-import { METRICS, STATUS } from "../data/mock.js";
+import { METRICS, recentWindows } from "../data/monitoring.js";
 import { Icon } from "../ui/Icons.jsx";
 import { Distribution, TrendChart } from "../ui/Charts.jsx";
-import { Counter, Range, SectionHead } from "../ui/Primitives.jsx";
+import { Counter, Empty, Range, SectionHead } from "../ui/Primitives.jsx";
 import { EventsTable } from "./Events.jsx";
 import { AlertPreview } from "./Alerts.jsx";
 
@@ -14,23 +14,18 @@ function SummaryCard({ label, value, description, icon, tone, suffix, decimals, 
   </article>;
 }
 
-export default function Overview({ data, onSelect, onAlert, notify }) {
+export default function Overview({ data, asOf, onSelect, onAlert, notify }) {
   const [range, setRange] = useState(30);
   const [kind, setKind] = useState("latency");
   const [trend, setTrend] = useState(["error_rate", "timeout_rate"]);
-  const rows = useMemo(() => data.windows.slice(-range), [data.windows, range]);
-  const totals = useMemo(() => {
-    const counts = Object.fromEntries(Object.keys(STATUS).map(key => [key, 0]));
-    data.events.forEach(event => counts[event.status] += 1);
-    return counts;
-  }, [data.events]);
-  const active = data.alerts.filter(alert => alert.active);
-  const rate = data.events.length ? totals.DELIVERED / data.events.length * 100 : 0;
+  const rows = useMemo(() => recentWindows(data.windows, range, asOf), [data.windows, range, asOf]);
+  const { total_events: total, totals, active_alerts: activeCount } = data.summary;
+  const rate = total ? totals.DELIVERED / total * 100 : null;
   const cards = [
-    ["Total events", data.events.length, "Across all demo sources", "stack", "blue"],
+    ["Total events", total, "Across all sources", "stack", "blue"],
     ["Delivered", totals.DELIVERED, "Confirmed by the receiver", "circleCheck", "green"],
     ["Failed", totals.FAILED, "Terminal delivery outcomes", "alerts", "red"],
-    ["Active alerts", active.length, "Unusual metric windows", "pulse", "violet"],
+    ["Active alerts", activeCount, "Unusual metric windows", "pulse", "violet"],
   ];
   const series = kind === "latency" ? ["p95_latency_ms"] : trend;
   function toggleSeries(key) {
@@ -40,7 +35,7 @@ export default function Overview({ data, onSelect, onAlert, notify }) {
     <div className="summary-grid">{cards.map(([label, value, description, icon, tone], index) =>
       <SummaryCard key={label} {...{ label, value, description, icon, tone, index }} />)}</div>
     <div className="operating-strip panel">
-      <div><Icon name="trend" /><span>Delivery success rate</span><strong><Counter value={rate} decimals={1} suffix="%" /></strong></div>
+      <div><Icon name="trend" /><span>Delivery success rate</span><strong>{rate == null ? "—" : <Counter value={rate} decimals={1} suffix="%" />}</strong></div>
       <div><Icon name="clock" /><span>Pending &amp; processing</span><strong><Counter value={totals.PENDING + totals.IN_PROGRESS} /></strong></div>
       <div><Icon name="refresh" /><span>Scheduled retries</span><strong><Counter value={totals.RETRY_SCHEDULED} /></strong></div>
     </div>
@@ -59,7 +54,7 @@ export default function Overview({ data, onSelect, onAlert, notify }) {
         <TrendChart key={kind + range} rows={rows} series={series} label={kind === "latency" ? "P95 delivery latency in milliseconds" : "Error and timeout trend"} area height={207} />
       </section>
       <section className="panel distribution-panel">
-        <SectionHead title="Event distribution" description="Delivery status in the demo dataset" />
+        <SectionHead title="Event distribution" description="Status of accepted events" />
         <Distribution totals={totals} />
       </section>
       <section className="panel recent-events">
@@ -70,7 +65,7 @@ export default function Overview({ data, onSelect, onAlert, notify }) {
       <section className="panel recent-alerts">
         <SectionHead title="Recent anomalies" description="Latest stored anomaly decisions"
           actions={<a className="icon-button button subtle" href="#alerts" aria-label="View anomaly alerts"><Icon name="arrow" size={16} /></a>} />
-        <div>{active.slice(0, 3).map(alert => <AlertPreview key={alert.id} alert={alert} onSelect={onAlert} />)}</div>
+        <div>{!data.alerts.length && <Empty title="No active alerts" message="New active anomalies will appear here." />}{data.alerts.map(alert => <AlertPreview key={alert.id} alert={alert} onSelect={onAlert} />)}</div>
       </section>
     </div>
   </>;

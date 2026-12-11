@@ -1,13 +1,13 @@
 import React, { useState } from "react";
-import { METRICS, MODEL } from "../data/mock.js";
+import { METRICS, MODEL } from "../data/monitoring.js";
 import { Icon } from "../ui/Icons.jsx";
-import { Badge, Copy, dateUtc, decimal, Dialog, Empty, minute, percent, SectionHead, shortId } from "../ui/Primitives.jsx";
+import { Badge, Copy, dateUtc, decimal, Dialog, Empty, minute, percent, Pager, SectionHead, Skeleton, shortId } from "../ui/Primitives.jsx";
 
 const featureValue = (key, value) => value == null ? "—" : METRICS[key].unit === "%" ? percent(value) :
   String(value) + (METRICS[key].unit ? " " + METRICS[key].unit : "");
 
 export function AlertPreview({ alert, onSelect }) {
-  return <button type="button" className="alert-preview" aria-label={"View details for alert " + alert.id} aria-haspopup="dialog" onClick={() => onSelect(alert.id)}>
+  return <button type="button" className="alert-preview" aria-label={"View details for alert " + alert.id} aria-haspopup="dialog" onClick={() => onSelect(alert)}>
     <span className={"alert-symbol " + (alert.active ? "red" : "neutral")}><Icon name="alerts" size={16} /></span>
     <span><strong>{alert.active ? "Anomalous metric window" : "Historical anomaly"}</strong><small>{minute(alert.window_start)} UTC · Score {decimal(alert.score)}</small></span>
     <Icon name="right" size={15} />
@@ -30,25 +30,33 @@ export function ModelCard() {
   </section>;
 }
 
-export default function Alerts({ alerts, onSelect }) {
-  const [activity, setActivity] = useState("");
-  const [version, setVersion] = useState("");
+export default function Alerts({ result, filters, setFilters, onSelect, error, refresh }) {
   const [search, setSearch] = useState("");
-  const versions = [...new Set(alerts.map(alert => alert.model_version))];
-  const rows = alerts.filter(alert => (!activity || String(alert.active) === activity) &&
-    (!version || alert.model_version === version) &&
-    (!search || [alert.id, alert.model_version, alert.window_start].some(value => value.toLowerCase().includes(search.trim().toLowerCase()))));
+  const [version, setVersion] = useState(filters.model_version);
+  const rows = (result?.items ?? []).filter(alert => !search ||
+    [alert.id, alert.model_version, alert.window_start].some(value => value.toLowerCase().includes(search.trim().toLowerCase())));
+  function change(values) {
+    setFilters(previous => ({ ...previous, offset: 0, ...values }));
+  }
   return <div className="alerts-layout">
     <section className="panel alerts-panel">
       <SectionHead title="Alert history" description="Stored decisions and their metric evidence" />
-      <div className="filters">
-        <label className="searchbox"><Icon name="search" size={17} /><input aria-label="Search alerts" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search alerts…" /></label>
-        <select aria-label="Alert activity" value={activity} onChange={event => setActivity(event.target.value)}><option value="">All alerts</option><option value="true">Active</option><option value="false">Inactive</option></select>
-        <select aria-label="Alert model version" value={version} onChange={event => setVersion(event.target.value)}><option value="">All models</option>
-          {versions.map(item => <option key={item}>{item}</option>)}</select>
-      </div>
+      <form className="filters" onSubmit={event => {
+        event.preventDefault();
+        change({ model_version: version.trim() });
+      }}>
+        <label className="searchbox"><Icon name="search" size={17} /><input aria-label="Search this alert page" value={search}
+          onChange={event => setSearch(event.target.value)} placeholder="Search this page…" /></label>
+        <select aria-label="Alert activity" value={filters.active} onChange={event => change({ active: event.target.value })}>
+          <option value="">All alerts</option><option value="true">Active</option><option value="false">Inactive</option>
+        </select>
+        <label className="searchbox"><input aria-label="Alert model version" value={version} maxLength={128}
+          onChange={event => setVersion(event.target.value)} placeholder="Exact model version" /></label>
+        <button className="button" type="submit">Apply filters</button>
+      </form>
+      {result ? <>
       <div className="alert-list">{rows.map(alert => <button key={alert.id} type="button" className="alert-record" data-cursor-card
-        aria-label={"View details for alert " + alert.id} aria-haspopup="dialog" onClick={() => onSelect(alert.id)}>
+        aria-label={"View details for alert " + alert.id} aria-haspopup="dialog" onClick={() => onSelect(alert)}>
         <span className="alert-record-head"><span className={"alert-symbol " + (alert.active ? "red" : "neutral")}><Icon name="alerts" /></span>
           <span className="alert-record-summary"><strong>Anomalous metric window</strong>
             <small className="mono" title={alert.id}>{shortId(alert.id)} · {dateUtc.format(new Date(alert.window_start))} {minute(alert.window_start)} UTC</small></span>
@@ -63,6 +71,10 @@ export default function Alerts({ alerts, onSelect }) {
         <span className="alert-view-details">View details <Icon name="right" size={14} /></span>
       </button>)}
       {!rows.length && <Empty title="No matching alerts" message="Try selecting another status or model version." />}</div>
+        <Pager offset={filters.offset} count={result.items.length} hasMore={result.has_more} limit={filters.limit}
+          onPage={offset => change({ offset })} onLimit={limit => change({ limit })} />
+      </> : error ? <Empty title="Alerts unavailable" message={error}
+        action={<button className="button" onClick={refresh}>Try again</button>} /> : <Skeleton showTitle={false} />}
     </section>
     <ModelCard />
   </div>;

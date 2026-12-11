@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestones 1–14 have passed automated verification. Milestone 15 awaits explicit approval. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1–15 have passed automated verification. Milestone 16 awaits explicit approval. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -299,3 +299,12 @@ Confusion matrices in [[TN, FP], [FN, TP]] order were [[149, 43], [48, 144]], [[
 - **Sign-in navigation.** Fresh sign-in replaces the current route with Overview and mounts a fresh dashboard with a short fade-in. Refresh during a valid session restores the existing route. Five frontend tests, five authentication tests, the Vite build and 14 Chrome check groups passed. Chrome exercised protected deep links, logout, the expiry timer with an open retry modal and re-login. [Details and commands](docs/milestone-14.md#sign-in-navigation).
 
 - **Authentication and account refinement.** Added a one-hour idle deadline and eight-hour absolute limit to the local JWT session, with throttled renewal, distinct two-minute warnings and an Admin account card. The model, worker and database were outside this change. Verified 144 backend tests, five frontend tests, the production build and all 15 Chrome check groups against actual APIs. The controlled run exercised Continue before the absolute cap, expired renewal rejection, browser refresh and account tooltip/mobile behavior. [Session design, verification and captures](docs/milestone-14.md#idle-and-absolute-session-expiry). Milestone 15 awaits approval.
+
+
+## Milestone 15 — Live frontend and backend integration verified
+
+- The student manually verified the FastAPI endpoints, wired the Vite proxies, wrote the initial Fetch service, and fetched filtered events from React. Milestone 14 was separately audited and committed as 83d936d. The three partial integration paths were excluded.
+- The dashboard now reads real PostgreSQL events, attempt details, metric windows, alerts and summary counts through authenticated FastAPI endpoints. A live retry sends the expected attempt count and follows actual worker execution. Metric series use the configured receiver and preserve missing observations. The payment source can still submit without a dashboard session.
+- Chrome and PostgreSQL verified 11 fresh synthetic events and 20 delivery attempts. Automatic recovery recorded 503 then 200. A persistent failure stopped after six automatic attempts and two additional manual attempts. Concurrent retries returned 202 and 409. A Retry-After hold blocked early retry and the later manual delivery succeeded. Duplicate replay preserved one order.
+- The real slow-success window contained six HTTP 200 attempts at 2055 ms P95. The frozen model scored it -0.09094238677658162 and stored an active alert 4.096 seconds after window closure. The worker, deployed model and retry policy were outside the code changes.
+- The complete backend suite passed 145 tests with the existing Starlette warning. The frontend passed ten tests and the production build. Chrome passed all ten live scenario groups and the four-route desktop, tablet and phone smoke checks. The receiver was reset to normal. [Commands, screenshots, evidence and interview practice](docs/milestone-15.md). Milestone 16 awaits explicit approval.

@@ -31,8 +31,8 @@ def test_jwt_login_session_and_logout(local_client):
     assert response.status_code == 200
     assert set(response.json()) == {"username", "display_name", "expires_at", "absolute_expires_at"}
     assert response.json()["display_name"] == "Barath"
-    header = response.headers["set-cookie"].lower()
-    assert "httponly" in header and "samesite=strict" in header and "path=/api/auth" in header
+    header = response.headers.get_list("set-cookie")[-1].lower()
+    assert "httponly" in header and "samesite=strict" in header and "path=/;" in header
     assert response.headers["cache-control"] == "no-store"
     assert client.get(COOKIE_PATH + "/session").json() == response.json()
     assert client.post(COOKIE_PATH + "/logout", headers={"Origin": ORIGIN}).status_code == 204

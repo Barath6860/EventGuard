@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from backend.app.auth import require_dashboard_session, require_same_origin
 from backend.app.database import get_session
 from backend.app.models import DeliveryAttempt, Event
 from backend.app.monitoring_schemas import RetryAccepted, RetryRequest
@@ -42,7 +43,7 @@ def last_failure_is_retryable(attempt: DeliveryAttempt | None) -> bool:
 @router.post(
     "/events/{event_id}/retry",
     status_code=status.HTTP_202_ACCEPTED,
-    dependencies=[Depends(require_loopback)],
+    dependencies=[Depends(require_loopback), Depends(require_dashboard_session), Depends(require_same_origin)],
     responses={
         404: {"description": "Unknown event or request outside loopback."},
         409: {"description": "The event changed or is ineligible for manual retry."},

@@ -1,24 +1,36 @@
-from typing import Annotated
+from datetime import datetime
+from typing import Annotated, get_args
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select, true
 from sqlalchemy.orm import Session, aliased
 
+from backend.app.auth import require_dashboard_session, require_local
 from backend.app.database import get_session
 from backend.app.models import AnomalyAlert, AnomalyScore, DeliveryAttempt, Event, MetricWindow
 from backend.app.monitoring_schemas import (
-    AlertView, EventDetail, EventStatus, EventSummary, MetricWindowView, Page, WindowScore,
+    AlertView, DashboardSummary, EventDetail, EventStatus, EventSummary, MetricWindowView, Page, WindowScore,
 )
 from backend.ml.metrics import FEATURE_COLUMNS, MIN_ATTEMPTS
 
 
-router = APIRouter(tags=["monitoring"])
+router = APIRouter(tags=["monitoring"], dependencies=[Depends(require_local), Depends(require_dashboard_session)])
 DatabaseSession = Annotated[Session, Depends(get_session)]
 PageLimit = Annotated[int, Query(ge=1, le=100)]
 PageOffset = Annotated[int, Query(ge=0, le=100_000)]
 Filter = Annotated[str | None, Query(min_length=1, max_length=128, pattern=r"^[^\x00]+$")]
 NOT_FOUND = {404: {"description": "Event ID was not found."}}
+
+
+@router.get("/dashboard/summary")
+def dashboard_summary(session: DatabaseSession) -> DashboardSummary:
+    statuses = get_args(EventStatus)
+    active_alerts = select(func.count()).select_from(AnomalyAlert).where(AnomalyAlert.active).scalar_subquery()
+    counts = [func.count().filter(Event.status == status) for status in statuses]
+    row = session.execute(select(*counts, active_alerts).select_from(Event)).one()
+    totals = dict(zip(statuses, row[:-1], strict=True))
+    return DashboardSummary(totals=totals, total_events=sum(totals.values()), active_alerts=row[-1])
 
 
 @router.get("/events")
@@ -66,6 +78,8 @@ def list_metrics(
     session: DatabaseSession,
     destination: Filter = None,
     model_version: Filter = None,
+    start_at: datetime | None = None,
+    end_at: datetime | None = None,
     limit: PageLimit = 25,
     offset: PageOffset = 0,
 ) -> Page[MetricWindowView]:
@@ -85,6 +99,10 @@ def list_metrics(
     )
     if destination is not None:
         query = query.where(MetricWindow.destination == destination)
+    if start_at is not None:
+        query = query.where(MetricWindow.window_start >= start_at)
+    if end_at is not None:
+        query = query.where(MetricWindow.window_end <= end_at)
     rows = session.execute(query.order_by(
         MetricWindow.window_start.desc(), MetricWindow.id.desc()
     ).offset(offset).limit(limit + 1)).all()
