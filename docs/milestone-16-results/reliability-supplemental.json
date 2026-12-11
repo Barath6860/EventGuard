@@ -1,0 +1,345 @@
+{
+  "source": "m16-reliability-0cd08a5ff838",
+  "destination": "http://127.0.0.1:8037/demo/receive",
+  "cases": {
+    "receiver_offline": {
+      "attempts": [
+        {
+          "event_key": "connection",
+          "event_status": "RETRY_SCHEDULED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:42:00.138504+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:42:00.237571+00:00",
+          "finished_at": "2026-12-11 15:42:02.889493+00:00",
+          "scheduled_at": "2026-12-11 15:42:00.138504+00:00",
+          "next_attempt_at": "2026-12-11 15:42:04.133410+00:00",
+          "http_status": null,
+          "outcome": "FAILED",
+          "error_type": "timeout",
+          "duration_ms": 2633,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        }
+      ],
+      "business": {
+        "orders": 0,
+        "receipts": 0
+      },
+      "idempotency_key": "5e93dcc7fc5b8c231079d7c846ff9585b51013eca4c2d567e05977e6248d8306"
+    },
+    "transport_recovered": {
+      "attempts": [
+        {
+          "event_key": "connection",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 2,
+          "created_at": "2026-12-11 15:42:00.138504+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:42:00.237571+00:00",
+          "finished_at": "2026-12-11 15:42:02.889493+00:00",
+          "scheduled_at": "2026-12-11 15:42:00.138504+00:00",
+          "next_attempt_at": "2026-12-11 15:42:04.133410+00:00",
+          "http_status": null,
+          "outcome": "FAILED",
+          "error_type": "timeout",
+          "duration_ms": 2633,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        },
+        {
+          "event_key": "connection",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 2,
+          "created_at": "2026-12-11 15:42:00.138504+00:00",
+          "attempt_no": 2,
+          "started_at": "2026-12-11 15:42:04.919889+00:00",
+          "finished_at": "2026-12-11 15:42:05.006789+00:00",
+          "scheduled_at": "2026-12-11 15:42:04.133410+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 81,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        }
+      ],
+      "business": {
+        "orders": 1,
+        "receipts": 1
+      },
+      "idempotency_key": "5e93dcc7fc5b8c231079d7c846ff9585b51013eca4c2d567e05977e6248d8306"
+    },
+    "numeric_retry_after": {
+      "attempts": [
+        {
+          "event_key": "numeric",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 2,
+          "created_at": "2026-12-11 15:42:05.125326+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:42:06.041899+00:00",
+          "finished_at": "2026-12-11 15:42:06.054575+00:00",
+          "scheduled_at": "2026-12-11 15:42:05.125326+00:00",
+          "next_attempt_at": "2026-12-11 15:42:10.054575+00:00",
+          "http_status": 429,
+          "outcome": "FAILED",
+          "error_type": "http_error",
+          "duration_ms": 7,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        },
+        {
+          "event_key": "numeric",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 2,
+          "created_at": "2026-12-11 15:42:05.125326+00:00",
+          "attempt_no": 2,
+          "started_at": "2026-12-11 15:42:10.100438+00:00",
+          "finished_at": "2026-12-11 15:42:10.179522+00:00",
+          "scheduled_at": "2026-12-11 15:42:10.054575+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 48,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        }
+      ],
+      "business": {
+        "orders": 1,
+        "receipts": 1
+      },
+      "idempotency_key": "e5af6a93cde1b628c456bcdaa2667d2e0688101785f66b007273c9c1536ec850"
+    },
+    "receiver_restart_replay": {
+      "attempts": [
+        {
+          "event_key": "connection",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 2,
+          "created_at": "2026-12-11 15:42:00.138504+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:42:00.237571+00:00",
+          "finished_at": "2026-12-11 15:42:02.889493+00:00",
+          "scheduled_at": "2026-12-11 15:42:00.138504+00:00",
+          "next_attempt_at": "2026-12-11 15:42:04.133410+00:00",
+          "http_status": null,
+          "outcome": "FAILED",
+          "error_type": "timeout",
+          "duration_ms": 2633,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        },
+        {
+          "event_key": "connection",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 2,
+          "created_at": "2026-12-11 15:42:00.138504+00:00",
+          "attempt_no": 2,
+          "started_at": "2026-12-11 15:42:04.919889+00:00",
+          "finished_at": "2026-12-11 15:42:05.006789+00:00",
+          "scheduled_at": "2026-12-11 15:42:04.133410+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 81,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        }
+      ],
+      "business": {
+        "orders": 1,
+        "receipts": 1
+      },
+      "idempotency_key": "5e93dcc7fc5b8c231079d7c846ff9585b51013eca4c2d567e05977e6248d8306"
+    },
+    "slow-restart-0": {
+      "attempts": [
+        {
+          "event_key": "slow-restart-0",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:43:01.245077+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:43:01.625766+00:00",
+          "finished_at": "2026-12-11 15:43:03.800734+00:00",
+          "scheduled_at": "2026-12-11 15:43:01.245077+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 2134,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        }
+      ],
+      "business": {
+        "orders": 1,
+        "receipts": 1
+      },
+      "idempotency_key": "251bd33fa8a2db0c46f9296034475a9d6966f9ad6d21244c082e994a84a1f9b3"
+    },
+    "slow-restart-1": {
+      "attempts": [
+        {
+          "event_key": "slow-restart-1",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:43:03.977701+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:43:04.824071+00:00",
+          "finished_at": "2026-12-11 15:43:06.860597+00:00",
+          "scheduled_at": "2026-12-11 15:43:03.977701+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 2029,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        }
+      ],
+      "business": {
+        "orders": 1,
+        "receipts": 1
+      },
+      "idempotency_key": "7a5f6252362ff87e02be5b4d563c461cad39f145b6f07e60d55d29f584572af2"
+    },
+    "slow-restart-2": {
+      "attempts": [
+        {
+          "event_key": "slow-restart-2",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:43:07.055714+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:43:07.877478+00:00",
+          "finished_at": "2026-12-11 15:43:09.961182+00:00",
+          "scheduled_at": "2026-12-11 15:43:07.055714+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 2077,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        }
+      ],
+      "business": {
+        "orders": 1,
+        "receipts": 1
+      },
+      "idempotency_key": "e14088ef6f4efda1c31151d5b06ff76be060e7794d7a15f7974d0c5c6806f5c0"
+    },
+    "slow-restart-3": {
+      "attempts": [
+        {
+          "event_key": "slow-restart-3",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:43:10.040874+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:43:10.973867+00:00",
+          "finished_at": "2026-12-11 15:43:13.017796+00:00",
+          "scheduled_at": "2026-12-11 15:43:10.040874+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 2036,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        }
+      ],
+      "business": {
+        "orders": 1,
+        "receipts": 1
+      },
+      "idempotency_key": "f55f5a091c8d913c5f1087666a7570a8e6b949c745db163a865a44445175b339"
+    },
+    "slow-restart-4": {
+      "attempts": [
+        {
+          "event_key": "slow-restart-4",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:43:13.093170+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:43:14.034817+00:00",
+          "finished_at": "2026-12-11 15:43:16.073547+00:00",
+          "scheduled_at": "2026-12-11 15:43:13.093170+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 2027,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        }
+      ],
+      "business": {
+        "orders": 1,
+        "receipts": 1
+      },
+      "idempotency_key": "d45e08b4401a5c1a888991f9e126d438d25746f53322ce93ee28772cac9e8e93"
+    },
+    "slow-restart-5": {
+      "attempts": [
+        {
+          "event_key": "slow-restart-5",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:43:16.161666+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:43:17.086870+00:00",
+          "finished_at": "2026-12-11 15:43:19.232766+00:00",
+          "scheduled_at": "2026-12-11 15:43:16.161666+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 2135,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        }
+      ],
+      "business": {
+        "orders": 1,
+        "receipts": 1
+      },
+      "idempotency_key": "1d0adc2dd520275f3ba5f28b09e3300093611b5788a4921739bc53b7d682f9a2"
+    }
+  },
+  "restart_score_and_alert": {
+    "before": [
+      {
+        "id": "017f3ead-1b3b-4e5a-936f-ccbe03e83ecc",
+        "model_version": "if-v2-d98e52d236ac428c",
+        "score": -0.09405588318988067,
+        "threshold": -0.018367479674222253,
+        "scored_at": "2026-12-11 15:44:04.636438+00:00",
+        "first_detected_at": "2026-12-11 15:44:04.636438+00:00",
+        "active": true,
+        "attempt_count": 6,
+        "revision": 1
+      }
+    ],
+    "after": [
+      {
+        "id": "017f3ead-1b3b-4e5a-936f-ccbe03e83ecc",
+        "model_version": "if-v2-d98e52d236ac428c",
+        "score": -0.09405588318988067,
+        "threshold": -0.018367479674222253,
+        "scored_at": "2026-12-11 15:44:04.636438+00:00",
+        "first_detected_at": "2026-12-11 15:44:04.636438+00:00",
+        "active": true,
+        "attempt_count": 6,
+        "revision": 1
+      }
+    ]
+  }
+}

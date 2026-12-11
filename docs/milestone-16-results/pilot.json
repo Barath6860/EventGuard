@@ -1,0 +1,393 @@
+{
+  "workloads": [
+    [
+      "normal_low",
+      6,
+      1
+    ],
+    [
+      "slow",
+      6,
+      1
+    ],
+    [
+      "normal_medium",
+      20,
+      4
+    ],
+    [
+      "timeout",
+      5,
+      1
+    ],
+    [
+      "normal_high",
+      40,
+      8
+    ],
+    [
+      "http400",
+      7,
+      1
+    ],
+    [
+      "combined",
+      6,
+      1
+    ],
+    [
+      "normal_low",
+      6,
+      1
+    ],
+    [
+      "slow",
+      6,
+      1
+    ],
+    [
+      "normal_medium",
+      20,
+      4
+    ],
+    [
+      "timeout",
+      5,
+      1
+    ],
+    [
+      "normal_high",
+      40,
+      8
+    ],
+    [
+      "http400",
+      7,
+      1
+    ],
+    [
+      "combined",
+      6,
+      1
+    ],
+    [
+      "sparse_control",
+      3,
+      1
+    ]
+  ],
+  "cases": [
+    {
+      "scenario": "normal_low",
+      "source": "m16-facb3083bb-01-normal_low",
+      "concurrency": 1,
+      "expected_anomaly": false,
+      "planned_start": "2026-12-11 15:34:00+00:00",
+      "requests": [
+        {
+          "request": {
+            "source": "m16-facb3083bb-01-normal_low",
+            "event_key": "payment-00",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "ORD-payment-00",
+              "amount": 2000,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "response": {
+            "event_id": "ee19aedd-0b11-4e8e-9bec-5459b0e48b18",
+            "status": "PENDING"
+          },
+          "intake_status": 202,
+          "response_clock": 559604.3674335,
+          "intake_ms": 133.278
+        },
+        {
+          "request": {
+            "source": "m16-facb3083bb-01-normal_low",
+            "event_key": "payment-01",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "ORD-payment-01",
+              "amount": 2000,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "response": {
+            "event_id": "3359e2e3-224c-4579-b47f-478512b8ccd8",
+            "status": "PENDING"
+          },
+          "intake_status": 202,
+          "response_clock": 559604.3812683,
+          "intake_ms": 13.81
+        },
+        {
+          "request": {
+            "source": "m16-facb3083bb-01-normal_low",
+            "event_key": "payment-02",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "ORD-payment-02",
+              "amount": 2000,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "response": {
+            "event_id": "00d02410-5b3f-4fbb-85b2-fc29bfc8e32f",
+            "status": "PENDING"
+          },
+          "intake_status": 202,
+          "response_clock": 559604.392755,
+          "intake_ms": 11.468
+        },
+        {
+          "request": {
+            "source": "m16-facb3083bb-01-normal_low",
+            "event_key": "payment-03",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "ORD-payment-03",
+              "amount": 2000,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "response": {
+            "event_id": "6a8d5125-cdd2-485e-b705-bcd3ca1a69b2",
+            "status": "PENDING"
+          },
+          "intake_status": 202,
+          "response_clock": 559604.4044582,
+          "intake_ms": 11.687
+        },
+        {
+          "request": {
+            "source": "m16-facb3083bb-01-normal_low",
+            "event_key": "payment-04",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "ORD-payment-04",
+              "amount": 2000,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "response": {
+            "event_id": "5ce09a8d-d2dd-477d-8db4-83c5745b1faf",
+            "status": "PENDING"
+          },
+          "intake_status": 202,
+          "response_clock": 559604.4212703,
+          "intake_ms": 16.796
+        },
+        {
+          "request": {
+            "source": "m16-facb3083bb-01-normal_low",
+            "event_key": "payment-05",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "ORD-payment-05",
+              "amount": 2000,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "response": {
+            "event_id": "7be0003c-9671-475b-b28e-0146c8ded242",
+            "status": "PENDING"
+          },
+          "intake_status": 202,
+          "response_clock": 559604.4264227,
+          "intake_ms": 5.138
+        }
+      ],
+      "attempts": [
+        {
+          "event_key": "payment-00",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:34:01.571460+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:34:01.895884+00:00",
+          "finished_at": "2026-12-11 15:34:02.051101+00:00",
+          "scheduled_at": "2026-12-11 15:34:01.571460+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 112,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8001/demo/receive"
+        },
+        {
+          "event_key": "payment-01",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:34:01.589036+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:34:02.059396+00:00",
+          "finished_at": "2026-12-11 15:34:02.089251+00:00",
+          "scheduled_at": "2026-12-11 15:34:01.589036+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 26,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8001/demo/receive"
+        },
+        {
+          "event_key": "payment-02",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:34:01.602335+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:34:02.098029+00:00",
+          "finished_at": "2026-12-11 15:34:02.126245+00:00",
+          "scheduled_at": "2026-12-11 15:34:01.602335+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 23,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8001/demo/receive"
+        },
+        {
+          "event_key": "payment-03",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:34:01.613980+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:34:02.135089+00:00",
+          "finished_at": "2026-12-11 15:34:02.158727+00:00",
+          "scheduled_at": "2026-12-11 15:34:01.613980+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 20,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8001/demo/receive"
+        },
+        {
+          "event_key": "payment-04",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:34:01.635254+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:34:02.165709+00:00",
+          "finished_at": "2026-12-11 15:34:02.186405+00:00",
+          "scheduled_at": "2026-12-11 15:34:01.635254+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 16,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8001/demo/receive"
+        },
+        {
+          "event_key": "payment-05",
+          "event_status": "DELIVERED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:34:01.642708+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:34:02.191658+00:00",
+          "finished_at": "2026-12-11 15:34:02.221340+00:00",
+          "scheduled_at": "2026-12-11 15:34:01.642708+00:00",
+          "next_attempt_at": null,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "duration_ms": 25,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8001/demo/receive"
+        }
+      ],
+      "business": {
+        "orders": 6,
+        "receipts": 6
+      },
+      "backlog": [
+        {
+          "elapsed_s": 0.036,
+          "pending": 0,
+          "in_progress": 0,
+          "scheduled": 0,
+          "delivered": 0,
+          "failed": 0
+        },
+        {
+          "elapsed_s": 0.121,
+          "pending": 0,
+          "in_progress": 0,
+          "scheduled": 0,
+          "delivered": 0,
+          "failed": 0
+        },
+        {
+          "elapsed_s": 0.205,
+          "pending": 4,
+          "in_progress": 0,
+          "scheduled": 0,
+          "delivered": 0,
+          "failed": 0
+        },
+        {
+          "elapsed_s": 0.287,
+          "pending": 6,
+          "in_progress": 0,
+          "scheduled": 0,
+          "delivered": 0,
+          "failed": 0
+        },
+        {
+          "elapsed_s": 0.419,
+          "pending": 6,
+          "in_progress": 0,
+          "scheduled": 0,
+          "delivered": 0,
+          "failed": 0
+        },
+        {
+          "elapsed_s": 0.524,
+          "pending": 5,
+          "in_progress": 1,
+          "scheduled": 0,
+          "delivered": 0,
+          "failed": 0
+        },
+        {
+          "elapsed_s": 0.627,
+          "pending": 5,
+          "in_progress": 1,
+          "scheduled": 0,
+          "delivered": 0,
+          "failed": 0
+        },
+        {
+          "elapsed_s": 0.731,
+          "pending": 2,
+          "in_progress": 1,
+          "scheduled": 0,
+          "delivered": 3,
+          "failed": 0
+        },
+        {
+          "elapsed_s": 0.834,
+          "pending": 0,
+          "in_progress": 0,
+          "scheduled": 0,
+          "delivered": 6,
+          "failed": 0
+        }
+      ],
+      "acceptance_seconds": 0.2253268000204116
+    }
+  ]
+}

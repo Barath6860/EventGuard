@@ -1,0 +1,14 @@
+
+> eventguard-dashboard@0.1.0 build
+> vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 34 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.59 kB │ gzip:  0.37 kB
+dist/assets/index-gj4IDR_A.css   35.31 kB │ gzip:  9.33 kB
+dist/assets/index-BQZ_LUCx.js   281.28 kB │ gzip: 86.98 kB
+
+✓ built in 373ms

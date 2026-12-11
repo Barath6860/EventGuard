@@ -1,0 +1,22 @@
+
+> eventguard-dashboard@0.1.0 test
+> node --test
+
+✔ event filters combine and pagination keeps distinct IDs (8.1605ms)
+✔ mock retry preserves identity and history and reserves one slot (3.0068ms)
+✔ concurrent mock retries can reserve exactly one slot (11.2116ms)
+✔ retry eligibility distinguishes holds, permanent outcomes and exhausted budgets (0.3082ms)
+✔ missing metrics are gaps while genuine zeros remain observations (0.597ms)
+✔ Fetch forwards server filters, paging, cookies and cancellation (23.2145ms)
+✔ Session expiration and manual retry conflicts keep their HTTP statuses (1.8638ms)
+✔ Malformed successful API responses are rejected (0.3796ms)
+✔ Absent and sparse windows break lines and known zero rates remain points (1.128ms)
+✔ Live retry reasons cover holds, lease recovery, terminal errors and limits (0.4741ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 335.6995

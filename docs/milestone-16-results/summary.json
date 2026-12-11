@@ -1,0 +1,60 @@
+{
+  "submitted": 183,
+  "delivered": 165,
+  "failed": 18,
+  "attempts": 197,
+  "eligible": 14,
+  "excluded": 1,
+  "methods": {
+    "Isolation Forest": {
+      "true_positives": 8,
+      "false_positives": 0,
+      "missed_anomalies": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "true_negatives": 6,
+      "false_negatives": 0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "slow_hits": 2,
+      "slow_windows": 2
+    },
+    "Fixed thresholds": {
+      "true_positives": 8,
+      "false_positives": 0,
+      "missed_anomalies": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "true_negatives": 6,
+      "false_negatives": 0,
+      "accuracy": 1.0,
+      "false_positive_rate": 0.0,
+      "slow_hits": 2,
+      "slow_windows": 2
+    }
+  },
+  "baseline_limits": {
+    "p95_latency_ms": 650,
+    "error_rate": 0.1,
+    "timeout_rate": 0.3
+  },
+  "faulted_subset": {
+    "events": 9,
+    "single_attempt_delivered_counterfactual": 0,
+    "observed_delivered_with_automatic_retry": 7
+  },
+  "alert_delay_seconds": {
+    "close_to_alert_s": {
+      "median": 2.431165,
+      "min": 0.85902,
+      "max": 4.254909
+    },
+    "onset_to_alert_s": {
+      "median": 61.246562,
+      "min": 59.77283,
+      "max": 63.0522
+    }
+  }
+}

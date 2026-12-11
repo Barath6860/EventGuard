@@ -1,0 +1,27 @@
+{
+  "summary": {
+    "totals": {
+      "PENDING": 0,
+      "IN_PROGRESS": 0,
+      "RETRY_SCHEDULED": 0,
+      "FAILED": 73,
+      "DELIVERED": 554
+    },
+    "total_events": 627,
+    "active_alerts": 43
+  },
+  "auto_poll_intervals_ms": [
+    4276,
+    5204,
+    5223
+  ],
+  "manual_click_to_response_ms": 382,
+  "stored_alert": {
+    "model_version": "if-v2-d98e52d236ac428c",
+    "threshold": -0.018367479674222253,
+    "id": "56eb9ddb-7e9c-410e-9bcd-3a77c86eb0a9"
+  },
+  "historical_found": false,
+  "routes": 4,
+  "viewports": 3
+}

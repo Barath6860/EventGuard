@@ -1,0 +1,32 @@
+{
+  "source": "m16-reliability-674ece818b47",
+  "destination": "http://127.0.0.1:8037/demo/receive",
+  "cases": {
+    "receiver_offline": {
+      "attempts": [
+        {
+          "event_key": "connection",
+          "event_status": "RETRY_SCHEDULED",
+          "event_attempt_count": 1,
+          "created_at": "2026-12-11 15:39:02.448238+00:00",
+          "attempt_no": 1,
+          "started_at": "2026-12-11 15:39:02.699063+00:00",
+          "finished_at": "2026-12-11 15:39:07.086962+00:00",
+          "scheduled_at": "2026-12-11 15:39:02.448238+00:00",
+          "next_attempt_at": "2026-12-11 15:39:08.255394+00:00",
+          "http_status": null,
+          "outcome": "FAILED",
+          "error_type": "timeout",
+          "duration_ms": 4314,
+          "metrics_recorded": false,
+          "destination": "http://127.0.0.1:8037/demo/receive"
+        }
+      ],
+      "business": {
+        "orders": 0,
+        "receipts": 0
+      },
+      "idempotency_key": "65a33d638da7446a3111e386e5c034dd6b894d8c9f7d636035f7c25cc92a7749"
+    }
+  }
+}

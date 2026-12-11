@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestones 1–15 have passed automated verification. Milestone 16 awaits explicit approval. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1–16 have passed automated verification. Milestone 17 awaits explicit approval. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -308,3 +308,12 @@ Confusion matrices in [[TN, FP], [FN, TP]] order were [[149, 43], [48, 144]], [[
 - Chrome and PostgreSQL verified 11 fresh synthetic events and 20 delivery attempts. Automatic recovery recorded 503 then 200. A persistent failure stopped after six automatic attempts and two additional manual attempts. Concurrent retries returned 202 and 409. A Retry-After hold blocked early retry and the later manual delivery succeeded. Duplicate replay preserved one order.
 - The real slow-success window contained six HTTP 200 attempts at 2055 ms P95. The frozen model scored it -0.09094238677658162 and stored an active alert 4.096 seconds after window closure. The worker, deployed model and retry policy were outside the code changes.
 - The complete backend suite passed 145 tests with the existing Starlette warning. The frontend passed ten tests and the production build. Chrome passed all ten live scenario groups and the four-route desktop, tablet and phone smoke checks. The receiver was reset to normal. [Commands, screenshots, evidence and interview practice](docs/milestone-15.md). Milestone 16 awaits explicit approval.
+
+
+## Milestone 16 — Integration, reliability and performance verified
+
+- Milestone 15 was audited and committed as 15a8a6c. This milestone added isolated verification runners, a repeatable local workload and SVG analysis, with no application, schema, or detector changes.
+- The fresh development experiment accepted 183 payments, completed 165 deliveries and stored 18 expected terminal failures across 197 attempts. All 132 normal workload payments delivered on their first attempt. Both 40-payment bursts peaked at 40 outstanding events, while a mixed test delivered 20 healthy payments before a waiting 429 retry was due.
+- Isolated PostgreSQL and HTTP verification exercised automatic recovery, the six-attempt cap, jitter and both Retry-After formats, concurrent manual retry, atomic rollback, duplicate replay and post-commit worker restart. Recovery wrote an abandoned attempt and retained one business effect. An isolated restart retained the same anomaly score and alert IDs.
+- The frozen forest and threshold rules tied on 14 eligible live windows (8 TP, 6 TN, zero FP/FN). One sparse window stayed unscored. Observed forest alert delay was 2.431 seconds median after closure and 61.247 seconds median after fault onset. In the separate matched pooling benchmark, delivery median was 416.23 ms fresh versus 36.16 ms pooled.
+- The complete suites passed 145 backend and 10 frontend tests, and Vite built. Chrome passed ten live scenario groups, responsive and session-clock checks, a physical FastAPI restart and an exact SQL/API/Overview count comparison. Both databases are at Alembic head. The receiver was reset to normal and only the scoped isolated records were removed. [Guide, raw results, charts and reproduction](docs/milestone-16.md). Milestone 17 awaits explicit approval.

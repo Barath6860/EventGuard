@@ -1,0 +1,138 @@
+2026-12-11 21:05:08,501 INFO EventGuard worker started database=eventguard_test
+2026-12-11 21:05:08,596 INFO Claimed event_id=3ea346cd-a0eb-4f07-8a0b-e8b0cf4bd5ac attempt=1
+2026-12-11 21:05:08,908 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:05:08,922 INFO Delivered event_id=3ea346cd-a0eb-4f07-8a0b-e8b0cf4bd5ac attempt=1
+2026-12-11 21:05:08,930 INFO Claimed event_id=3e11ddfb-2987-4ad5-b206-a861c2f2e56d attempt=1
+2026-12-11 21:05:08,940 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 409 Conflict"
+2026-12-11 21:05:08,954 WARNING event_id=3e11ddfb-2987-4ad5-b206-a861c2f2e56d attempt=1 result=Receiver returned HTTP 409.
+2026-12-11 21:05:09,975 INFO Claimed event_id=d0a57ee8-79a1-476b-8ea0-75cb4667288c attempt=1
+2026-12-11 21:05:09,985 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 502 Bad Gateway"
+2026-12-11 21:05:10,007 WARNING event_id=d0a57ee8-79a1-476b-8ea0-75cb4667288c attempt=1 result=Receiver returned HTTP 502.
+2026-12-11 21:05:12,029 INFO Claimed event_id=d0a57ee8-79a1-476b-8ea0-75cb4667288c attempt=2
+2026-12-11 21:05:12,047 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:05:12,057 INFO Delivered event_id=d0a57ee8-79a1-476b-8ea0-75cb4667288c attempt=2
+2026-12-11 21:05:13,071 INFO Claimed event_id=b3533352-0149-413d-a40b-9062ca94a2f3 attempt=1
+2026-12-11 21:05:13,075 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 504 Gateway Timeout"
+2026-12-11 21:05:13,083 WARNING event_id=b3533352-0149-413d-a40b-9062ca94a2f3 attempt=1 result=Receiver returned HTTP 504.
+2026-12-11 21:05:14,105 INFO Anomaly model ready version=if-v2-d98e52d236ac428c
+2026-12-11 21:05:15,154 INFO Claimed event_id=b3533352-0149-413d-a40b-9062ca94a2f3 attempt=2
+2026-12-11 21:05:15,188 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:05:15,222 INFO Delivered event_id=b3533352-0149-413d-a40b-9062ca94a2f3 attempt=2
+2026-12-11 21:05:16,250 INFO Claimed event_id=844a822e-4910-4966-b207-6fb579677e2a attempt=1
+2026-12-11 21:05:16,260 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 500 Internal Server Error"
+2026-12-11 21:05:16,287 WARNING event_id=844a822e-4910-4966-b207-6fb579677e2a attempt=1 result=Receiver returned HTTP 500.
+2026-12-11 21:05:17,314 INFO Claimed event_id=440a6e25-25e4-4046-b3ef-84fca65fdc41 attempt=1
+2026-12-11 21:05:17,321 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 503 Service Unavailable"
+2026-12-11 21:05:17,343 WARNING event_id=440a6e25-25e4-4046-b3ef-84fca65fdc41 attempt=1 result=Receiver returned HTTP 503.
+2026-12-11 21:05:19,388 INFO Claimed event_id=440a6e25-25e4-4046-b3ef-84fca65fdc41 attempt=2
+2026-12-11 21:05:19,412 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:05:19,420 INFO Delivered event_id=440a6e25-25e4-4046-b3ef-84fca65fdc41 attempt=2
+2026-12-11 21:05:20,447 INFO Claimed event_id=1c7c47e3-e84a-4a83-a030-54d21a7778e3 attempt=1
+2026-12-11 21:05:20,476 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 400 Bad Request"
+2026-12-11 21:05:20,484 WARNING event_id=1c7c47e3-e84a-4a83-a030-54d21a7778e3 attempt=1 result=Receiver returned HTTP 400.
+2026-12-11 21:05:21,497 INFO Claimed event_id=3edfa0d0-0560-422d-ac2d-bbc9f95d8552 attempt=1
+2026-12-11 21:05:21,536 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 503 Service Unavailable"
+2026-12-11 21:05:21,578 WARNING event_id=3edfa0d0-0560-422d-ac2d-bbc9f95d8552 attempt=1 result=Receiver returned HTTP 503.
+2026-12-11 21:05:23,605 INFO Claimed event_id=3edfa0d0-0560-422d-ac2d-bbc9f95d8552 attempt=2
+2026-12-11 21:05:23,697 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:05:23,719 INFO Delivered event_id=3edfa0d0-0560-422d-ac2d-bbc9f95d8552 attempt=2
+2026-12-11 21:05:24,750 INFO Claimed event_id=3a906e07-9c61-4f4d-bc7d-e9cad5008eda attempt=1
+2026-12-11 21:05:24,787 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 503 Service Unavailable"
+2026-12-11 21:05:24,825 WARNING event_id=3a906e07-9c61-4f4d-bc7d-e9cad5008eda attempt=1 result=Receiver returned HTTP 503.
+2026-12-11 21:05:26,918 INFO Claimed event_id=3a906e07-9c61-4f4d-bc7d-e9cad5008eda attempt=2
+2026-12-11 21:05:26,987 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:05:27,063 INFO Delivered event_id=3a906e07-9c61-4f4d-bc7d-e9cad5008eda attempt=2
+2026-12-11 21:05:28,173 INFO Claimed event_id=ab61b105-0a51-4073-bd07-6694c990b7f5 attempt=1
+2026-12-11 21:05:28,179 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 503 Service Unavailable"
+2026-12-11 21:05:28,254 WARNING event_id=ab61b105-0a51-4073-bd07-6694c990b7f5 attempt=1 result=Receiver returned HTTP 503.
+2026-12-11 21:05:29,289 INFO Claimed event_id=ab61b105-0a51-4073-bd07-6694c990b7f5 attempt=2
+2026-12-11 21:05:29,342 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:05:29,423 INFO Delivered event_id=ab61b105-0a51-4073-bd07-6694c990b7f5 attempt=2
+2026-12-11 21:05:30,461 INFO Claimed event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=1
+2026-12-11 21:05:30,465 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 503 Service Unavailable"
+2026-12-11 21:05:30,509 WARNING event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=1 result=Receiver returned HTTP 503.
+2026-12-11 21:05:31,529 INFO Claimed event_id=a6e251e4-f1f7-42b4-bbc0-697193025a64 attempt=1
+2026-12-11 21:05:31,592 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:05:31,650 INFO Delivered event_id=a6e251e4-f1f7-42b4-bbc0-697193025a64 attempt=1
+2026-12-11 21:05:31,665 INFO Claimed event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=2
+2026-12-11 21:05:31,700 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 503 Service Unavailable"
+2026-12-11 21:05:31,814 WARNING event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=2 result=Receiver returned HTTP 503.
+2026-12-11 21:05:34,872 INFO Claimed event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=3
+2026-12-11 21:05:34,888 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 503 Service Unavailable"
+2026-12-11 21:05:34,898 WARNING event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=3 result=Receiver returned HTTP 503.
+2026-12-11 21:05:39,956 INFO Claimed event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=4
+2026-12-11 21:05:39,965 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 503 Service Unavailable"
+2026-12-11 21:05:39,970 WARNING event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=4 result=Receiver returned HTTP 503.
+2026-12-11 21:05:50,061 INFO Claimed event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=5
+2026-12-11 21:05:50,068 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 503 Service Unavailable"
+2026-12-11 21:05:50,076 WARNING event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=5 result=Receiver returned HTTP 503.
+2026-12-11 21:06:07,294 INFO Claimed event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=6
+2026-12-11 21:06:07,308 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 503 Service Unavailable"
+2026-12-11 21:06:07,325 WARNING event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=6 result=Receiver returned HTTP 503.
+2026-12-11 21:06:08,337 INFO Claimed event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=7
+2026-12-11 21:06:08,370 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:06:08,381 INFO Delivered event_id=9315658e-65f7-41b0-8f95-ae405cc9000f attempt=7
+2026-12-11 21:06:09,393 INFO Claimed event_id=e543db38-bf1f-4f95-894f-36c4f38b2a44 attempt=1
+2026-12-11 21:06:09,399 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 429 Too Many Requests"
+2026-12-11 21:06:09,405 WARNING event_id=e543db38-bf1f-4f95-894f-36c4f38b2a44 attempt=1 result=Receiver returned HTTP 429.
+2026-12-11 21:06:10,419 INFO Claimed event_id=28ff13ff-2fcc-45d4-8db7-555c1e4c7be4 attempt=1
+2026-12-11 21:06:15,501 WARNING event_id=28ff13ff-2fcc-45d4-8db7-555c1e4c7be4 attempt=1 result=Delivery timed out.
+2026-12-11 21:06:17,526 INFO Claimed event_id=28ff13ff-2fcc-45d4-8db7-555c1e4c7be4 attempt=2
+2026-12-11 21:06:17,538 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:06:17,546 INFO Delivered event_id=28ff13ff-2fcc-45d4-8db7-555c1e4c7be4 attempt=2
+2026-12-11 21:06:18,557 INFO Claimed event_id=e6bbbc45-243d-458f-86c0-1eb4a0702b09 attempt=1
+2026-12-11 21:06:18,566 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 429 Too Many Requests"
+2026-12-11 21:06:18,578 WARNING event_id=e6bbbc45-243d-458f-86c0-1eb4a0702b09 attempt=1 result=Receiver returned HTTP 429.
+2026-12-11 21:06:20,881 INFO EventGuard worker started database=eventguard_test
+2026-12-11 21:06:26,102 INFO Anomaly model ready version=if-v2-d98e52d236ac428c
+2026-12-11 21:06:32,184 INFO Claimed event_id=e6bbbc45-243d-458f-86c0-1eb4a0702b09 attempt=2
+2026-12-11 21:06:33,232 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:06:33,265 INFO Delivered event_id=e6bbbc45-243d-458f-86c0-1eb4a0702b09 attempt=2
+2026-12-11 21:06:34,304 INFO Claimed event_id=c3fbb17b-b1c5-4ece-be0f-5f59b1384449 attempt=1
+2026-12-11 21:06:39,349 WARNING event_id=c3fbb17b-b1c5-4ece-be0f-5f59b1384449 attempt=1 result=Delivery timed out.
+2026-12-11 21:06:41,377 INFO Claimed event_id=c3fbb17b-b1c5-4ece-be0f-5f59b1384449 attempt=2
+2026-12-11 21:06:41,424 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:06:41,470 INFO Delivered event_id=c3fbb17b-b1c5-4ece-be0f-5f59b1384449 attempt=2
+2026-12-11 21:06:42,490 INFO Claimed event_id=0f714d09-ef4c-4c16-ac3c-39741fe90f5f attempt=1
+2026-12-11 21:06:45,175 INFO EventGuard worker started database=eventguard_test
+2026-12-11 21:06:50,323 INFO Anomaly model ready version=if-v2-d98e52d236ac428c
+2026-12-11 21:07:12,616 INFO Reconciled expired lease event_id=0f714d09-ef4c-4c16-ac3c-39741fe90f5f
+2026-12-11 21:07:12,644 INFO Claimed event_id=0f714d09-ef4c-4c16-ac3c-39741fe90f5f attempt=2
+2026-12-11 21:07:13,095 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:07:13,110 INFO Delivered event_id=0f714d09-ef4c-4c16-ac3c-39741fe90f5f attempt=2
+2026-12-11 21:09:02,016 INFO EventGuard worker started database=eventguard_test
+2026-12-11 21:09:02,705 INFO Claimed event_id=6a94f789-f03a-4172-8dfd-efaad7803e99 attempt=1
+2026-12-11 21:09:07,102 WARNING event_id=6a94f789-f03a-4172-8dfd-efaad7803e99 attempt=1 result=Delivery timed out.
+2026-12-11 21:11:59,120 INFO EventGuard worker started database=eventguard_test
+2026-12-11 21:12:00,251 INFO Claimed event_id=750fa965-642f-494e-bf20-c571bcc59804 attempt=1
+2026-12-11 21:12:02,901 WARNING event_id=750fa965-642f-494e-bf20-c571bcc59804 attempt=1 result=Delivery timed out.
+2026-12-11 21:12:04,923 INFO Claimed event_id=750fa965-642f-494e-bf20-c571bcc59804 attempt=2
+2026-12-11 21:12:05,002 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:12:05,011 INFO Delivered event_id=750fa965-642f-494e-bf20-c571bcc59804 attempt=2
+2026-12-11 21:12:05,021 INFO Anomaly model ready version=if-v2-d98e52d236ac428c
+2026-12-11 21:12:06,044 INFO Claimed event_id=ab5f10ae-47d8-4c27-bf6c-07f5e5117ad5 attempt=1
+2026-12-11 21:12:06,049 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 429 Too Many Requests"
+2026-12-11 21:12:06,060 WARNING event_id=ab5f10ae-47d8-4c27-bf6c-07f5e5117ad5 attempt=1 result=Receiver returned HTTP 429.
+2026-12-11 21:12:10,106 INFO Claimed event_id=ab5f10ae-47d8-4c27-bf6c-07f5e5117ad5 attempt=2
+2026-12-11 21:12:10,152 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:12:10,184 INFO Delivered event_id=ab5f10ae-47d8-4c27-bf6c-07f5e5117ad5 attempt=2
+2026-12-11 21:13:01,632 INFO Claimed event_id=1222e26f-e42d-44c8-8379-79bcf7379fd1 attempt=1
+2026-12-11 21:13:03,761 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:13:03,807 INFO Delivered event_id=1222e26f-e42d-44c8-8379-79bcf7379fd1 attempt=1
+2026-12-11 21:13:04,828 INFO Claimed event_id=665d4be1-4911-4792-814d-be0b6ddbfa76 attempt=1
+2026-12-11 21:13:06,856 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:13:06,864 INFO Delivered event_id=665d4be1-4911-4792-814d-be0b6ddbfa76 attempt=1
+2026-12-11 21:13:07,882 INFO Claimed event_id=276118de-bb6d-4777-a5c3-2d06e609fefe attempt=1
+2026-12-11 21:13:09,957 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:13:09,966 INFO Delivered event_id=276118de-bb6d-4777-a5c3-2d06e609fefe attempt=1
+2026-12-11 21:13:10,979 INFO Claimed event_id=ed102fe4-2db8-4a97-b4ab-0e743d5e1a70 attempt=1
+2026-12-11 21:13:13,014 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:13:13,021 INFO Delivered event_id=ed102fe4-2db8-4a97-b4ab-0e743d5e1a70 attempt=1
+2026-12-11 21:13:14,040 INFO Claimed event_id=b713db5e-bda4-4ac9-a0f1-98eeba1f5816 attempt=1
+2026-12-11 21:13:16,066 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:13:16,077 INFO Delivered event_id=b713db5e-bda4-4ac9-a0f1-98eeba1f5816 attempt=1
+2026-12-11 21:13:17,094 INFO Claimed event_id=0795f110-f1c1-477f-89f4-9a3b77fc541b attempt=1
+2026-12-11 21:13:19,228 INFO HTTP Request: POST http://127.0.0.1:8037/demo/receive "HTTP/1.1 200 OK"
+2026-12-11 21:13:19,236 INFO Delivered event_id=0795f110-f1c1-477f-89f4-9a3b77fc541b attempt=1
+2026-12-11 21:14:08,222 INFO EventGuard worker started database=eventguard_test
+2026-12-11 21:14:13,423 INFO Anomaly model ready version=if-v2-d98e52d236ac428c

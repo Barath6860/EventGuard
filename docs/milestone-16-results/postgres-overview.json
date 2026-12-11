@@ -1,0 +1,11 @@
+{
+  "total_events": 740,
+  "totals": {
+    "PENDING": 0,
+    "IN_PROGRESS": 0,
+    "RETRY_SCHEDULED": 0,
+    "FAILED": 84,
+    "DELIVERED": 656
+  },
+  "active_alerts": 50
+}

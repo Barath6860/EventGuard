@@ -1,0 +1,947 @@
+{
+  "run": "m16-mixed-63ea4e057c",
+  "requests": [
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-00",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-00",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "771d90fc-954b-4a15-a91b-10e13242b8c8",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.376047,
+      "intake_ms": 86.724
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-01",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-01",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "7305eb01-f68f-4b3d-9d7f-c6d672cf7794",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.3819122,
+      "intake_ms": 87.391
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-02",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-02",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "2c0e6caf-1e74-46e8-b312-768fc727c326",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.3860482,
+      "intake_ms": 88.952
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-03",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-03",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "c7988b4f-1772-4736-86b3-3e800d697b3c",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.3867832,
+      "intake_ms": 88.202
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-04",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-04",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "a8b53bd9-016f-4d08-bfc6-b0ec4c12c624",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.3881031,
+      "intake_ms": 12.023
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-05",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-05",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "157b8a8f-b146-4ce6-9eba-4fb134c1ac7c",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.4537696,
+      "intake_ms": 71.821
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-06",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-06",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "eb115499-e79e-4ff0-90f7-82012f21255e",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.4544245,
+      "intake_ms": 68.354
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-07",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-07",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "2dbaf5bd-e79c-44c7-a28b-6eedff20c873",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.4617975,
+      "intake_ms": 74.996
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-08",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-08",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "b02a4487-2bbc-4ebd-ae03-134c3d7c5f2c",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.4653303,
+      "intake_ms": 77.208
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-09",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-09",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "44ddf308-262d-41bb-8c77-bc534e7b3502",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.4645874,
+      "intake_ms": 10.797
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-10",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-10",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "2ddb899d-8b17-43a4-ad04-1b93abb2cb83",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.4658216,
+      "intake_ms": 11.385
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-11",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-11",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "9b6731b8-0165-46c0-8628-780fd0eb6017",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.4969505,
+      "intake_ms": 35.138
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-12",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-12",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "beb09434-fb51-4bdb-95aa-be521b3fea42",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.4978438,
+      "intake_ms": 33.244
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-13",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-13",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "47a3a371-80d5-47fa-94e3-39faae4ebd7f",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.4982358,
+      "intake_ms": 32.892
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-14",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-14",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "b1f3cbea-3e20-4fea-b191-e26ad7d4a4b6",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.4987301,
+      "intake_ms": 32.897
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-15",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-15",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "c58c859b-885f-4e16-83f8-e003df0afccb",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.5047361,
+      "intake_ms": 7.758
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-16",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-16",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "f1a39357-9c0f-4ff1-b0af-16c6a5389846",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.5154341,
+      "intake_ms": 17.574
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-17",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-17",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "26d72af9-1dd8-44de-b622-6625692abef0",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.5112515,
+      "intake_ms": 12.997
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-18",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-18",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "5384d0e8-2b22-46fb-b18b-e204966685d9",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.519092,
+      "intake_ms": 20.348
+    },
+    {
+      "request": {
+        "source": "m16-mixed-63ea4e057c-normal",
+        "event_key": "m16-mixed-63ea4e057c-normal-19",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "ORD-m16-mixed-63ea4e057c-normal-19",
+          "amount": 2000,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "90c8bd32-7214-4118-a9a2-44c57fd39134",
+        "status": "PENDING"
+      },
+      "intake_status": 202,
+      "response_clock": 560675.5192159,
+      "intake_ms": 14.464
+    }
+  ],
+  "faulted_request": {
+    "request": {
+      "source": "m16-mixed-63ea4e057c-retry",
+      "event_key": "m16-mixed-63ea4e057c-fault",
+      "event_type": "payment.succeeded",
+      "payload": {
+        "order_id": "ORD-m16-mixed-63ea4e057c-fault",
+        "amount": 2000,
+        "currency": "INR",
+        "status": "payment_success"
+      }
+    },
+    "response": {
+      "event_id": "b1bdee72-2489-4a73-adf3-968bd2acb27a",
+      "status": "PENDING"
+    },
+    "intake_status": 202,
+    "response_clock": 560675.0330034,
+    "intake_ms": 15.419
+  },
+  "normal_attempts": [
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-00",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.511635+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.413917+00:00",
+      "finished_at": "2026-12-11 15:51:53.435365+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.511635+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 15,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-01",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.547865+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.440998+00:00",
+      "finished_at": "2026-12-11 15:51:53.454776+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.547865+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 10,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-02",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.597165+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.459983+00:00",
+      "finished_at": "2026-12-11 15:51:53.476265+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.597165+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 10,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-03",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.598706+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.481705+00:00",
+      "finished_at": "2026-12-11 15:51:53.500932+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.598706+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 16,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-04",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.601589+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.505646+00:00",
+      "finished_at": "2026-12-11 15:51:53.530975+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.601589+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 21,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-05",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.605799+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.536942+00:00",
+      "finished_at": "2026-12-11 15:51:53.562798+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.605799+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 21,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-06",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.608278+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.572637+00:00",
+      "finished_at": "2026-12-11 15:51:53.592083+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.608278+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 14,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-07",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.670236+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.598137+00:00",
+      "finished_at": "2026-12-11 15:51:53.612211+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.670236+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 9,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-10",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.675577+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.617636+00:00",
+      "finished_at": "2026-12-11 15:51:53.632730+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.675577+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 11,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-09",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.676591+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.638003+00:00",
+      "finished_at": "2026-12-11 15:51:53.650476+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.676591+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 9,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-08",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.677471+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.655617+00:00",
+      "finished_at": "2026-12-11 15:51:53.684364+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.677471+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 25,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-11",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.703866+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.690889+00:00",
+      "finished_at": "2026-12-11 15:51:53.726963+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.703866+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 32,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-12",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.705090+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.735429+00:00",
+      "finished_at": "2026-12-11 15:51:53.762840+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.705090+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 23,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-13",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.706750+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.772039+00:00",
+      "finished_at": "2026-12-11 15:51:53.807938+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.706750+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 30,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-14",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.707733+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.817504+00:00",
+      "finished_at": "2026-12-11 15:51:53.848677+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.707733+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 25,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-15",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.718424+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.856349+00:00",
+      "finished_at": "2026-12-11 15:51:53.893244+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.718424+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 32,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-16",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.721392+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.900502+00:00",
+      "finished_at": "2026-12-11 15:51:53.934615+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.721392+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 29,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-17",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.722241+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.943464+00:00",
+      "finished_at": "2026-12-11 15:51:53.970492+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.722241+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 23,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-18",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.725079+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:53.978216+00:00",
+      "finished_at": "2026-12-11 15:51:54.010226+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.725079+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 27,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-normal-19",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 1,
+      "created_at": "2026-12-11 15:51:52.728613+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:54.019377+00:00",
+      "finished_at": "2026-12-11 15:51:54.042299+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.728613+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 16,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    }
+  ],
+  "retried_attempts": [
+    {
+      "event_key": "m16-mixed-63ea4e057c-fault",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 2,
+      "created_at": "2026-12-11 15:51:52.242744+00:00",
+      "attempt_no": 1,
+      "started_at": "2026-12-11 15:51:52.352032+00:00",
+      "finished_at": "2026-12-11 15:51:52.388826+00:00",
+      "scheduled_at": "2026-12-11 15:51:52.242744+00:00",
+      "next_attempt_at": "2026-12-11 15:52:02.388826+00:00",
+      "http_status": 429,
+      "outcome": "FAILED",
+      "error_type": "http_error",
+      "duration_ms": 29,
+      "metrics_recorded": true,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    },
+    {
+      "event_key": "m16-mixed-63ea4e057c-fault",
+      "event_status": "DELIVERED",
+      "event_attempt_count": 2,
+      "created_at": "2026-12-11 15:51:52.242744+00:00",
+      "attempt_no": 2,
+      "started_at": "2026-12-11 15:52:03.162883+00:00",
+      "finished_at": "2026-12-11 15:52:03.183460+00:00",
+      "scheduled_at": "2026-12-11 15:52:02.388826+00:00",
+      "next_attempt_at": null,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "duration_ms": 12,
+      "metrics_recorded": false,
+      "destination": "http://127.0.0.1:8001/demo/receive"
+    }
+  ],
+  "business": {
+    "orders": 20,
+    "receipts": 20
+  },
+  "queue": [
+    {
+      "elapsed_s": 0.016,
+      "pending": 1,
+      "in_progress": 0,
+      "scheduled": 0,
+      "delivered": 0,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 0.1,
+      "pending": 2,
+      "in_progress": 0,
+      "scheduled": 0,
+      "delivered": 0,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 0.182,
+      "pending": 11,
+      "in_progress": 0,
+      "scheduled": 0,
+      "delivered": 0,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 0.267,
+      "pending": 20,
+      "in_progress": 0,
+      "scheduled": 0,
+      "delivered": 0,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 0.369,
+      "pending": 20,
+      "in_progress": 0,
+      "scheduled": 0,
+      "delivered": 0,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 0.472,
+      "pending": 20,
+      "in_progress": 0,
+      "scheduled": 0,
+      "delivered": 0,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 0.576,
+      "pending": 20,
+      "in_progress": 0,
+      "scheduled": 0,
+      "delivered": 0,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 0.68,
+      "pending": 20,
+      "in_progress": 0,
+      "scheduled": 0,
+      "delivered": 0,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 0.784,
+      "pending": 20,
+      "in_progress": 0,
+      "scheduled": 0,
+      "delivered": 0,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 0.888,
+      "pending": 20,
+      "in_progress": 0,
+      "scheduled": 0,
+      "delivered": 0,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 0.992,
+      "pending": 16,
+      "in_progress": 1,
+      "scheduled": 0,
+      "delivered": 3,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 1.095,
+      "pending": 13,
+      "in_progress": 0,
+      "scheduled": 0,
+      "delivered": 7,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 1.198,
+      "pending": 8,
+      "in_progress": 1,
+      "scheduled": 0,
+      "delivered": 11,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 1.301,
+      "pending": 6,
+      "in_progress": 1,
+      "scheduled": 0,
+      "delivered": 13,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 1.406,
+      "pending": 3,
+      "in_progress": 1,
+      "scheduled": 0,
+      "delivered": 16,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 1.51,
+      "pending": 1,
+      "in_progress": 1,
+      "scheduled": 0,
+      "delivered": 18,
+      "failed": 0
+    },
+    {
+      "elapsed_s": 1.614,
+      "pending": 0,
+      "in_progress": 0,
+      "scheduled": 0,
+      "delivered": 20,
+      "failed": 0
+    }
+  ],
+  "acceptance_seconds": 0.23477979993913323,
+  "normal_completed_before_due": 20
+}

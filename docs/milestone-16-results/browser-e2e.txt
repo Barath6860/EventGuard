@@ -1,0 +1,6 @@
+NORMAL_AND_REPLAY {"id":"1f2f5125-c8ab-4864-aab3-27a01ce587c0","status":"DELIVERED","attempts":1,"replay":200}
+AUTOMATIC_RECOVERY {"id":"6102c713-b4ca-48d5-bdb7-2b48050987ea","next":"2026-12-11T15:52:25.311297Z","statuses":[503,200]}
+EXHAUSTION_AND_CONFLICT {"id":"c1a82197-6c0d-40c2-a6e8-3127e38579a7","automatic":6,"manual":2,"concurrent":[202,409]}
+MANUAL_RECOVERY {"id":"89f31ff5-16f6-4192-919c-7cc14cffa80f","hold":"2026-12-11T15:53:48.999358Z","attempts":[[429,false],[200,true]]}
+ANOMALY {"window":"2026-12-11T15:54:00Z","attempts":6,"error":0,"timeout":0,"p95":2160,"retry":0,"score":-0.09405588318988067,"threshold":-0.018367479674222253,"id":"2de95438-7994-4d27-b7ff-e5a6d1ea6608"}
+PASS {"source":"m15-live-1797004324179","browser":"desktop, tablet and phone","liveScenarioGroups":10}

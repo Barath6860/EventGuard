@@ -1,0 +1,7 @@
+{
+  "idle_minutes": 60,
+  "absolute_hours": 8,
+  "warning_minutes": 2,
+  "expired_renewal_status": 401,
+  "continued_cap_verified": true
+}

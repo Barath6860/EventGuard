@@ -7,7 +7,7 @@ const { chromium, devices } = await import(pathToFileURL(process.env.EVENTGUARD_
 const base = process.env.EVENTGUARD_DASHBOARD_URL || "http://127.0.0.1:5173/";
 const origin = new URL(base).origin;
 const login = JSON.parse(readFileSync(process.env.EVENTGUARD_LOGIN_FILE || ".env.auth-local/local-login.json"));
-const media = "docs/milestone-15-media";
+const media = process.env.EVENTGUARD_BROWSER_MEDIA || "docs/milestone-15-media";
 mkdirSync(media, { recursive: true });
 const source = "m15-live-" + Date.now();
 const destination = "http://127.0.0.1:8001/demo/receive";
