@@ -216,3 +216,52 @@ def test_valid_wait_is_retained_when_attempt_budget_is_exhausted(database_engine
         last = attempts(session, queued_event)[-1]
         assert row.status == "FAILED" and row.next_attempt_at is None
         assert row.retry_not_before - last.finished_at == timedelta(seconds=20)
+
+
+
+@pytest.mark.parametrize("stage", ["Delivery polling", "Metric aggregation", "Anomaly scoring"])
+def test_worker_stops_with_actionable_message_for_missing_column(database_engine, monkeypatch, caplog, stage):
+    from concurrent.futures import Future
+    from types import SimpleNamespace
+
+    from sqlalchemy import text
+
+    def fail(*args):
+        with database_engine.connect() as connection:
+            connection.execute(text("SELECT private_probe_column"))
+
+    class ReadyExecutor:
+        def __init__(self, **kwargs):
+            pass
+
+        def submit(self, _):
+            future = Future()
+            future.set_result(SimpleNamespace(version="test-model"))
+            return future
+
+        def shutdown(self, **kwargs):
+            pass
+
+    ticks = iter([0, 5])
+    monkeypatch.setattr(worker, "time", SimpleNamespace(monotonic=lambda: next(ticks)))
+    monkeypatch.setattr(worker, "ThreadPoolExecutor", ReadyExecutor)
+    monkeypatch.setattr(worker, "run_once", fail if stage == "Delivery polling" else lambda *args: False)
+    monkeypatch.setattr(worker, "aggregate_closed_windows", fail if stage == "Metric aggregation" else lambda *args: None)
+    monkeypatch.setattr(worker, "score_completed_windows", fail)
+    monkeypatch.setattr("sys.argv", ["worker", "--database", "eventguard_test"])
+
+    assert worker.main() == 1
+    assert f"{stage} blocked by a database schema mismatch" in caplog.text
+    assert "SQLSTATE 42703, database=eventguard_test" in caplog.text
+    assert "Apply the EventGuard Alembic migrations" in caplog.text
+    assert "private_probe_column" not in caplog.text
+
+
+def test_worker_keeps_retrying_transient_database_failures(caplog):
+    from psycopg.errors import ConnectionFailure
+    from sqlalchemy.exc import OperationalError
+
+    error = OperationalError(None, None, ConnectionFailure("private_connection_details"))
+    assert not worker.report_database_error("Delivery polling", error, "eventguard_test")
+    assert "SQLSTATE 08006" in caplog.text and "worker will continue" in caplog.text
+    assert "private_connection_details" not in caplog.text

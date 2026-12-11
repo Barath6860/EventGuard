@@ -1,6 +1,6 @@
 # EventGuard implementation roadmap
 
-Milestones 1–12 are verified. Milestones 13–18 are not started. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+Milestones 1–13 have passed automated verification. Milestone 14 awaits explicit approval. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
@@ -16,7 +16,7 @@ Milestones 1–12 are verified. Milestones 13–18 are not started. Each milesto
 | 10 | Receiver idempotency | Atomic unique key and business transaction; ambiguous timeout and concurrent duplicate tests. Ensure safe receiver behaviour before enabling repeated side effects in demos. |
 | 11 | Metric aggregation and dataset | Fixed windows, correct denominators, normal and injected fault runs, separate evaluation labels. |
 | 12 | Isolation Forest | Train, validate, score held-out windows; record threshold/version and compare fixed rules. |
-| 13 | Alerts and monitoring APIs | Return event details, metrics and anomaly evidence; no fabricated alerts. |
+| 13 | Model optimization, monitoring APIs and manual retry | Phase A compares the models and integrates the frozen Isolation Forest. Phase B exposes persisted evidence and schedules eligible manual retries. |
 | 14 | Basic React dashboard | Components, state, fetch, effects, tables, loading/error states, simple charts. |
 | 15 | Frontend-backend integration | Configure CORS, test polling, filters and local demo controls; optional safe manual replay. |
 | 16 | Integration testing and experiments | Verify full scenarios, recovery rate, duplicates, latency, throughput, ML precision/recall/F1 and detection delay. |
@@ -224,3 +224,60 @@ WHERE w.destination = 'http://127.0.0.1:8001/demo/receive'
 ORDER BY w.window_start DESC
 LIMIT 20;
 ~~~
+
+## Milestone 13 — Phase 13A · Isolation Forest optimization
+
+- **Verified on 11 December 2026.** The Milestone 12 suite passed 110 tests before local commit 51bbb95. Student-side Milestone 12 manual confirmation is pending. The complete Phase 13A suite passed 114 tests in 110.74 seconds. The additional tests check split independence, deterministic inputs and scoring, validation-only selection, the original cutoff and persistence across model versions.
+- **What changed.** source/optimization_dataset.py implements independent synthetic traffic runs. backend/ml/optimization.py calibrates model candidates and evaluates a frozen selection. backend/ml/optimized_model.py and optimized_selection.json reconstruct and identify the chosen model. anomaly_model.py shares preprocessing across offline and live scoring. evaluate.py supports baseline calibration on a separate grid while retaining the original benchmark. worker.py loads the frozen Isolation Forest through the existing five-second telemetry loop. There is no schema migration or dependency change.
+- **Selected model.** if-v2-d98e52d236ac428c uses 1000 normal windows, 128 trees, 256 samples per tree, all five features, identity preprocessing, seed 42 and cutoff -0.018367479674222253. The 72 validation fits compare three training sizes, four tree layouts, two preprocessing choices and three seeds. The selected family's validation F1 ranged from 92.61% to 93.56%. The original threshold was -0.03911712719232241.
+- **Fresh holdout.** All detectors saw the same 384 windows from 32 independent synthetic runs. There were 192 anomalous windows. Timing covers generating the training matrix and fitting the model, then scoring 384 windows separately. Rule baselines have zero fit time. Their offline threshold search is separate.
+
+| Detector | Accuracy | Precision | Recall | F1 | TP | TN | FP | FN | Median / max delay | Train / score |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| Original forest | 76.30% | 77.01% | 75.00% | 75.99% | 144 | 149 | 43 | 48 | 60 / 60 s | 0.285 s / 19.15 ms |
+| Optimized forest | 94.53% | 90.52% | 99.48% | 94.79% | 191 | 172 | 20 | 1 | 60 / 60 s | 0.642 s / 27.07 ms |
+| Original rules | 64.84% | 59.28% | 94.79% | 72.95% | 182 | 67 | 125 | 10 | 60 / 60 s | 0 / 0.190 ms |
+| Recalibrated rules | 97.40% | 96.43% | 98.44% | 97.42% | 189 | 185 | 7 | 3 | 60 / 120 s | 0 / 0.153 ms |
+
+Confusion matrices in [[TN, FP], [FN, TP]] order were [[149, 43], [48, 144]], [[172, 20], [1, 191]], [[67, 125], [10, 182]], and [[185, 7], [3, 189]] in row order. Offline delay covers detected runs only. The original forest missed six runs, original rules missed one, and both newly calibrated methods detected all 24 anomaly runs.
+
+| Detector | Slow success | Failure spikes | Timeout spikes | Combined |
+| --- | ---: | ---: | ---: | ---: |
+| Original forest | 0 / 48 | 48 / 48 | 48 / 48 | 48 / 48 |
+| Optimized forest | 47 / 48 | 48 / 48 | 48 / 48 | 48 / 48 |
+| Original rules | 48 / 48 | 38 / 48 | 48 / 48 | 48 / 48 |
+| Recalibrated rules | 48 / 48 | 47 / 48 | 46 / 48 | 48 / 48 |
+
+- **Verdict.** The selected forest gained 18.80 F1 percentage points over the original forest, with 47 fewer misses and 23 fewer false positives. It exceeded the original fixed rules by 21.84 F1 points and remained 2.63 points below the recalibrated rules, outside the two-point near-baseline band. Against recalibrated rules it missed two fewer anomaly windows, produced 13 more false positives and cut maximum observed offline delay from 120 to 60 seconds. Synthetic runs from one generator cannot establish production accuracy. Future experiments can use independently collected local receiver traces and calibrate toward an explicit false-alert target on a new validation split.
+- **Live worker verification.** A real worker process in eventguard_test scored five closed synthetic metric rows and skipped a sparse row and an empty row. The healthy row scored +0.087952 and produced no alert. Slow, failure, timeout and combined rows scored -0.064405, -0.208218, -0.325410 and -0.260480, each with an active alert. The combined row used [30, 0.20, 0.10, 2500, 0.10] in the feature order above. A fresh worker scored zero additional rows and preserved the same score and alert records, including the original-version history. The verification cleaned up its scoped fixtures.
+- **Milestone 18 material.** [Phase 13A experiment, tree math, local demo and interview exercises](docs/milestone-13a.md) supplements the previous notes above. Phase 13B was approved and is now paused. Its read APIs will serve persisted event, attempt, metric and anomaly evidence. The planned manual retry API has a separate two-attempt allowance beyond the six automatic attempts, preserves the stable key and history, and must atomically enforce eligibility and retry_not_before.
+
+## Milestone 13 — Phase 13B paused during worker recovery
+
+- The monitoring endpoints, local manual retry endpoint, attempt metadata migration and API tests are in the working tree. Phase 13B completion and its manual walkthrough are pending.
+- On 11 December 2026, PostgreSQL logged undefined-column errors for events.manual_retry_count during polling and delivery_attempts.is_manual during aggregation. The worker was running code that expected the new schema before eventguard_dev reached 0007_manual_retry. The additive migration resolved the mismatch. A worker using this checkout now stops with migration guidance on an undefined table or column and continues polling after transient database failures. Upgrade the target EventGuard database before starting a worker with newly migrated models.
+- The existing ml-v2-normal batch finished at 01:20 IST. All 20 events had one successful HTTP 200 attempt, one receiver receipt and one confirmed order each. The repaired worker completed aggregation and scoring. PostgreSQL stored a 20-attempt metric window with zero errors and timeouts and P95 of 932 ms. Model if-v2-d98e52d236ac428c assigned -0.074362 against -0.018367 and stored an active alert. This normal demo batch is a false positive. Five active alerts for this model version had consistent scores and evidence.
+- The full regression rerun passed 131 tests in 90.99 seconds. New regressions cover undefined-column failures during delivery, aggregation and scoring, and continued polling after a transient PostgreSQL connection failure.
+
+## Milestone 13 — Phase 13A live verification completed
+
+- **11 December 2026 IST.** Used the actual local intake, receiver, worker and eventguard_dev. Submitted 60 new synthetic payments through HTTP and verified 69 recorded attempts. Inspected the 20 prior normal and five prior slow payments. All existing records were preserved. Phase 13B remains paused.
+- **Results.** The six fresh slow payments returned HTTP 200 and produced an alert at P95 2747 ms. Seven HTTP 400 attempts failed with zero retries and produced an alert. The timeout window had seven timeouts and five successful retries, 58.33% timeout rate, and an alert. The combined window had 50% errors, 25% timeouts and an alert. Exponential schedules of 1.080, 2.166 and 4.474 seconds were verified on the first timed-out payment. All nine timed-out sends that were retried respected their due time.
+- **Model findings.** Four of four eligible abnormal windows were true positives. All three repeated normal windows were false positives, as was the prior normal window. The original five slow attempts spanned two windows with two and three observations. Both windows were ineligible. Live normal windows had P95 of 774–932 ms, above the 518.05 ms training 95th percentile. The frozen threshold and model were retained.
+- **Restart.** Two fresh worker runs wrote zero additional scores and preserved the eight eligible windows' score and alert identities and timestamps. The receiver was reset to normal. [Practical verification, results, SQL and interview notes](docs/milestone-13a-live.md).
+
+## Milestone 13 — Phase 13B Part 1 live calibration and deployment decision
+
+- **11 December 2026 IST.** Profiled the existing delivery path. Fresh HTTPX client setup had a 336.95 ms median, versus 21.55 ms for a fresh-client replay POST after setup and 5.10 ms for warmed confirmation SQL and rollback. The healthy local P95 shift is established for the current path. The available measurements do not locate every source of its latency.
+- **Independent experiment.** Collected six normal training runs, seven validation runs and seven fresh test runs through the real API, worker and receiver in eventguard_dev. PostgreSQL recorded 280 payments and 297 attempts, including 261 delivered payments with one receipt and confirmed order each. Every run had at least five observed attempts in its own closed minute. Archived one frozen candidate after 22 unique fits. No candidate met all validation safeguards.
+- **Deployment decision.** Experimental if-v3-bc765b03f68bd9db used 1,000 synthetic windows and six repeated live windows (1,144 training rows), 64 trees, 64 samples per tree and cutoff -0.07979554929737498. On the same live holdout it improved F1 from 72.73% to 85.71% and eliminated three false positives, while recall fell from 100% to 75% and it missed the slow-success run. Synthetic F1 fell from 94.32% to 83.43%, with zero of 48 synthetic slow successes detected. The fairly calibrated baseline reached 100% live F1 and 94.96% synthetic F1. The worker retains if-v2-d98e52d236ac428c at -0.018367479674222253. The schema remains at 0007_manual_retry and the receiver was reset to normal.
+- **Milestone 18 material.** [Calibration commands, results, profiling, and interview notes](docs/milestone-13b-calibration.md) and [frozen candidate](docs/milestone-13b-candidate.json). Part 2 monitoring and manual retry completion awaits explicit approval. Milestone 14 is pending.
+- **Regression and live persistence.** The full suite passed 135 tests in 124.12 seconds, with one Starlette test-client deprecation warning. The worker still loads Phase 13A, and the 20 new metric windows each have one score under that version. No candidate scores or alerts were written.
+
+## Milestone 13 — Verified complete
+
+- **11 December 2026 IST.** Replaced per-attempt HTTPX construction in the worker with one lazily initialized client and one persistent async event loop. The measured delivery timer still includes cold client setup, pool acquisition, network and response handling. The bounded deadlines, lease handling, retry policy, idempotency and loopback security remain in effect. A real-socket regression verified reuse, timeout recovery, cookie isolation and shutdown cleanup.
+- **Paired performance check.** Eight replay requests created eight clients before and one after, with median delivery 693.15 to 19.16 ms. Independent matched payment cohorts each submitted 91 events and recorded 99 attempts. Normal HTTP 200 median fell from 723 to 24 ms and the three normal P95s fell from 761–816 to 27–36 ms. The 979 ms cold first attempt remained recorded.
+- **Frozen Isolation Forest.** Kept if-v2-d98e52d236ac428c and cutoff -0.018367479674222253. Normal false positives fell from three to zero in the paired live sample. All four fault scenarios remained detected, including the seven slow successes at 2066 ms P95. F1 rose from 72.73% to 100% and recall stayed at 100%. These results cover seven local windows in each cohort. The rejected candidate and Phase 13A historical evidence were preserved.
+- **Monitoring and manual retry.** Verified the four read endpoints and local manual retry against actual services. Seven new metric windows, four active benchmark alerts and 30 historical Phase 13A alerts were visible. A 35-second Retry-After hold returned 409. Concurrent manual retry requests produced 202 and 409; the manual send succeeded after the hold and a receiver replay left one order. The separate persistent failure stopped after six automatic and two manual attempts and rejected a ninth. Both databases report 0007_manual_retry and no Alembic drift. The receiver was reset to normal.
+- **Regression and handoff.** The full suite passed 136 tests in 126.29 seconds with one Starlette test-client deprecation warning. [Milestone 13 measurements, API walkthrough, SQL and interview practice](docs/milestone-13-completion.md) preserve the evidence for Milestone 18. Milestone 14 awaits approval.

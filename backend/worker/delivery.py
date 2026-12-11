@@ -1,6 +1,7 @@
 import argparse
 import asyncio
 import sys
+from contextlib import nullcontext
 from time import perf_counter
 from uuid import UUID
 
@@ -41,7 +42,46 @@ def receiver_url(port: int) -> str:
     return f"http://127.0.0.1:{port}/demo/receive"
 
 
-async def send_to_receiver(event: EventSubmission, port: int) -> OrderConfirmation:
+def create_http_client() -> httpx.AsyncClient:
+    return httpx.AsyncClient(
+        timeout=httpx.Timeout(5.0, connect=2.0, pool=2.0),
+        limits=httpx.Limits(max_connections=1, max_keepalive_connections=1),
+        follow_redirects=False,
+        trust_env=False,
+    )
+
+
+class DeliverySession:
+    """Reuse one HTTP pool on one event loop for the lifetime of a worker."""
+
+    def __init__(self) -> None:
+        self.runner = asyncio.Runner()
+        self.client: httpx.AsyncClient | None = None
+
+    def get_client(self) -> httpx.AsyncClient:
+        if self.client is None:
+            self.client = create_http_client()
+        return self.client
+
+    def send(self, event: EventSubmission, port: int) -> OrderConfirmation:
+        try:
+            return self.runner.run(send_to_receiver(event, port, delivery_session=self))
+        finally:
+            if self.client is not None:
+                # Keep connection state, but never carry receiver cookies into another event.
+                self.client.cookies.clear()
+
+    def close(self) -> None:
+        try:
+            if self.client is not None:
+                self.runner.run(self.client.aclose())
+        finally:
+            self.runner.close()
+
+
+async def send_to_receiver(
+    event: EventSubmission, port: int, *, delivery_session: DeliverySession | None = None,
+) -> OrderConfirmation:
     headers = {
         "Idempotency-Key": delivery_key(event.source, event.event_key),
         "Accept-Encoding": "identity",
@@ -49,11 +89,9 @@ async def send_to_receiver(event: EventSubmission, port: int) -> OrderConfirmati
     http_status = None
     try:
         async with asyncio.timeout(HTTP_DEADLINE_SECONDS):
-            async with httpx.AsyncClient(
-                timeout=httpx.Timeout(5.0, connect=2.0, pool=2.0),
-                follow_redirects=False,
-                trust_env=False,
-            ) as client:
+            # Lazy construction keeps cold setup inside the timed first delivery.
+            client_context = nullcontext(delivery_session.get_client()) if delivery_session else create_http_client()
+            async with client_context as client:
                 async with client.stream(
                     "POST", receiver_url(port),
                     json=event.model_dump(), headers=headers,
@@ -116,13 +154,17 @@ def process_claim(
     database_engine: Engine,
     receiver_port: int,
     retryable_http_statuses: frozenset[int] = DEFAULT_RETRYABLE_HTTP_STATUSES,
+    *, delivery_session: DeliverySession | None = None,
 ) -> OrderConfirmation:
     result = None
     failure = None
     started = perf_counter()
     try:
         submission = EventSubmission.model_validate(claim.submission)
-        result = asyncio.run(send_to_receiver(submission, receiver_port))
+        if delivery_session is None:
+            result = asyncio.run(send_to_receiver(submission, receiver_port))
+        else:
+            result = delivery_session.send(submission, receiver_port)
     except ValidationError:
         failure = DeliveryError("Stored event is invalid.", error_type="invalid_event")
     except DeliveryError as error:

@@ -23,15 +23,28 @@ MODEL_PARAMETERS = {
 }
 
 
+def transform_features(values, transform: str) -> np.ndarray:
+    matrix = np.asarray(values, dtype=np.float64)
+    if transform == "identity":
+        return matrix
+    if transform == "log_latency":
+        transformed = matrix.copy()
+        latency = FEATURE_COLUMNS.index("p95_latency_ms")
+        transformed[:, latency] = np.log1p(transformed[:, latency])
+        return transformed
+    raise ValueError(f"Unknown feature transform: {transform}")
+
+
 @dataclass(frozen=True)
 class AnomalyModel:
     forest: IsolationForest
     threshold: float
     version: str
     configuration: dict
+    preprocessing: str = "identity"
 
     def score(self, values) -> np.ndarray:
-        return self.forest.decision_function(np.asarray(values, dtype=np.float64))
+        return self.forest.decision_function(transform_features(values, self.preprocessing))
 
 
 def load_split(split: str, seed: int) -> tuple[np.ndarray, pd.DataFrame]:

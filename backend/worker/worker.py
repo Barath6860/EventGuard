@@ -9,7 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from backend.app.database import DEVELOPMENT_DATABASE, TEST_DATABASE, create_database_engine
 from backend.ml.aggregation import aggregate_closed_windows
 from backend.ml.scoring import score_completed_windows
-from backend.worker.delivery import DeliveryError, process_claim, receiver_url
+from backend.worker.delivery import DeliveryError, DeliverySession, process_claim, receiver_url
 from backend.worker.queue import claim_due_event, recover_expired_lease
 from backend.worker.retry_policy import DEFAULT_RETRYABLE_HTTP_STATUSES
 
@@ -23,6 +23,7 @@ def run_once(
     database_engine: Engine,
     receiver_port: int,
     retryable_http_statuses: frozenset[int] = DEFAULT_RETRYABLE_HTTP_STATUSES,
+    delivery_session: DeliverySession | None = None,
 ) -> bool:
     recovered_id = recover_expired_lease(database_engine)
     if recovered_id is not None:
@@ -34,7 +35,9 @@ def run_once(
 
     logger.info("Claimed event_id=%s attempt=%s", claim.event_id, claim.attempt_no)
     try:
-        process_claim(claim, database_engine, receiver_port, retryable_http_statuses)
+        process_claim(
+            claim, database_engine, receiver_port, retryable_http_statuses, delivery_session=delivery_session,
+        )
     except DeliveryError as error:
         logger.warning("event_id=%s attempt=%s result=%s", claim.event_id, claim.attempt_no, error)
     else:
@@ -43,9 +46,26 @@ def run_once(
 
 
 def load_anomaly_model():
-    from backend.ml.anomaly_model import fit_model
+    from backend.ml.optimized_model import fit_selected_model
 
-    return fit_model()
+    return fit_selected_model()
+
+
+def report_database_error(operation: str, error: SQLAlchemyError, database: str) -> bool:
+    """Return whether the worker should stop for a schema mismatch."""
+    sqlstate = getattr(getattr(error, "orig", None), "sqlstate", None)
+    if sqlstate in ("42703", "42P01"):
+        logger.error(
+            "%s blocked by a database schema mismatch (SQLSTATE %s, database=%s). "
+            "Apply the EventGuard Alembic migrations for this database before restarting the worker.",
+            operation, sqlstate, database,
+        )
+        return True
+    logger.warning(
+        "%s failed (%s, SQLSTATE %s, database=%s). The worker will continue.",
+        operation, type(error).__name__, sqlstate or "unavailable", database,
+    )
+    return False
 
 
 def main() -> int:
@@ -68,19 +88,22 @@ def main() -> int:
     model_future = model_loader.submit(load_anomaly_model)
     model = None
     next_metrics_tick = time.monotonic() + METRICS_INTERVAL_SECONDS
+    delivery_session = DeliverySession()
     try:
         while True:
             try:
-                did_work = run_once(database_engine, args.receiver_port, retryable_http_statuses)
-            except SQLAlchemyError:
-                logger.warning("Database operation failed. Waiting before polling again.")
+                did_work = run_once(database_engine, args.receiver_port, retryable_http_statuses, delivery_session)
+            except SQLAlchemyError as error:
+                if report_database_error("Delivery polling", error, args.database):
+                    return 1
                 did_work = False
 
             if time.monotonic() >= next_metrics_tick:
                 try:
                     aggregate_closed_windows(database_engine)
-                except SQLAlchemyError:
-                    logger.warning("Metric aggregation failed. Delivery polling will continue.")
+                except SQLAlchemyError as error:
+                    if report_database_error("Metric aggregation", error, args.database):
+                        return 1
 
                 if model_future is not None and model_future.done():
                     try:
@@ -94,6 +117,9 @@ def main() -> int:
                 if model is not None:
                     try:
                         score_completed_windows(database_engine, model)
+                    except SQLAlchemyError as error:
+                        if report_database_error("Anomaly scoring", error, args.database):
+                            return 1
                     except Exception as error:
                         logger.warning(
                             "Anomaly scoring failed (%s). Delivery polling will continue.",
@@ -106,8 +132,11 @@ def main() -> int:
     except KeyboardInterrupt:
         logger.info("EventGuard worker stopped")
     finally:
-        model_loader.shutdown(wait=False, cancel_futures=True)
-        database_engine.dispose()
+        try:
+            delivery_session.close()
+        finally:
+            model_loader.shutdown(wait=False, cancel_futures=True)
+            database_engine.dispose()
     return 0
 
 

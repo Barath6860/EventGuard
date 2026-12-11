@@ -33,6 +33,7 @@ class Event(Base):
         DateTime(timezone=True), server_default=func.now()
     )
     attempt_count: Mapped[int] = mapped_column(Integer, server_default="0")
+    manual_retry_count: Mapped[int] = mapped_column(Integer, server_default="0")
     lease_token: Mapped[UUID | None] = mapped_column(Uuid)
     lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_error: Mapped[str | None] = mapped_column(Text)
@@ -60,6 +61,11 @@ class DeliveryAttempt(Base):
     outcome: Mapped[str] = mapped_column(Text)
     error_type: Mapped[str | None] = mapped_column(Text)
     destination: Mapped[str | None] = mapped_column(Text)
+    scheduled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    retry_not_before: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    is_manual: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    retryable: Mapped[bool | None] = mapped_column(Boolean)
     metrics_recorded: Mapped[bool] = mapped_column(Boolean, server_default=false())
 
 

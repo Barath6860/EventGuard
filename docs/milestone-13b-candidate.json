@@ -1,0 +1,179 @@
+{
+  "configuration": {
+    "algorithm": "IsolationForest",
+    "feature_contract_version": 1,
+    "feature_columns": [
+      "attempt_count",
+      "error_rate",
+      "timeout_rate",
+      "p95_latency_ms",
+      "retry_rate"
+    ],
+    "synthetic_source": "independent-synthetic-runs-v2",
+    "synthetic_windows": 1000,
+    "live_repeats": 24,
+    "live_training_features": [
+      [
+        6.0,
+        0.0,
+        0.0,
+        794.0,
+        0.0
+      ],
+      [
+        15.0,
+        0.0,
+        0.0,
+        795.0,
+        0.0
+      ],
+      [
+        29.0,
+        0.0,
+        0.0,
+        762.0,
+        0.0
+      ],
+      [
+        9.0,
+        0.0,
+        0.0,
+        776.0,
+        0.0
+      ],
+      [
+        19.0,
+        0.05263157894736842,
+        0.0,
+        793.0,
+        0.05263157894736842
+      ],
+      [
+        35.0,
+        0.02857142857142857,
+        0.0,
+        780.0,
+        0.02857142857142857
+      ]
+    ],
+    "training_windows": 1144,
+    "training_sha256": "3548e0a4aa6bc4d361b7cb5c24eb0f40500f1074fe0271ffcfbe0bee59da3655",
+    "parameters": {
+      "n_estimators": 64,
+      "max_samples": 64,
+      "max_features": 1.0,
+      "contamination": "auto",
+      "random_state": 42,
+      "n_jobs": 1
+    },
+    "preprocessing": "identity",
+    "sklearn_version": "1.9.1",
+    "numpy_version": "2.5.5",
+    "threshold": -0.07979554929737498
+  },
+  "version": "if-v3-bc765b03f68bd9db",
+  "baseline": [
+    1000,
+    0.1,
+    0.05
+  ],
+  "data_identity": {
+    "train": {
+      "run_id": [
+        "ml-v3-59bc0ad65c-train-normal_low-2020",
+        "ml-v3-59bc0ad65c-train-normal_medium-2021",
+        "ml-v3-59bc0ad65c-train-normal_high-2022",
+        "ml-v3-59bc0ad65c-train-normal_low-2023",
+        "ml-v3-59bc0ad65c-train-normal_medium_recovery-2024",
+        "ml-v3-59bc0ad65c-train-normal_high_recovery-2025"
+      ],
+      "window_start": [
+        "2026-12-10 20:20:00+00:00",
+        "2026-12-10 20:21:00+00:00",
+        "2026-12-10 20:22:00+00:00",
+        "2026-12-10 20:23:00+00:00",
+        "2026-12-10 20:24:00+00:00",
+        "2026-12-10 20:25:00+00:00"
+      ]
+    },
+    "validation": {
+      "run_id": [
+        "ml-v3-59bc0ad65c-validation-normal_low-2026",
+        "ml-v3-59bc0ad65c-validation-normal_medium_recovery-2027",
+        "ml-v3-59bc0ad65c-validation-normal_high-2028",
+        "ml-v3-59bc0ad65c-validation-slow-2029",
+        "ml-v3-59bc0ad65c-validation-http400-2030",
+        "ml-v3-59bc0ad65c-validation-timeout-2031",
+        "ml-v3-59bc0ad65c-validation-combined-2032"
+      ],
+      "window_start": [
+        "2026-12-10 20:26:00+00:00",
+        "2026-12-10 20:27:00+00:00",
+        "2026-12-10 20:28:00+00:00",
+        "2026-12-10 20:29:00+00:00",
+        "2026-12-10 20:30:00+00:00",
+        "2026-12-10 20:31:00+00:00",
+        "2026-12-10 20:32:00+00:00"
+      ]
+    }
+  },
+  "validation": {
+    "selected": {
+      "synthetic_windows": 1000,
+      "live_repeats": 24,
+      "training_windows": 1144,
+      "parameters": {
+        "n_estimators": 64,
+        "max_samples": 64,
+        "max_features": 1.0,
+        "contamination": "auto",
+        "random_state": 42,
+        "n_jobs": 1
+      },
+      "preprocessing": "identity",
+      "threshold": -0.07979554929737498,
+      "live": {
+        "true_positives": 4,
+        "false_positives": 0,
+        "missed_anomalies": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "slow_hits": 1,
+        "slow_windows": 1
+      },
+      "synthetic": {
+        "true_positives": 143,
+        "false_positives": 6,
+        "missed_anomalies": 49,
+        "precision": 0.959731543624161,
+        "recall": 0.7447916666666666,
+        "f1": 0.8387096774193549,
+        "slow_hits": 0,
+        "slow_windows": 48
+      },
+      "passed_validation_guards": false,
+      "fit_seconds": 0.156713199976366
+    },
+    "v2_live": {
+      "true_positives": 4,
+      "false_positives": 3,
+      "missed_anomalies": 0,
+      "precision": 0.5714285714285714,
+      "recall": 1.0,
+      "f1": 0.7272727272727273,
+      "slow_hits": 1,
+      "slow_windows": 1
+    },
+    "v2_synthetic": {
+      "true_positives": 190,
+      "false_positives": 28,
+      "missed_anomalies": 2,
+      "precision": 0.8715596330275229,
+      "recall": 0.9895833333333334,
+      "f1": 0.926829268292683,
+      "slow_hits": 46,
+      "slow_windows": 48
+    }
+  }
+}

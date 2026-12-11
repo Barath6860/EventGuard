@@ -1,0 +1,88 @@
+{
+  "version": "if-v2-d98e52d236ac428c",
+  "configuration": {
+    "algorithm": "IsolationForest",
+    "generator": "independent-synthetic-runs-v2",
+    "feature_contract_version": 1,
+    "feature_columns": [
+      "attempt_count",
+      "error_rate",
+      "timeout_rate",
+      "p95_latency_ms",
+      "retry_rate"
+    ],
+    "dataset_seed": 20261211,
+    "training_windows": 1000,
+    "validation_windows": 384,
+    "training_sha256": "cdee408cdf282eed37491b83cd38ee513e697d0d87b402de7c763407b0a6419a",
+    "validation_sha256": "632aef2952019135763eaeb0be3ed3c034782f28c98bf0f4c676905114a69ab8",
+    "parameters": {
+      "n_estimators": 128,
+      "max_samples": 256,
+      "max_features": 1.0,
+      "contamination": "auto",
+      "random_state": 42,
+      "n_jobs": 1
+    },
+    "preprocessing": "identity",
+    "sklearn_version": "1.9.1",
+    "numpy_version": "2.5.5",
+    "threshold": -0.018367479674222253
+  },
+  "validation_mean_f1": 0.9295270690111184,
+  "validation_seeds": [
+    {
+      "parameters": {
+        "n_estimators": 128,
+        "max_samples": 256,
+        "max_features": 1.0,
+        "contamination": "auto",
+        "random_state": 42,
+        "n_jobs": 1
+      },
+      "threshold": -0.018367479674222253,
+      "precision": 0.8715596330275229,
+      "recall": 0.9895833333333334,
+      "f1": 0.926829268292683,
+      "false_positives": 28,
+      "missed_anomalies": 2
+    },
+    {
+      "parameters": {
+        "n_estimators": 128,
+        "max_samples": 256,
+        "max_features": 1.0,
+        "contamination": "auto",
+        "random_state": 101,
+        "n_jobs": 1
+      },
+      "threshold": -0.0276914858052556,
+      "precision": 0.8915094339622641,
+      "recall": 0.984375,
+      "f1": 0.9356435643564357,
+      "false_positives": 23,
+      "missed_anomalies": 3
+    },
+    {
+      "parameters": {
+        "n_estimators": 128,
+        "max_samples": 256,
+        "max_features": 1.0,
+        "contamination": "auto",
+        "random_state": 211,
+        "n_jobs": 1
+      },
+      "threshold": -0.026359350887769084,
+      "precision": 0.8785046728971962,
+      "recall": 0.9791666666666666,
+      "f1": 0.9261083743842364,
+      "false_positives": 26,
+      "missed_anomalies": 4
+    }
+  ],
+  "recalibrated_baseline": {
+    "p95_latency_ms": 650,
+    "error_rate": 0.1,
+    "timeout_rate": 0.3
+  }
+}

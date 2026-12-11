@@ -62,7 +62,7 @@ def test_worker_flag_controls_http_500(arguments, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["worker", *arguments])
     observed = []
 
-    def stop_after_reading_policy(engine, port, retryable_http_statuses):
+    def stop_after_reading_policy(engine, port, retryable_http_statuses, delivery_session):
         observed.append(is_retryable("http_error", 500, retryable_http_statuses))
         raise KeyboardInterrupt
 

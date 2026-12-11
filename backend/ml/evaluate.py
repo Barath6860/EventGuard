@@ -24,12 +24,12 @@ def baseline_predictions(values: np.ndarray, limits: tuple) -> np.ndarray:
     return (values[:, columns] >= limits).any(axis=1)
 
 
-def choose_baseline(validation: np.ndarray, labels: np.ndarray) -> tuple:
+def choose_baseline(validation: np.ndarray, labels: np.ndarray, candidates=BASELINE_CANDIDATES) -> tuple:
     def rank(limits):
         metrics = classification_metrics(labels, baseline_predictions(validation, limits))
         return -metrics["f1"], metrics["false_positives"], tuple(-limit for limit in limits)
 
-    return min(product(*BASELINE_CANDIDATES), key=rank)
+    return min(product(*candidates), key=rank)
 
 
 def detection_delay(labels: pd.DataFrame, flags: np.ndarray) -> dict:

@@ -1,0 +1,140 @@
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func, select, true
+from sqlalchemy.orm import Session, aliased
+
+from backend.app.database import get_session
+from backend.app.models import AnomalyAlert, AnomalyScore, DeliveryAttempt, Event, MetricWindow
+from backend.app.monitoring_schemas import (
+    AlertView, EventDetail, EventStatus, EventSummary, MetricWindowView, Page, WindowScore,
+)
+from backend.ml.metrics import FEATURE_COLUMNS, MIN_ATTEMPTS
+
+
+router = APIRouter(tags=["monitoring"])
+DatabaseSession = Annotated[Session, Depends(get_session)]
+PageLimit = Annotated[int, Query(ge=1, le=100)]
+PageOffset = Annotated[int, Query(ge=0, le=100_000)]
+Filter = Annotated[str | None, Query(min_length=1, max_length=128, pattern=r"^[^\x00]+$")]
+NOT_FOUND = {404: {"description": "Event ID was not found."}}
+
+
+@router.get("/events")
+def list_events(
+    session: DatabaseSession,
+    status: EventStatus | None = None,
+    source: Filter = None,
+    event_type: Filter = None,
+    limit: PageLimit = 25,
+    offset: PageOffset = 0,
+) -> Page[EventSummary]:
+    query = select(Event)
+    for column, value in ((Event.status, status), (Event.source, source), (Event.event_type, event_type)):
+        if value is not None:
+            query = query.where(column == value)
+
+    rows = session.scalars(
+        query.order_by(Event.created_at.desc(), Event.id.desc()).offset(offset).limit(limit + 1)
+    ).all()
+    return Page[EventSummary](items=rows[:limit], limit=limit, offset=offset, has_more=len(rows) > limit)
+
+
+@router.get("/events/{event_id}", responses=NOT_FOUND)
+def event_detail(event_id: UUID, session: DatabaseSession) -> EventDetail:
+    # Read the event and its attempts in one statement so worker commits cannot split the snapshot.
+    rows = session.execute(
+        select(Event, DeliveryAttempt)
+        .outerjoin(DeliveryAttempt, DeliveryAttempt.event_id == Event.id)
+        .where(Event.id == event_id)
+        .order_by(DeliveryAttempt.attempt_no)
+    ).all()
+    if not rows:
+        raise HTTPException(404, "Event ID was not found.")
+    event = rows[0][0]
+    return EventDetail(
+        **EventSummary.model_validate(event).model_dump(),
+        updated_at=event.updated_at,
+        retry_not_before=event.retry_not_before,
+        attempts=[attempt for _, attempt in rows if attempt is not None],
+    )
+
+
+@router.get("/metrics")
+def list_metrics(
+    session: DatabaseSession,
+    destination: Filter = None,
+    model_version: Filter = None,
+    limit: PageLimit = 25,
+    offset: PageOffset = 0,
+) -> Page[MetricWindowView]:
+    # Choose a current score per window; stale evidence stays available through the alerts API.
+    current_scores = select(AnomalyScore).where(
+        AnomalyScore.window_id == MetricWindow.id,
+        AnomalyScore.window_revision == MetricWindow.revision,
+    ).correlate(MetricWindow)
+    if model_version is not None:
+        current_scores = current_scores.where(AnomalyScore.model_version == model_version)
+    current_score = aliased(AnomalyScore, current_scores.order_by(
+        AnomalyScore.scored_at.desc(), AnomalyScore.model_version
+    ).limit(1).lateral())
+
+    query = select(MetricWindow, current_score).outerjoin(current_score, true()).where(
+        MetricWindow.window_end <= func.now()
+    )
+    if destination is not None:
+        query = query.where(MetricWindow.destination == destination)
+    rows = session.execute(query.order_by(
+        MetricWindow.window_start.desc(), MetricWindow.id.desc()
+    ).offset(offset).limit(limit + 1)).all()
+
+    windows = [
+        MetricWindowView(
+            **{name: getattr(window, name) for name in FEATURE_COLUMNS},
+            id=window.id, destination=window.destination, window_start=window.window_start,
+            window_end=window.window_end, revision=window.revision, abandoned_count=window.abandoned_count,
+            eligible=window.attempt_count >= MIN_ATTEMPTS
+            and all(getattr(window, name) is not None for name in FEATURE_COLUMNS),
+            anomaly_score=score,
+        )
+        for window, score in rows[:limit]
+    ]
+    return Page[MetricWindowView](items=windows, limit=limit, offset=offset, has_more=len(rows) > limit)
+
+
+@router.get("/alerts")
+def list_alerts(
+    session: DatabaseSession,
+    destination: Filter = None,
+    model_version: Filter = None,
+    active: bool | None = None,
+    limit: PageLimit = 25,
+    offset: PageOffset = 0,
+) -> Page[AlertView]:
+    query = (
+        select(AnomalyAlert, AnomalyScore, MetricWindow)
+        .join(AnomalyScore, AnomalyScore.id == AnomalyAlert.score_id)
+        .join(MetricWindow, MetricWindow.id == AnomalyScore.window_id)
+    )
+    for column, value in (
+        (MetricWindow.destination, destination), (AnomalyScore.model_version, model_version),
+        (AnomalyAlert.active, active),
+    ):
+        if value is not None:
+            query = query.where(column == value)
+
+    rows = session.execute(query.order_by(
+        AnomalyAlert.first_detected_at.desc(), AnomalyAlert.score_id.desc()
+    ).offset(offset).limit(limit + 1)).all()
+    alerts = [
+        AlertView(
+            **WindowScore.model_validate(score).model_dump(),
+            window_id=window.id, destination=window.destination,
+            window_start=window.window_start, window_end=window.window_end,
+            active=alert.active, first_detected_at=alert.first_detected_at,
+            updated_at=alert.updated_at, evidence=score.evidence,
+        )
+        for alert, score, window in rows[:limit]
+    ]
+    return Page[AlertView](items=alerts, limit=limit, offset=offset, has_more=len(rows) > limit)

@@ -4,6 +4,8 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from backend.app.events import router as events_router
+from backend.app.manual_retry import router as retry_router
+from backend.app.monitoring import router as monitoring_router
 
 
 class HealthResponse(BaseModel):
@@ -12,6 +14,8 @@ class HealthResponse(BaseModel):
 
 app = FastAPI(title="EventGuard")
 app.include_router(events_router)
+app.include_router(monitoring_router)
+app.include_router(retry_router)
 
 
 @app.get("/health")

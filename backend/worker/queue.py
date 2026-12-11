@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from uuid import UUID, uuid4
 
-from sqlalchemy import Engine, func, select
+from sqlalchemy import Engine, and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from backend.app.models import DeliveryAttempt, Event
@@ -11,6 +11,7 @@ from backend.worker.retry_policy import MAX_RETRY_DELAY, backoff_delay, retry_no
 
 LEASE_SECONDS = 30
 MAX_ATTEMPTS = 6
+MAX_MANUAL_ATTEMPTS = 2
 
 
 @dataclass(frozen=True)
@@ -46,16 +47,18 @@ def recover_expired_lease(database_engine: Engine) -> UUID | None:
         attempt.outcome = "ABANDONED"
         attempt.finished_at = now
         attempt.error_type = "lease_expired"
+        attempt.retryable = True
 
         event.lease_token = None
         event.lease_until = None
         event.last_error = "Delivery lease expired before the result was recorded."
-        if event.attempt_count < MAX_ATTEMPTS:
+        if not attempt.is_manual and event.attempt_count < MAX_ATTEMPTS:
             event.status = "PENDING"
             event.next_attempt_at = now
         else:
             event.status = "FAILED"
             event.next_attempt_at = None
+        attempt.next_attempt_at = event.next_attempt_at
         return event.id
 
 
@@ -66,7 +69,15 @@ def claim_due_event(
         statement = select(Event).where(
             Event.status.in_(("PENDING", "RETRY_SCHEDULED")),
             Event.next_attempt_at <= func.now(),
-            Event.attempt_count < MAX_ATTEMPTS,
+            or_(Event.retry_not_before.is_(None), Event.retry_not_before <= func.now()),
+            or_(
+                and_(Event.manual_retry_count == 0, Event.attempt_count < MAX_ATTEMPTS),
+                and_(
+                    Event.status == "RETRY_SCHEDULED",
+                    Event.manual_retry_count.between(1, MAX_MANUAL_ATTEMPTS),
+                    Event.attempt_count < MAX_ATTEMPTS + MAX_MANUAL_ATTEMPTS,
+                ),
+            ),
         )
         if event_id is not None:
             statement = statement.where(Event.id == event_id)
@@ -82,6 +93,7 @@ def claim_due_event(
         now = session.scalar(select(func.clock_timestamp()))
         token = uuid4()
         event.status = "IN_PROGRESS"
+        scheduled_at = event.next_attempt_at
         event.next_attempt_at = None
         event.attempt_count += 1
         event.lease_token = token
@@ -92,7 +104,9 @@ def claim_due_event(
                 event_id=event.id,
                 attempt_no=event.attempt_count,
                 started_at=now,
+                scheduled_at=scheduled_at,
                 outcome="STARTED",
+                is_manual=event.manual_retry_count > 0,
                 destination=destination,
             )
         )
@@ -145,6 +159,7 @@ def finish_claim(
         attempt.duration_ms = duration_ms
         attempt.http_status = http_status
         attempt.error_type = error_type
+        attempt.retryable = retryable
 
         event.status = outcome
         event.next_attempt_at = None
@@ -158,7 +173,9 @@ def finish_claim(
             event.retry_not_before = earliest
             if earliest is not None and earliest - now > MAX_RETRY_DELAY:
                 event.last_error = f"{error_message} Retry-After exceeds the 30-second automatic limit."
-            elif event.attempt_count < MAX_ATTEMPTS:
+            elif not attempt.is_manual and event.attempt_count < MAX_ATTEMPTS:
                 event.status = "RETRY_SCHEDULED"
                 event.next_attempt_at = max(now + backoff_delay(event.attempt_count), earliest or now)
+        attempt.next_attempt_at = event.next_attempt_at
+        attempt.retry_not_before = event.retry_not_before
         return True

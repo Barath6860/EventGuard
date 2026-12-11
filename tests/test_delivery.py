@@ -138,3 +138,43 @@ def test_wrong_confirmation_records_failure(database_engine, payment, monkeypatc
 
     with Session(database_engine) as session:
         assert session.get_one(Event, event_id).status == "FAILED"
+
+
+
+def test_pooled_delivery_reuses_socket_and_cleans_up_after_timeout(payment, live_receiver, monkeypatch):
+    from fastapi import FastAPI, Request
+    from fastapi.responses import JSONResponse
+
+    event, _ = payment
+    app = FastAPI()
+    peer_ports = []
+
+    @app.post("/demo/receive")
+    async def receive(request: Request):
+        peer_ports.append(request.client.port)
+        body = await request.json()
+        assert "cookie" not in request.headers
+        assert request.headers["Idempotency-Key"] == delivery_key(body["source"], body["event_key"])
+        if body["event_key"] == "timeout":
+            await asyncio.sleep(0.4)
+        response = JSONResponse({"order_id": body["payload"]["order_id"], "status": "CONFIRMED"})
+        response.set_cookie("receiver_session", "must-not-be-forwarded")
+        return response
+
+    session = delivery.DeliverySession()
+    with live_receiver(app) as port:
+        try:
+            assert session.send(event, port) == session.send(event, port)
+            assert peer_ports[0] == peer_ports[1]
+            loop = session.runner.get_loop()
+            client = session.client
+            monkeypatch.setattr(delivery, "HTTP_DEADLINE_SECONDS", 0.08)
+            with pytest.raises(delivery.DeliveryError, match="timed out") as failure:
+                session.send(event.model_copy(update={"event_key": "timeout"}), port)
+            assert failure.value.error_type == "timeout"
+            monkeypatch.setattr(delivery, "HTTP_DEADLINE_SECONDS", 10)
+            assert session.send(event, port).status == "CONFIRMED"
+            assert peer_ports[2] != peer_ports[3]
+        finally:
+            session.close()
+    assert client.is_closed and loop.is_closed()

@@ -146,3 +146,38 @@ def test_worker_keeps_polling_when_scoring_is_available_or_unavailable(monkeypat
     monkeypatch.setattr("sys.argv", ["worker", "--database", "eventguard_test"])
     assert worker.main() == 0
     assert calls == ["delivery", "aggregate", *(["score"] if available else []), "idle"]
+
+
+def test_selected_model_keeps_prior_scores_and_alerts(database_engine, metric_source):
+    from backend.ml.anomaly_model import fit_model
+
+    start = datetime(2025, 8, 1, tzinfo=UTC)
+    with Session(database_engine) as session, session.begin():
+        window = MetricWindow(
+            destination=metric_source, window_start=start, window_end=start + timedelta(minutes=1),
+            attempt_count=30, abandoned_count=0, error_rate=0.8, timeout_rate=0.5,
+            p95_latency_ms=5100, retry_rate=0.5,
+        )
+        session.add(window)
+        session.flush()
+        window_id = window.id
+
+    original = fit_model()
+    selected = worker.load_anomaly_model()
+    scores_for_window = select(AnomalyScore).where(AnomalyScore.window_id == window_id)
+    score_completed_windows(database_engine, original)
+    with Session(database_engine) as session:
+        score = session.scalars(scores_for_window).one()
+        original_alert = session.get_one(AnomalyAlert, score.id)
+        before = (score.id, score.score, original_alert.first_detected_at, original_alert.active)
+
+    score_completed_windows(database_engine, selected)
+    assert score_completed_windows(database_engine, worker.load_anomaly_model()) == 0
+    with Session(database_engine) as session:
+        scores = {score.model_version: score for score in session.scalars(scores_for_window)}
+        assert set(scores) == {original.version, selected.version}
+        score = scores[original.version]
+        alert = session.get_one(AnomalyAlert, score.id)
+        assert (score.id, score.score, alert.first_detected_at, alert.active) == before
+        assert scores[selected.version].is_anomaly
+        assert session.get_one(AnomalyAlert, scores[selected.version].id).active
