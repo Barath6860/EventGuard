@@ -241,6 +241,15 @@ export function EventDetail({ event, error, onClose, onRetry, notify }) {
               <dd className="mono"><RetryTiming event={event} /></dd>
             </div>
             <div>
+              <dt>Delivery wait</dt>
+              <dd>{({
+                retry_after: "Waiting for Retry-After",
+                backoff: "Waiting for retry backoff",
+                circuit: "Waiting for the destination circuit",
+                pickup: "Waiting for worker pickup",
+              })[event.wait_reason] || "—"}</dd>
+            </div>
+            <div>
               <dt>Retry after {zone}</dt>
               <dd className="mono"><Timestamp value={event.retry_not_before} format="compact" showZone={false} /></dd>
             </div>
@@ -316,6 +325,7 @@ export function EventDetail({ event, error, onClose, onRetry, notify }) {
                         {attempt.is_manual ? "Manual" : "Automatic"}
                       </Badge>
                     </div>
+                    {attempt.is_circuit_probe && <p className="mono">Circuit recovery probe</p>}
                     <p className="mono">Started <Timestamp value={attempt.started_at} /></p>
                     <p className="mono">Completed <Timestamp value={attempt.finished_at} /></p>
                     {attempt.error_type && (

@@ -37,3 +37,7 @@ Select a subtest and use **Run demonstration**. Keep the tab open during operato
 - [Chrome results and stored evidence](media/chrome-results.json)
 - [Desktop Testing Lab](media/00-testing-lab-desktop.png)
 - [Lab architecture, exact commands, and backend endpoints](../testing-lab.md)
+
+## Demonstration 14
+
+[Durable Circuit Breaker](14_circuit_breaker.md) covers restart-safe cooldowns, a single real recovery probe, event budgets and destination isolation.

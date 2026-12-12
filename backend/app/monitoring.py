@@ -1,4 +1,5 @@
 from datetime import datetime
+from math import ceil
 from typing import Annotated, get_args
 from uuid import UUID
 
@@ -8,11 +9,13 @@ from sqlalchemy.orm import Session, aliased
 
 from backend.app.auth import require_dashboard_session, require_local
 from backend.app.database import get_session
-from backend.app.models import AnomalyAlert, AnomalyScore, DeliveryAttempt, Event, MetricWindow
+from backend.app.models import AnomalyAlert, AnomalyScore, DeliveryAttempt, DestinationCircuit, Event, MetricWindow
 from backend.app.monitoring_schemas import (
-    AlertView, DashboardSummary, EventDetail, EventStatus, EventSummary, MetricWindowView, Page, WindowScore,
+    AlertView, CircuitView, DashboardSummary, EventDetail, EventStatus, EventSummary, MetricWindowView, Page, WindowScore,
 )
 from backend.ml.metrics import FEATURE_COLUMNS, MIN_ATTEMPTS
+from backend.worker.circuit import circuit_policy, permits_claim
+from backend.worker.queue import eligible_events
 
 
 router = APIRouter(tags=["monitoring"], dependencies=[Depends(require_local), Depends(require_dashboard_session)])
@@ -31,6 +34,42 @@ def dashboard_summary(session: DatabaseSession) -> DashboardSummary:
     row = session.execute(select(*counts, active_alerts).select_from(Event)).one()
     totals = dict(zip(statuses, row[:-1], strict=True))
     return DashboardSummary(totals=totals, total_events=sum(totals.values()), active_alerts=row[-1])
+
+
+def circuit_view(session: Session, circuit: DestinationCircuit, now: datetime) -> CircuitView:
+    policy = circuit_policy()
+    deferred = 0
+    if not permits_claim(circuit, now):
+        deferred = session.scalar(select(func.count()).select_from(Event).where(
+            Event.destination_id == circuit.destination_id, *eligible_events(now)
+        ))
+    remaining = max(0, ceil((circuit.next_probe_at - now).total_seconds())) if circuit.next_probe_at else 0
+    return CircuitView(
+        destination_id=circuit.destination_id, state=circuit.state, failure_count=circuit.failure_count,
+        failure_threshold=policy.threshold, cooldown_seconds=policy.cooldown_seconds,
+        cooldown_remaining_seconds=remaining, opened_at=circuit.opened_at,
+        next_probe_at=circuit.next_probe_at, transitioned_at=circuit.transitioned_at,
+        probe_until=circuit.probe_until, generation=circuit.generation, deferred_events=deferred,
+    )
+
+
+@router.get("/dashboard/circuits")
+def list_circuits(session: DatabaseSession) -> list[CircuitView]:
+    now = session.scalar(select(func.clock_timestamp()))
+    rows = session.scalars(select(DestinationCircuit).order_by(DestinationCircuit.destination_id))
+    return [circuit_view(session, circuit, now) for circuit in rows]
+
+
+def event_wait_reason(event: Event, circuit: DestinationCircuit | None, now: datetime):
+    if event.status not in ("PENDING", "RETRY_SCHEDULED"):
+        return None
+    if event.retry_not_before and event.retry_not_before > now:
+        return "retry_after"
+    if event.next_attempt_at and event.next_attempt_at > now:
+        return "backoff"
+    if circuit is not None and not permits_claim(circuit, now):
+        return "circuit"
+    return "pickup"
 
 
 @router.get("/events")
@@ -57,19 +96,22 @@ def list_events(
 def event_detail(event_id: UUID, session: DatabaseSession) -> EventDetail:
     # Read the event and its attempts in one statement so worker commits cannot split the snapshot.
     rows = session.execute(
-        select(Event, DeliveryAttempt)
+        select(Event, DeliveryAttempt, DestinationCircuit, func.statement_timestamp())
         .outerjoin(DeliveryAttempt, DeliveryAttempt.event_id == Event.id)
+        .outerjoin(DestinationCircuit, DestinationCircuit.destination_id == Event.destination_id)
         .where(Event.id == event_id)
         .order_by(DeliveryAttempt.attempt_no)
     ).all()
     if not rows:
         raise HTTPException(404, "Event ID was not found.")
-    event = rows[0][0]
+    event, _, circuit, now = rows[0]
     return EventDetail(
         **EventSummary.model_validate(event).model_dump(),
         updated_at=event.updated_at,
         retry_not_before=event.retry_not_before,
-        attempts=[attempt for _, attempt in rows if attempt is not None],
+        attempts=[attempt for _, attempt, _, _ in rows if attempt is not None],
+        destination_id=event.destination_id,
+        wait_reason=event_wait_reason(event, circuit, now),
     )
 
 

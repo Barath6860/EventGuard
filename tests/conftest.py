@@ -3,10 +3,11 @@ import threading
 import time
 from contextlib import contextmanager
 from secrets import token_bytes
+from uuid import uuid4
 
 import pytest
 import uvicorn
-from sqlalchemy import text
+from sqlalchemy import event, text
 from sqlalchemy.orm import Session
 
 from backend.app.database import TEST_DATABASE, create_database_engine, get_session
@@ -15,12 +16,32 @@ from backend.app.database import TEST_DATABASE, create_database_engine, get_sess
 @pytest.fixture
 def database_engine():
     engine = create_database_engine(TEST_DATABASE)
+    schema = f"circuit_test_{uuid4().hex}"
+    with engine.begin() as connection:
+        if connection.scalar(text("SELECT current_database()")) != TEST_DATABASE:
+            pytest.fail("Database integration tests require eventguard_test.")
+        connection.exec_driver_sql(f"CREATE SCHEMA {schema}")
+        connection.exec_driver_sql(
+            f"CREATE TABLE {schema}.destination_circuits (LIKE public.destination_circuits INCLUDING ALL)"
+        )
+        connection.exec_driver_sql(
+            f"INSERT INTO {schema}.destination_circuits (destination_id) VALUES ('order-confirmation')"
+        )
+
+    @event.listens_for(engine, "checkout")
+    def select_test_circuit_schema(dbapi_connection, _, __):
+        with dbapi_connection.cursor() as cursor:
+            cursor.execute(f"SET search_path TO {schema}, public")
+        dbapi_connection.commit()
+
     try:
-        with engine.connect() as connection:
-            if connection.scalar(text("SELECT current_database()")) != TEST_DATABASE:
-                pytest.fail("Database integration tests require eventguard_test.")
         yield engine
     finally:
+        event.remove(engine, "checkout", select_test_circuit_schema)
+        engine.dispose()
+        with engine.begin() as connection:
+            connection.exec_driver_sql(f"DROP TABLE {schema}.destination_circuits")
+            connection.exec_driver_sql(f"DROP SCHEMA {schema}")
         engine.dispose()
 
 

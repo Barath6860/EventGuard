@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, Uuid, false, func, text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, Uuid, false, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -10,12 +10,33 @@ class Base(DeclarativeBase):
     pass
 
 
+DEFAULT_DESTINATION = "order-confirmation"
+
+
+class DestinationCircuit(Base):
+    __tablename__ = "destination_circuits"
+    __table_args__ = (
+        CheckConstraint("state IN ('CLOSED', 'OPEN', 'HALF_OPEN')", name="ck_destination_circuit_state"),
+    )
+
+    destination_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    state: Mapped[str] = mapped_column(Text, server_default="CLOSED")
+    failure_count: Mapped[int] = mapped_column(Integer, server_default="0")
+    generation: Mapped[int] = mapped_column(BigInteger, server_default="0")
+    opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    next_probe_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    transitioned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    probe_token: Mapped[UUID | None] = mapped_column(Uuid)
+    probe_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class Event(Base):
     __tablename__ = "events"
     __table_args__ = (
         UniqueConstraint("source", "event_key", name="uq_events_source_key"),
         Index("ix_events_status_next_attempt_at", "status", "next_attempt_at"),
         Index("ix_events_status_lease_until", "status", "lease_until"),
+        Index("ix_events_destination_status_next", "destination_id", "status", "next_attempt_at"),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
@@ -24,6 +45,7 @@ class Event(Base):
     event_type: Mapped[str] = mapped_column(Text)
     payload: Mapped[dict] = mapped_column(JSONB)
     payload_hash: Mapped[str] = mapped_column(String(64))
+    destination_id: Mapped[str] = mapped_column(Text, server_default=DEFAULT_DESTINATION)
     status: Mapped[str] = mapped_column(Text, server_default="PENDING")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
@@ -67,6 +89,8 @@ class DeliveryAttempt(Base):
     is_manual: Mapped[bool] = mapped_column(Boolean, server_default=false())
     retryable: Mapped[bool | None] = mapped_column(Boolean)
     metrics_recorded: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    circuit_generation: Mapped[int | None] = mapped_column(BigInteger)
+    is_circuit_probe: Mapped[bool] = mapped_column(Boolean, server_default=false())
 
 
 class MetricWindow(Base):

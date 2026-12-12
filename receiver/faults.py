@@ -75,6 +75,13 @@ class OwnedFault(BaseModel):
 
     owner: UUID
     fault: FaultConfig
+    wide_mode: Literal["unavailable", "bad_request", "slow", "post_commit_timeout"] | None = None
+
+    @model_validator(mode="after")
+    def wide_scope_is_exclusive(self) -> Self:
+        if self.wide_mode and self.fault.mode != "normal":
+            raise ValueError("Choose either a targeted fault or a destination-wide fault.")
+        return self
     ttl_seconds: Annotated[int, Field(strict=True, ge=5, le=45)] = 30
 
 
@@ -83,6 +90,7 @@ def local_fault(state) -> FaultConfig:
     if state.fault_owner is not None and state.fault_until <= monotonic():
         state.fault = FaultConfig()
         state.fault_owner = None
+        state.fault_wide = False
     return state.fault
 
 
@@ -114,14 +122,16 @@ def set_lab_fault(request: Request, change: OwnedFault) -> dict:
     state = request.app.state
     with state.fault_lock:
         current = local_fault(state)
-        if change.fault.mode == "normal" and state.fault_owner != change.owner:
+        mode = change.wide_mode or change.fault.mode
+        if mode == "normal" and state.fault_owner != change.owner:
             if current.mode == "normal":
                 return {"mode": "normal"}
             raise HTTPException(409, "Only the owner can clear the active fault.")
         if state.fault_owner != change.owner and current.mode != "normal":
             raise HTTPException(409, "Another operation owns the receiver fault.")
-        state.fault = change.fault
-        state.fault_owner = None if change.fault.mode == "normal" else change.owner
+        state.fault = FaultConfig.model_construct(mode=mode) if change.wide_mode else change.fault
+        state.fault_wide = change.wide_mode is not None
+        state.fault_owner = None if mode == "normal" else change.owner
         state.fault_until = monotonic() + change.ttl_seconds
         return {"mode": state.fault.mode}
 
@@ -145,8 +155,9 @@ def fault_for(request: Request, event: EventSubmission) -> FaultConfig:
     state = request.app.state
     with state.fault_lock:
         config = local_fault(state)
+        wide = state.fault_owner is not None and state.fault_wide
     local_demo = is_loopback(request) or (in_container() and os.getenv("EVENTGUARD_DEMO_FAULTS") == "1")
-    if local_demo and config.source == event.source and config.event_key == event.event_key:
+    if local_demo and (wide or (config.source == event.source and config.event_key == event.event_key)):
         return config
     return FaultConfig()
 

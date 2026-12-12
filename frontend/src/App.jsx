@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { getAlerts, getEvent, getEvents, getLab, getMetrics, getSummary, retryEvent } from "./data/api.js";
+import { getAlerts, getCircuits, getEvent, getEvents, getLab, getMetrics, getSummary, retryEvent } from "./data/api.js";
 import { usePolling } from "./data/usePolling.js";
 import { Shell, pages } from "./ui/Shell.jsx";
 import { Dialog, Empty, Skeleton, Toasts } from "./ui/Primitives.jsx";
@@ -61,10 +61,10 @@ export default function App({ onSignOut, justSignedIn, account }) {
     if (page === "metrics") return latestWindows(signal);
     if (page === "lab") return getLab(signal);
 
-    const [summary, events, alerts, windows] = await Promise.all([
-      getSummary(signal), getEvents(5, 0, {}, signal), getAlerts({ limit: 3, active: true }, signal), latestWindows(signal),
+    const [summary, events, alerts, windows, circuits] = await Promise.all([
+      getSummary(signal), getEvents(5, 0, {}, signal), getAlerts({ limit: 3, active: true }, signal), latestWindows(signal), getCircuits(signal),
     ]);
-    return { summary, events: events.items, alerts: alerts.items, windows };
+    return { summary, events: events.items, alerts: alerts.items, windows, circuits };
   }, [page, eventQuery, alertQuery]);
 
   const queryKey = page + JSON.stringify(page === "events" ? eventQuery : page === "alerts" ? alertQuery : {});

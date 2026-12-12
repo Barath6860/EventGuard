@@ -68,6 +68,13 @@ export function getAlerts({ limit = 20, offset = 0, destination, active, model_v
   return request(query("/alerts", { limit, offset, destination, active, model_version }), { signal, validate: page(alert) });
 }
 
+export function getCircuits(signal) {
+  return request("/dashboard/circuits", { signal, validate: value =>
+    Array.isArray(value) && value.every(row => typeof row.destination_id === "string" &&
+      ["CLOSED", "OPEN", "HALF_OPEN"].includes(row.state) && Number.isInteger(row.failure_count)),
+  });
+}
+
 export function getSummary(signal) {
   return request("/dashboard/summary", { signal, validate: value =>
     Number.isInteger(value?.total_events) && Number.isInteger(value?.active_alerts) &&

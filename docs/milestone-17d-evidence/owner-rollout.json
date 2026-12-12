@@ -1,0 +1,27 @@
+{
+  "before_revision": "0007_manual_retry",
+  "after_revision": "0008_destination_circuits",
+  "volumes_preserved": [
+    "eventguard-local_postgres_data"
+  ],
+  "historical_rows_preserved": {
+    "events": 16,
+    "delivery_attempts": 28,
+    "receiver.orders": 14,
+    "receiver.processed_events": 14,
+    "metric_windows": 911,
+    "anomaly_scores": 3,
+    "anomaly_alerts": 3
+  },
+  "credential_bytes_unchanged": true,
+  "receiver": {
+    "available": true,
+    "mode": "normal",
+    "owned": false
+  },
+  "failure_threshold": 3,
+  "cooldown_seconds": 30,
+  "unauthorized_dashboard": 401,
+  "unsigned_malformed": 401,
+  "signed_malformed": 422
+}

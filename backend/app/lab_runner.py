@@ -95,7 +95,10 @@ class LabRun:
             async with httpx.AsyncClient(timeout=2, trust_env=False) as client:
                 response = await client.post(
                     destination().removesuffix("/demo/receive") + "/demo/lab-fault",
-                    json={"owner": str(self.id), "fault": fault}, headers=token_headers(),
+                    json={"owner": str(self.id),
+                          "fault": {"mode": "normal"} if fault.get("wide") else fault,
+                          "wide_mode": fault["mode"] if fault.get("wide") else None},
+                    headers=token_headers(),
                 )
                 if response.status_code == 409:
                     raise Incomplete("The receiver fault belongs to another operation.")

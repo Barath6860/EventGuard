@@ -27,6 +27,21 @@ class DashboardSummary(BaseModel):
     active_alerts: int
 
 
+class CircuitView(BaseModel):
+    destination_id: str
+    state: Literal["CLOSED", "OPEN", "HALF_OPEN"]
+    failure_count: int
+    failure_threshold: int
+    cooldown_seconds: int
+    cooldown_remaining_seconds: int
+    opened_at: UtcTime | None
+    next_probe_at: UtcTime | None
+    transitioned_at: UtcTime
+    probe_until: UtcTime | None
+    generation: int
+    deferred_events: int
+
+
 class EventSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -56,12 +71,16 @@ class AttemptView(BaseModel):
     retry_not_before: UtcTime | None
     is_manual: bool
     retryable: bool | None
+    circuit_generation: int | None
+    is_circuit_probe: bool
 
 
 class EventDetail(EventSummary):
     updated_at: UtcTime
     retry_not_before: UtcTime | None
     attempts: list[AttemptView]
+    destination_id: str
+    wait_reason: Literal["retry_after", "backoff", "circuit", "pickup"] | None
 
 
 class WindowScore(BaseModel):

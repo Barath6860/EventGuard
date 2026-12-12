@@ -196,7 +196,8 @@ def test_malformed_retry_after_falls_back_to_backoff(database_engine, queued_eve
         assert timedelta(seconds=1) <= row.next_attempt_at - attempt.finished_at <= timedelta(seconds=1.25)
 
 
-def test_valid_wait_is_retained_when_attempt_budget_is_exhausted(database_engine, queued_event):
+def test_valid_wait_is_retained_when_attempt_budget_is_exhausted(database_engine, queued_event, monkeypatch):
+    monkeypatch.setenv("EVENTGUARD_CIRCUIT_FAILURE_THRESHOLD", "100")
     for number in range(1, MAX_ATTEMPTS + 1):
         claim = claim_due_event(database_engine, queued_event)
         assert claim.attempt_no == number

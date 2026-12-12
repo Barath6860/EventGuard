@@ -341,3 +341,7 @@ The initial native regression created two unlinked audit-only fixture scores bef
 ## Milestone 17C signed intake setup
 
 Run `.\.venv\Scripts\python.exe -m scripts.setup_docker` again before starting the HMAC-enabled images. It adds the missing `webhook-signing-key` and preserves the existing operator credentials, other secrets and volume. Run `docker compose up -d --build` with the existing demo flags if you use Testing Lab. The backend mounts the file at `/run/secrets/webhook_signing_key`. The gateway forwards the provider's headers with the raw body. Use `python -m source.payment --docker EVENT-KEY` or the signed JSON-file sender for new requests. Review the exact signature and native/Docker commands in [Milestone 17C](milestone-17c-hmac.md).
+
+## Circuit Breaker deployment
+
+Milestone 17D introduces the additive Alembic revision `0008_destination_circuits`. Use the [17D Docker commands](milestone-17d-circuit-breaker.md#docker-startup) with the existing secret directory and named PostgreSQL volume. Configure both worker and backend consistently using the Compose values. Default breaker settings are three failures and 30 seconds. Keep the higher-threshold compatibility profile on a separate testing project.

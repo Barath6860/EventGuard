@@ -130,7 +130,7 @@ async def attempt_budget(run, client, case):
     run.check("Five persisted delays respect the nominal backoff plus up to 25% jitter",
               len(delays) == 5 and all(base <= value <= base * 1.25
                                        for base, value in zip((1, 2, 4, 8, 16), delays)), delays)
-    if case == "exhaust":
+    if case in ("exhaust", "default_budget"):
         for number in (7, 8):
             final = await run.terminal(event_id, number, "WAITING_OPERATOR",
                                        f"Open event details and select Retry event for attempt {number}")
@@ -248,6 +248,9 @@ async def demonstrate(run, client):
         await observe_traffic(run, client)
     elif group == "healthy":
         await healthy(run, client)
+    elif group == "circuit":
+        from backend.app.lab_circuit import circuit_demo
+        await circuit_demo(run, client, case)
     elif group == "webhook_security":
         await verify_webhook(run, client, case)
     elif group == "durability":

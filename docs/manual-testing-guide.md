@@ -1024,3 +1024,7 @@ This identity has already been delivered. Replaying it demonstrates duplicate in
 Practice: Run Test 7 and Test 2, then show their timelines and SQL results side by side. Explain why the first has no scheduled attempt and use the timestamps to prove when the second was allowed to retry.
 
 See [Milestone 15](milestone-15.md) for the live dashboard flow, [Milestone 16](milestone-16.md) for controlled reliability experiments, [Milestone 17](milestone-17.md) for Docker status and [the timezone guide](timezone.md) for display conversion. Docker runtime verification remains pending.
+
+## Circuit Breaker verification
+
+Open Overview to check the real destination circuit, then follow [Demo 14](interview-demos/14_circuit_breaker.md) and use its run source in the [pgAdmin SQL](milestone-17d-circuit-breaker.md#read-only-sql-for-pgadmin). Existing Retry-After and backoff timestamps remain visible in the event drawer when the circuit adds a delay. Keep the two-worker and abrupt restart exercises in isolated Docker projects.

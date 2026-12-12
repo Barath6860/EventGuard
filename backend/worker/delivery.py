@@ -17,6 +17,7 @@ from backend.app.event_schemas import EventSubmission
 from backend.app.models import Event
 from backend.worker.queue import Claim, claim_due_event, finish_claim
 from backend.worker.retry_policy import DEFAULT_RETRYABLE_HTTP_STATUSES, is_retryable
+from receiver.models import ProcessedEvent
 from receiver.schemas import OrderConfirmation, delivery_key
 
 
@@ -204,10 +205,10 @@ def deliver_event(event_id: UUID, database_engine: Engine, receiver_port: int) -
             raise DeliveryError("Event ID was not found.")
         if event.status != "DELIVERED":
             raise DeliveryError(f"Event is not available for delivery. Current status: {event.status}.")
-        submission = EventSubmission.model_validate(event, from_attributes=True)
-
-    # The previous milestone's delivered-event diagnostic only checks the receiver's saved result.
-    return asyncio.run(send_to_receiver(submission, receiver_port))
+        receipt = session.get(ProcessedEvent, (event.source, event.event_key))
+        if receipt is None:
+            raise DeliveryError("Stored receiver confirmation was not found.")
+        return OrderConfirmation.model_validate(receipt.business_result)
 
 
 def main() -> int:

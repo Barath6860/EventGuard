@@ -5,6 +5,25 @@ import { Distribution, TrendChart } from "../ui/Charts.jsx";
 import { Counter, Empty, Range, SectionHead } from "../ui/Primitives.jsx";
 import { EventsTable } from "./Events.jsx";
 import { AlertPreview } from "./Alerts.jsx";
+import { Timestamp } from "../ui/Timezone.jsx";
+import "./circuit.css";
+
+function CircuitCard({ circuit }) {
+  const state = circuit.state.replace("_", "-");
+  return <section className="panel circuit-panel" aria-label={"Circuit breaker for " + circuit.destination_id}>
+    <SectionHead title="Circuit breaker" description={circuit.destination_id}
+      actions={<strong className="circuit-state" data-state={circuit.state}>{state}</strong>} />
+    <dl className="circuit-facts">
+      <div><dt>Qualifying failures</dt><dd>{circuit.failure_count} / {circuit.failure_threshold}</dd></div>
+      <div><dt>Cooldown</dt><dd>{circuit.cooldown_remaining_seconds
+        ? circuit.cooldown_remaining_seconds + " s remaining"
+        : circuit.probe_until ? "Probe in progress" : circuit.state === "CLOSED" ? "—" : "Ready for eligible probe"}</dd></div>
+      <div><dt>Next probe allowed</dt><dd><Timestamp value={circuit.next_probe_at} /></dd></div>
+      <div><dt>Last transition</dt><dd><Timestamp value={circuit.transitioned_at} /></dd></div>
+      <div><dt>Eligible events deferred</dt><dd>{circuit.deferred_events}</dd></div>
+    </dl>
+  </section>;
+}
 
 function SummaryCard({ label, value, description, icon, tone, suffix, decimals, index }) {
   return <article className="summary-card panel" data-cursor-card style={{ "--item": index, "--accent": "var(--" + tone + ")" }}>
@@ -39,6 +58,7 @@ export default function Overview({ data, asOf, onSelect, onAlert, notify }) {
       <div><Icon name="clock" /><span>Pending &amp; processing</span><strong><Counter value={totals.PENDING + totals.IN_PROGRESS} /></strong></div>
       <div><Icon name="refresh" /><span>Scheduled retries</span><strong><Counter value={totals.RETRY_SCHEDULED} /></strong></div>
     </div>
+    {data.circuits?.map(circuit => <CircuitCard key={circuit.destination_id} circuit={circuit} />)}
     <div className="overview-grid">
       <section className="panel chart-panel">
         <SectionHead title="Delivery performance" description={kind === "latency" ? "P95 delivery latency · milliseconds per closed window" : "Failed and timed-out attempts · percentage per closed window"}

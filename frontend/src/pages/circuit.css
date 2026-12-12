@@ -1,0 +1,7 @@
+.circuit-panel { padding: 20px; margin-block: 16px; }
+.circuit-state { color: var(--green); font-size: .84rem; letter-spacing: .05em; }
+.circuit-state[data-state="OPEN"] { color: var(--red); }
+.circuit-state[data-state="HALF_OPEN"] { color: var(--amber, #e4bd78); }
+.circuit-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 14px; margin: 14px 0 0; }
+.circuit-facts dt { color: var(--muted); font-size: .84rem; }
+.circuit-facts dd { margin: 4px 0 0; font-variant-numeric: tabular-nums; }

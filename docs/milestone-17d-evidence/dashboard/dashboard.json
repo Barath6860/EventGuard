@@ -1,0 +1,41 @@
+{
+  "initial": "CLOSED",
+  "open": [
+    {
+      "destination_id": "order-confirmation",
+      "state": "OPEN",
+      "failure_count": 3,
+      "failure_threshold": 3,
+      "cooldown_seconds": 30,
+      "cooldown_remaining_seconds": 28,
+      "opened_at": "2026-12-12T11:35:09.921156Z",
+      "next_probe_at": "2026-12-12T11:35:39.921156Z",
+      "transitioned_at": "2026-12-12T11:35:09.921156Z",
+      "probe_until": null,
+      "generation": 11,
+      "deferred_events": 4
+    }
+  ],
+  "restart": {
+    "state": {
+      "destination_id": "order-confirmation",
+      "state": "OPEN",
+      "failure_count": 3,
+      "failure_threshold": 3,
+      "cooldown_seconds": 30,
+      "cooldown_remaining_seconds": 21,
+      "opened_at": "2026-12-12T11:35:09.921156Z",
+      "next_probe_at": "2026-12-12T11:35:39.921156Z",
+      "transitioned_at": "2026-12-12T11:35:09.921156Z",
+      "probe_until": null,
+      "generation": 11,
+      "deferred_events": 4
+    },
+    "durable_open": true,
+    "previous_lab_run": 404
+  },
+  "drawer_wait": "circuit",
+  "final": "DELIVERED",
+  "run_id": "63e50c4a-3dbe-4493-87db-333f09e3f3e8",
+  "errors": []
+}

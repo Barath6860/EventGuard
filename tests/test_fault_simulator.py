@@ -220,7 +220,9 @@ def test_worker_recovers_when_outage_clears(database_engine, payment, live_recei
 
 
 @pytest.mark.parametrize("abandon_first", [False, True])
-def test_persistent_outage_respects_shared_budget(database_engine, payment, live_receiver, abandon_first):
+def test_persistent_outage_respects_shared_budget(database_engine, payment, live_receiver, abandon_first, monkeypatch):
+    # This legacy case checks the event budget without waiting for a real cooldown.
+    monkeypatch.setenv("EVENTGUARD_CIRCUIT_FAILURE_THRESHOLD", "100")
     event, event_id = payment
     if abandon_first:
         claim = claim_due_event(database_engine, event_id)

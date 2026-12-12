@@ -159,3 +159,7 @@ The complete source changes are the lab modules, FastAPI route registration, sco
 ## Webhook Security — group 13
 
 Choose **Webhook Security — HMAC Verification** and select a subtest. The authenticated backend controls the exact body, timestamp and signature, then calls the same intake route used by the synthetic payment CLI. The browser displays the scenario, response status and database evidence. For failures before intake persistence, the run has zero events, attempts, confirmed orders and receipts. Existing groups also submit signed requests internally. [Protocol, startup, and security walkthrough](milestone-17c-hmac.md) · [Interview demo](interview-demos/13_webhook_security.md).
+
+## Group 14 — Circuit Breaker
+
+Run the [Circuit Breaker demos](interview-demos/14_circuit_breaker.md) with the default threshold of three and cooldown of 30 seconds. The original 13 Lab groups can be replayed in the separately labeled isolated compatibility profile using a threshold of 100. This keeps older demonstrations expecting uninterrupted repeated failures intact, while the worker still applies a circuit. Group 14 separately exercises the real default attempt budget including three-failure gating. The Lab's run progress remains in memory. Event, attempt and circuit records remain in PostgreSQL.

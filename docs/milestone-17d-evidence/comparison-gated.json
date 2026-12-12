@@ -1,0 +1,640 @@
+{
+  "project": "eventguard-circuit-compare-gated",
+  "gated": true,
+  "submitted": 8,
+  "configured_outage_seconds": 12,
+  "outage_at": "2026-12-12 11:32:06.105484+00:00",
+  "restart_requested_at": "2026-12-12 11:32:18.106136+00:00",
+  "restart_returned_at": "2026-12-12 11:32:23.213632+00:00",
+  "measured_outage_to_restart_request_s": 12.000652,
+  "source": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e",
+  "submissions": [
+    {
+      "request": {
+        "source": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e",
+        "event_key": "payment-01",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e-payment-01",
+          "amount": 1500,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "ba42b96b-991f-4943-897f-bf4a1810bfcc",
+        "status": "PENDING"
+      },
+      "status": 202
+    },
+    {
+      "request": {
+        "source": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e",
+        "event_key": "payment-02",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e-payment-02",
+          "amount": 1500,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "ab4b425b-1131-4322-bdbe-31eacccd2f08",
+        "status": "PENDING"
+      },
+      "status": 202
+    },
+    {
+      "request": {
+        "source": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e",
+        "event_key": "payment-03",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e-payment-03",
+          "amount": 1500,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "3ad5b83f-422b-45c9-8208-7a893d881a99",
+        "status": "PENDING"
+      },
+      "status": 202
+    },
+    {
+      "request": {
+        "source": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e",
+        "event_key": "payment-04",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e-payment-04",
+          "amount": 1500,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "264920c7-e1e0-47fa-b4e7-5b22de7013d7",
+        "status": "PENDING"
+      },
+      "status": 202
+    },
+    {
+      "request": {
+        "source": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e",
+        "event_key": "payment-05",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e-payment-05",
+          "amount": 1500,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "f780879c-4a7e-48d6-aba9-0de956e5b8f5",
+        "status": "PENDING"
+      },
+      "status": 202
+    },
+    {
+      "request": {
+        "source": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e",
+        "event_key": "payment-06",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e-payment-06",
+          "amount": 1500,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "5cd8dca0-8c44-49c7-96cf-7a6ad2e77eef",
+        "status": "PENDING"
+      },
+      "status": 202
+    },
+    {
+      "request": {
+        "source": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e",
+        "event_key": "payment-07",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e-payment-07",
+          "amount": 1500,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "68bdfa7f-2af5-428e-bf0d-11ad8eb9540e",
+        "status": "PENDING"
+      },
+      "status": 202
+    },
+    {
+      "request": {
+        "source": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e",
+        "event_key": "payment-08",
+        "event_type": "payment.succeeded",
+        "payload": {
+          "order_id": "circuit-comparison-ce67c9c0aca34bceab76be0e853cab7e-payment-08",
+          "amount": 1500,
+          "currency": "INR",
+          "status": "payment_success"
+        }
+      },
+      "response": {
+        "event_id": "388aac4b-18da-44c3-a7d7-22ab59c8d539",
+        "status": "PENDING"
+      },
+      "status": 202
+    }
+  ],
+  "during_outage": [
+    {
+      "id": "ba42b96b-991f-4943-897f-bf4a1810bfcc",
+      "event_key": "payment-01",
+      "status": "RETRY_SCHEDULED",
+      "created_at": "2026-12-12T11:32:06.150796+00:00",
+      "attempt_count": 1,
+      "orders": 0,
+      "receipts": 0,
+      "attempts": [
+        {
+          "id": "b3ae239c-ac2a-4012-8610-4fa25dd1e435",
+          "event_id": "ba42b96b-991f-4943-897f-bf4a1810bfcc",
+          "attempt_no": 1,
+          "started_at": "2026-12-12T11:32:06.932394+00:00",
+          "finished_at": "2026-12-12T11:32:06.964142+00:00",
+          "duration_ms": 6,
+          "http_status": null,
+          "outcome": "FAILED",
+          "error_type": "connection_error",
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": true,
+          "scheduled_at": "2026-12-12T11:32:06.150796+00:00",
+          "next_attempt_at": "2026-12-12T11:32:08.09235+00:00",
+          "retry_not_before": null,
+          "circuit_generation": 0,
+          "is_circuit_probe": false
+        }
+      ]
+    },
+    {
+      "id": "ab4b425b-1131-4322-bdbe-31eacccd2f08",
+      "event_key": "payment-02",
+      "status": "RETRY_SCHEDULED",
+      "created_at": "2026-12-12T11:32:06.186005+00:00",
+      "attempt_count": 1,
+      "orders": 0,
+      "receipts": 0,
+      "attempts": [
+        {
+          "id": "379628e7-2cfb-4bae-898e-97787272895e",
+          "event_id": "ab4b425b-1131-4322-bdbe-31eacccd2f08",
+          "attempt_no": 1,
+          "started_at": "2026-12-12T11:32:07.008303+00:00",
+          "finished_at": "2026-12-12T11:32:07.032836+00:00",
+          "duration_ms": 4,
+          "http_status": null,
+          "outcome": "FAILED",
+          "error_type": "connection_error",
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": true,
+          "scheduled_at": "2026-12-12T11:32:06.186005+00:00",
+          "next_attempt_at": "2026-12-12T11:32:08.211254+00:00",
+          "retry_not_before": null,
+          "circuit_generation": 0,
+          "is_circuit_probe": false
+        }
+      ]
+    },
+    {
+      "id": "3ad5b83f-422b-45c9-8208-7a893d881a99",
+      "event_key": "payment-03",
+      "status": "RETRY_SCHEDULED",
+      "created_at": "2026-12-12T11:32:06.221396+00:00",
+      "attempt_count": 1,
+      "orders": 0,
+      "receipts": 0,
+      "attempts": [
+        {
+          "id": "04fd62b4-ffce-40d7-9564-b9c20b244341",
+          "event_id": "3ad5b83f-422b-45c9-8208-7a893d881a99",
+          "attempt_no": 1,
+          "started_at": "2026-12-12T11:32:07.059972+00:00",
+          "finished_at": "2026-12-12T11:32:07.080176+00:00",
+          "duration_ms": 5,
+          "http_status": null,
+          "outcome": "FAILED",
+          "error_type": "connection_error",
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": true,
+          "scheduled_at": "2026-12-12T11:32:06.221396+00:00",
+          "next_attempt_at": "2026-12-12T11:32:08.293948+00:00",
+          "retry_not_before": null,
+          "circuit_generation": 0,
+          "is_circuit_probe": false
+        }
+      ]
+    },
+    {
+      "id": "264920c7-e1e0-47fa-b4e7-5b22de7013d7",
+      "event_key": "payment-04",
+      "status": "PENDING",
+      "created_at": "2026-12-12T11:32:06.253031+00:00",
+      "attempt_count": 0,
+      "orders": 0,
+      "receipts": 0,
+      "attempts": null
+    },
+    {
+      "id": "f780879c-4a7e-48d6-aba9-0de956e5b8f5",
+      "event_key": "payment-05",
+      "status": "PENDING",
+      "created_at": "2026-12-12T11:32:06.336524+00:00",
+      "attempt_count": 0,
+      "orders": 0,
+      "receipts": 0,
+      "attempts": null
+    },
+    {
+      "id": "5cd8dca0-8c44-49c7-96cf-7a6ad2e77eef",
+      "event_key": "payment-06",
+      "status": "PENDING",
+      "created_at": "2026-12-12T11:32:06.388423+00:00",
+      "attempt_count": 0,
+      "orders": 0,
+      "receipts": 0,
+      "attempts": null
+    },
+    {
+      "id": "68bdfa7f-2af5-428e-bf0d-11ad8eb9540e",
+      "event_key": "payment-07",
+      "status": "PENDING",
+      "created_at": "2026-12-12T11:32:06.414662+00:00",
+      "attempt_count": 0,
+      "orders": 0,
+      "receipts": 0,
+      "attempts": null
+    },
+    {
+      "id": "388aac4b-18da-44c3-a7d7-22ab59c8d539",
+      "event_key": "payment-08",
+      "status": "PENDING",
+      "created_at": "2026-12-12T11:32:06.439405+00:00",
+      "attempt_count": 0,
+      "orders": 0,
+      "receipts": 0,
+      "attempts": null
+    }
+  ],
+  "during_circuit": {
+    "state": "OPEN",
+    "failure_count": 3,
+    "next_probe_at": "2026-12-12T11:32:37.080176+00:00"
+  },
+  "sample_at": "2026-12-12 11:32:16.105601+00:00",
+  "accepted": 8,
+  "actual_attempts": 11,
+  "failures": 3,
+  "successes": 8,
+  "failed_events": 0,
+  "deferred_at_sample": [
+    "ba42b96b-991f-4943-897f-bf4a1810bfcc",
+    "ab4b425b-1131-4322-bdbe-31eacccd2f08",
+    "3ad5b83f-422b-45c9-8208-7a893d881a99",
+    "264920c7-e1e0-47fa-b4e7-5b22de7013d7",
+    "f780879c-4a7e-48d6-aba9-0de956e5b8f5",
+    "5cd8dca0-8c44-49c7-96cf-7a6ad2e77eef",
+    "68bdfa7f-2af5-428e-bf0d-11ad8eb9540e",
+    "388aac4b-18da-44c3-a7d7-22ab59c8d539"
+  ],
+  "first_delivery_after_restart_request_s": 19.949458,
+  "all_deliveries_after_restart_request_s": 20.358218,
+  "batch_completion_s": 32.313558,
+  "orders": 8,
+  "receipts": 8,
+  "duplicate_orders": 0,
+  "duplicate_receipts": 0,
+  "final_rows": [
+    {
+      "id": "ba42b96b-991f-4943-897f-bf4a1810bfcc",
+      "event_key": "payment-01",
+      "status": "DELIVERED",
+      "created_at": "2026-12-12T11:32:06.150796+00:00",
+      "attempt_count": 2,
+      "orders": 1,
+      "receipts": 1,
+      "attempts": [
+        {
+          "id": "b3ae239c-ac2a-4012-8610-4fa25dd1e435",
+          "event_id": "ba42b96b-991f-4943-897f-bf4a1810bfcc",
+          "attempt_no": 1,
+          "started_at": "2026-12-12T11:32:06.932394+00:00",
+          "finished_at": "2026-12-12T11:32:06.964142+00:00",
+          "duration_ms": 6,
+          "http_status": null,
+          "outcome": "FAILED",
+          "error_type": "connection_error",
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": true,
+          "scheduled_at": "2026-12-12T11:32:06.150796+00:00",
+          "next_attempt_at": "2026-12-12T11:32:08.09235+00:00",
+          "retry_not_before": null,
+          "circuit_generation": 0,
+          "is_circuit_probe": false
+        },
+        {
+          "id": "4d3d159d-47ad-4802-bc45-15c5286d9fac",
+          "event_id": "ba42b96b-991f-4943-897f-bf4a1810bfcc",
+          "attempt_no": 2,
+          "started_at": "2026-12-12T11:32:38.30846+00:00",
+          "finished_at": "2026-12-12T11:32:38.344789+00:00",
+          "duration_ms": 21,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": false,
+          "scheduled_at": "2026-12-12T11:32:08.09235+00:00",
+          "next_attempt_at": null,
+          "retry_not_before": null,
+          "circuit_generation": 3,
+          "is_circuit_probe": false
+        }
+      ]
+    },
+    {
+      "id": "ab4b425b-1131-4322-bdbe-31eacccd2f08",
+      "event_key": "payment-02",
+      "status": "DELIVERED",
+      "created_at": "2026-12-12T11:32:06.186005+00:00",
+      "attempt_count": 2,
+      "orders": 1,
+      "receipts": 1,
+      "attempts": [
+        {
+          "id": "379628e7-2cfb-4bae-898e-97787272895e",
+          "event_id": "ab4b425b-1131-4322-bdbe-31eacccd2f08",
+          "attempt_no": 1,
+          "started_at": "2026-12-12T11:32:07.008303+00:00",
+          "finished_at": "2026-12-12T11:32:07.032836+00:00",
+          "duration_ms": 4,
+          "http_status": null,
+          "outcome": "FAILED",
+          "error_type": "connection_error",
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": true,
+          "scheduled_at": "2026-12-12T11:32:06.186005+00:00",
+          "next_attempt_at": "2026-12-12T11:32:08.211254+00:00",
+          "retry_not_before": null,
+          "circuit_generation": 0,
+          "is_circuit_probe": false
+        },
+        {
+          "id": "22fa39f0-6008-47ab-8308-3d4f18f8111e",
+          "event_id": "ab4b425b-1131-4322-bdbe-31eacccd2f08",
+          "attempt_no": 2,
+          "started_at": "2026-12-12T11:32:38.37132+00:00",
+          "finished_at": "2026-12-12T11:32:38.407211+00:00",
+          "duration_ms": 21,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": false,
+          "scheduled_at": "2026-12-12T11:32:08.211254+00:00",
+          "next_attempt_at": null,
+          "retry_not_before": null,
+          "circuit_generation": 3,
+          "is_circuit_probe": false
+        }
+      ]
+    },
+    {
+      "id": "3ad5b83f-422b-45c9-8208-7a893d881a99",
+      "event_key": "payment-03",
+      "status": "DELIVERED",
+      "created_at": "2026-12-12T11:32:06.221396+00:00",
+      "attempt_count": 2,
+      "orders": 1,
+      "receipts": 1,
+      "attempts": [
+        {
+          "id": "04fd62b4-ffce-40d7-9564-b9c20b244341",
+          "event_id": "3ad5b83f-422b-45c9-8208-7a893d881a99",
+          "attempt_no": 1,
+          "started_at": "2026-12-12T11:32:07.059972+00:00",
+          "finished_at": "2026-12-12T11:32:07.080176+00:00",
+          "duration_ms": 5,
+          "http_status": null,
+          "outcome": "FAILED",
+          "error_type": "connection_error",
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": true,
+          "scheduled_at": "2026-12-12T11:32:06.221396+00:00",
+          "next_attempt_at": "2026-12-12T11:32:08.293948+00:00",
+          "retry_not_before": null,
+          "circuit_generation": 0,
+          "is_circuit_probe": false
+        },
+        {
+          "id": "9f0c7c53-b005-48d4-8fa7-ebefb691eeca",
+          "event_id": "3ad5b83f-422b-45c9-8208-7a893d881a99",
+          "attempt_no": 2,
+          "started_at": "2026-12-12T11:32:38.434271+00:00",
+          "finished_at": "2026-12-12T11:32:38.464354+00:00",
+          "duration_ms": 19,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": false,
+          "scheduled_at": "2026-12-12T11:32:08.293948+00:00",
+          "next_attempt_at": null,
+          "retry_not_before": null,
+          "circuit_generation": 3,
+          "is_circuit_probe": false
+        }
+      ]
+    },
+    {
+      "id": "264920c7-e1e0-47fa-b4e7-5b22de7013d7",
+      "event_key": "payment-04",
+      "status": "DELIVERED",
+      "created_at": "2026-12-12T11:32:06.253031+00:00",
+      "attempt_count": 1,
+      "orders": 1,
+      "receipts": 1,
+      "attempts": [
+        {
+          "id": "a5e58279-85a4-4863-adc0-8e7236be73fb",
+          "event_id": "264920c7-e1e0-47fa-b4e7-5b22de7013d7",
+          "attempt_no": 1,
+          "started_at": "2026-12-12T11:32:37.923657+00:00",
+          "finished_at": "2026-12-12T11:32:38.055594+00:00",
+          "duration_ms": 114,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": false,
+          "scheduled_at": "2026-12-12T11:32:06.253031+00:00",
+          "next_attempt_at": null,
+          "retry_not_before": null,
+          "circuit_generation": 2,
+          "is_circuit_probe": true
+        }
+      ]
+    },
+    {
+      "id": "f780879c-4a7e-48d6-aba9-0de956e5b8f5",
+      "event_key": "payment-05",
+      "status": "DELIVERED",
+      "created_at": "2026-12-12T11:32:06.336524+00:00",
+      "attempt_count": 1,
+      "orders": 1,
+      "receipts": 1,
+      "attempts": [
+        {
+          "id": "29003d05-c67c-49f0-bb22-547cc1e1f39f",
+          "event_id": "f780879c-4a7e-48d6-aba9-0de956e5b8f5",
+          "attempt_no": 1,
+          "started_at": "2026-12-12T11:32:38.077548+00:00",
+          "finished_at": "2026-12-12T11:32:38.107195+00:00",
+          "duration_ms": 18,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": false,
+          "scheduled_at": "2026-12-12T11:32:06.336524+00:00",
+          "next_attempt_at": null,
+          "retry_not_before": null,
+          "circuit_generation": 3,
+          "is_circuit_probe": false
+        }
+      ]
+    },
+    {
+      "id": "5cd8dca0-8c44-49c7-96cf-7a6ad2e77eef",
+      "event_key": "payment-06",
+      "status": "DELIVERED",
+      "created_at": "2026-12-12T11:32:06.388423+00:00",
+      "attempt_count": 1,
+      "orders": 1,
+      "receipts": 1,
+      "attempts": [
+        {
+          "id": "5bc76339-3b60-4f86-9fd9-23178ac08c2b",
+          "event_id": "5cd8dca0-8c44-49c7-96cf-7a6ad2e77eef",
+          "attempt_no": 1,
+          "started_at": "2026-12-12T11:32:38.130012+00:00",
+          "finished_at": "2026-12-12T11:32:38.163631+00:00",
+          "duration_ms": 19,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": false,
+          "scheduled_at": "2026-12-12T11:32:06.388423+00:00",
+          "next_attempt_at": null,
+          "retry_not_before": null,
+          "circuit_generation": 3,
+          "is_circuit_probe": false
+        }
+      ]
+    },
+    {
+      "id": "68bdfa7f-2af5-428e-bf0d-11ad8eb9540e",
+      "event_key": "payment-07",
+      "status": "DELIVERED",
+      "created_at": "2026-12-12T11:32:06.414662+00:00",
+      "attempt_count": 1,
+      "orders": 1,
+      "receipts": 1,
+      "attempts": [
+        {
+          "id": "476c2a3d-50e2-4a3e-8381-c75ed3434170",
+          "event_id": "68bdfa7f-2af5-428e-bf0d-11ad8eb9540e",
+          "attempt_no": 1,
+          "started_at": "2026-12-12T11:32:38.19244+00:00",
+          "finished_at": "2026-12-12T11:32:38.225602+00:00",
+          "duration_ms": 19,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": false,
+          "scheduled_at": "2026-12-12T11:32:06.414662+00:00",
+          "next_attempt_at": null,
+          "retry_not_before": null,
+          "circuit_generation": 3,
+          "is_circuit_probe": false
+        }
+      ]
+    },
+    {
+      "id": "388aac4b-18da-44c3-a7d7-22ab59c8d539",
+      "event_key": "payment-08",
+      "status": "DELIVERED",
+      "created_at": "2026-12-12T11:32:06.439405+00:00",
+      "attempt_count": 1,
+      "orders": 1,
+      "receipts": 1,
+      "attempts": [
+        {
+          "id": "3789b59a-9b97-4e45-9c54-2839743c4085",
+          "event_id": "388aac4b-18da-44c3-a7d7-22ab59c8d539",
+          "attempt_no": 1,
+          "started_at": "2026-12-12T11:32:38.25389+00:00",
+          "finished_at": "2026-12-12T11:32:38.284719+00:00",
+          "duration_ms": 18,
+          "http_status": 200,
+          "outcome": "DELIVERED",
+          "error_type": null,
+          "destination": "http://receiver:8001/demo/receive",
+          "metrics_recorded": false,
+          "is_manual": false,
+          "retryable": false,
+          "scheduled_at": "2026-12-12T11:32:06.439405+00:00",
+          "next_attempt_at": null,
+          "retry_not_before": null,
+          "circuit_generation": 3,
+          "is_circuit_probe": false
+        }
+      ]
+    }
+  ]
+}

@@ -8,7 +8,7 @@ from uuid import uuid4
 
 import httpx
 import pytest
-from sqlalchemy import delete, event as sqlalchemy_event, select, text
+from sqlalchemy import delete, event as sqlalchemy_event, func, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -206,15 +206,24 @@ def test_separate_identities_process_independently_but_cannot_reuse_order(
     assert_one_confirmation(database_engine, other, second.json())
 
 
-def run_worker_process(port):
+def run_worker_process(port, database_engine):
     # A process handles one due event, then exits. The next call starts a fresh worker.
     code = """
 import sys
 from time import monotonic, sleep
+from sqlalchemy import event
+from psycopg import sql
 from backend.app.database import TEST_DATABASE, create_database_engine
 from backend.worker.worker import run_once
 
 engine = create_database_engine(TEST_DATABASE)
+
+@event.listens_for(engine, "checkout")
+def configure_test_schema(connection, _, __):
+    with connection.cursor() as cursor:
+        cursor.execute(sql.SQL("SET search_path TO {}, public").format(sql.Identifier(sys.argv[2])))
+    connection.commit()
+
 try:
     deadline = monotonic() + 12
     while monotonic() < deadline:
@@ -226,8 +235,10 @@ try:
 finally:
     engine.dispose()
 """
+    with database_engine.connect() as connection:
+        schema = connection.scalar(select(func.current_schema()))
     result = subprocess.run(
-        [sys.executable, "-c", code, str(port)],
+        [sys.executable, "-c", code, str(port), schema],
         capture_output=True, text=True, timeout=120,
     )
     assert result.returncode == 0, result.stderr
@@ -260,7 +271,7 @@ def test_post_commit_retry_survives_receiver_and_worker_restarts(database_engine
             timeout=3, trust_env=False,
         )
         config.raise_for_status()
-        run_worker_process(port)
+        run_worker_process(port, database_engine)
         with Session(database_engine) as session:
             assert session.get_one(Event, event_id).status == "RETRY_SCHEDULED"
         receipt, = receiver_records(database_engine, payment.source)[0]
@@ -268,7 +279,7 @@ def test_post_commit_retry_survives_receiver_and_worker_restarts(database_engine
         first_processed_at = receipt.processed_at
 
     with live_receiver(observe_receiver(receiver.create_app())) as restarted_port:
-        run_worker_process(restarted_port)
+        run_worker_process(restarted_port, database_engine)
 
     assert keys == [delivery_key(payment.source, payment.event_key)] * 2
     assert_one_confirmation(database_engine, payment, receipt.business_result)

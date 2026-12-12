@@ -9,6 +9,8 @@ x-python: &python-service
   environment: &python-environment
     EVENTGUARD_CONTAINER_MODE: "1"
     EVENTGUARD_DB_PASSWORD_FILE: /run/secrets/postgres_password
+    EVENTGUARD_CIRCUIT_FAILURE_THRESHOLD: ${EVENTGUARD_CIRCUIT_FAILURE_THRESHOLD:-3}
+    EVENTGUARD_CIRCUIT_COOLDOWN_SECONDS: ${EVENTGUARD_CIRCUIT_COOLDOWN_SECONDS:-30}
   secrets: [postgres_password]
   restart: "on-failure:3"
 

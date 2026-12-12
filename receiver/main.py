@@ -107,6 +107,7 @@ def create_app(*, enable_faults: bool = False) -> FastAPI:
     receiver = FastAPI(title="EventGuard order receiver")
     receiver.state.fault = FaultConfig()
     receiver.state.fault_owner = None
+    receiver.state.fault_wide = False
     receiver.state.fault_until = 0.0
     receiver.state.fault_lock = Lock()
     receiver.include_router(router)

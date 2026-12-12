@@ -1,0 +1,4380 @@
+{
+  "results": {
+    "circuit_closed": {
+      "id": "689a7071-9744-4740-b0e2-5e78382e1f7c",
+      "source": "testing-lab-689a707197444740b0e25e78382e1f7c",
+      "options": {
+        "group": "circuit",
+        "case": "closed",
+        "count": null,
+        "retry_after": null
+      },
+      "started_at": "2026-12-12T11:26:15.563588+00:00",
+      "finished_at": "2026-12-12T11:26:16.101967+00:00",
+      "status": "PASSED",
+      "stage": "Verification completed",
+      "action": null,
+      "events": [
+        {
+          "id": "bc1917bc-59f8-4807-adcc-9b264c06b16c",
+          "source": "testing-lab-689a707197444740b0e25e78382e1f7c",
+          "event_key": "payment-01",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 1,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:26:15.605824Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:26:15.941925Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:26:15.785741Z",
+              "finished_at": "2026-12-12T11:26:15.944872Z",
+              "duration_ms": 139,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:26:15.605824Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 0,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-689a707197444740b0e25e78382e1f7c-payment-01",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-689a707197444740b0e25e78382e1f7c-payment-01"
+          },
+          "idempotency_key": "441d26abacb434ff6cd8dad8b637112c7772dcef3bc2e76d80f5c99a6eaa311a",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:26:15.929904+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-689a707197444740b0e25e78382e1f7c-payment-01"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "submitted": 1,
+        "accepted": 1,
+        "unique_events": 1,
+        "delivered": 1,
+        "failed": 0,
+        "pending": 0,
+        "attempts": 1,
+        "automatic_retries": 0,
+        "manual_retries": 0,
+        "confirmed_orders": 1,
+        "receipts": 1,
+        "median_ms": 139,
+        "p95_ms": 139
+      },
+      "submissions": [
+        {
+          "request": {
+            "source": "testing-lab-689a707197444740b0e25e78382e1f7c",
+            "event_key": "payment-01",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-689a707197444740b0e25e78382e1f7c-payment-01",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "bc1917bc-59f8-4807-adcc-9b264c06b16c",
+            "status": "PENDING"
+          }
+        }
+      ],
+      "probe": [],
+      "checks": [
+        {
+          "expected": "Delivered with one confirmed order and one receipt",
+          "passed": true,
+          "observed": {
+            "status": "DELIVERED",
+            "attempts": [
+              200
+            ],
+            "orders": 1,
+            "receipts": 1
+          }
+        },
+        {
+          "expected": "Healthy delivery keeps the circuit CLOSED",
+          "passed": true,
+          "observed": {
+            "destination_id": "order-confirmation",
+            "state": "CLOSED",
+            "failure_count": 0,
+            "failure_threshold": 3,
+            "cooldown_seconds": 30,
+            "cooldown_remaining_seconds": 0,
+            "opened_at": null,
+            "next_probe_at": null,
+            "transitioned_at": "2026-12-12T11:25:56.795296Z",
+            "probe_until": null,
+            "generation": 0,
+            "deferred_events": 0
+          }
+        }
+      ],
+      "windows": [],
+      "snapshots": {
+        "Initial circuit": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:25:56.795296Z",
+          "probe_until": null,
+          "generation": 0,
+          "deferred_events": 0
+        }
+      },
+      "cleanup": "No lab fault set"
+    },
+    "circuit_opens": {
+      "id": "81c0bfd8-0a8e-414a-adf6-099406a59053",
+      "source": "testing-lab-81c0bfd80a8e414aadf6099406a59053",
+      "options": {
+        "group": "circuit",
+        "case": "opens",
+        "count": null,
+        "retry_after": null
+      },
+      "started_at": "2026-12-12T11:26:16.694317+00:00",
+      "finished_at": "2026-12-12T11:26:48.732862+00:00",
+      "status": "PASSED",
+      "stage": "Verification completed",
+      "action": null,
+      "events": [
+        {
+          "id": "34ef9f0b-e5b1-4dec-9447-f859bce09779",
+          "source": "testing-lab-81c0bfd80a8e414aadf6099406a59053",
+          "event_key": "payment-01",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:26:16.754441Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:26:48.006436Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:26:16.999657Z",
+              "finished_at": "2026-12-12T11:26:17.046632Z",
+              "duration_ms": 19,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:26:16.754441Z",
+              "next_attempt_at": "2026-12-12T11:26:18.145226Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 0,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:26:47.880995Z",
+              "finished_at": "2026-12-12T11:26:48.009264Z",
+              "duration_ms": 109,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:26:18.145226Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 2,
+              "is_circuit_probe": true
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-81c0bfd80a8e414aadf6099406a59053-payment-01",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-81c0bfd80a8e414aadf6099406a59053-payment-01"
+          },
+          "idempotency_key": "d84e10860a5beeef5d4c89b64c0f743bb2da3ac375fa837edcea25010bd34fbc",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:26:47.980780+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-81c0bfd80a8e414aadf6099406a59053-payment-01"
+            }
+          }
+        },
+        {
+          "id": "5ff082ec-c5a7-46f5-8f47-ed51ce35f9bb",
+          "source": "testing-lab-81c0bfd80a8e414aadf6099406a59053",
+          "event_key": "payment-02",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:26:16.791601Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:26:48.050489Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:26:17.091985Z",
+              "finished_at": "2026-12-12T11:26:17.110767Z",
+              "duration_ms": 8,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:26:16.791601Z",
+              "next_attempt_at": "2026-12-12T11:26:18.211149Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 0,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:26:48.032386Z",
+              "finished_at": "2026-12-12T11:26:48.053484Z",
+              "duration_ms": 13,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:26:18.211149Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 3,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-81c0bfd80a8e414aadf6099406a59053-payment-02",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-81c0bfd80a8e414aadf6099406a59053-payment-02"
+          },
+          "idempotency_key": "d1a9848f6450ba64584faaed586e5d0b1511c1f8206f31faa5b87c217376cafd",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:26:48.042857+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-81c0bfd80a8e414aadf6099406a59053-payment-02"
+            }
+          }
+        },
+        {
+          "id": "c0f562f0-dcd1-403f-8f44-7ee97b4a72d7",
+          "source": "testing-lab-81c0bfd80a8e414aadf6099406a59053",
+          "event_key": "payment-03",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:26:16.812218Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:26:48.088143Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:26:17.127822Z",
+              "finished_at": "2026-12-12T11:26:17.148379Z",
+              "duration_ms": 9,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:26:16.812218Z",
+              "next_attempt_at": "2026-12-12T11:26:18.277662Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 0,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:26:48.069268Z",
+              "finished_at": "2026-12-12T11:26:48.090543Z",
+              "duration_ms": 12,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:26:18.277662Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 3,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-81c0bfd80a8e414aadf6099406a59053-payment-03",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-81c0bfd80a8e414aadf6099406a59053-payment-03"
+          },
+          "idempotency_key": "13344e441cd8294fcd35e25827a2407482963ab581acd6480dff1c64f2e10952",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:26:48.079751+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-81c0bfd80a8e414aadf6099406a59053-payment-03"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "submitted": 3,
+        "accepted": 3,
+        "unique_events": 3,
+        "delivered": 3,
+        "failed": 0,
+        "pending": 0,
+        "attempts": 6,
+        "automatic_retries": 3,
+        "manual_retries": 0,
+        "confirmed_orders": 3,
+        "receipts": 3,
+        "median_ms": 12.5,
+        "p95_ms": 109
+      },
+      "submissions": [
+        {
+          "request": {
+            "source": "testing-lab-81c0bfd80a8e414aadf6099406a59053",
+            "event_key": "payment-01",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-81c0bfd80a8e414aadf6099406a59053-payment-01",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "34ef9f0b-e5b1-4dec-9447-f859bce09779",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-81c0bfd80a8e414aadf6099406a59053",
+            "event_key": "payment-02",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-81c0bfd80a8e414aadf6099406a59053-payment-02",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "5ff082ec-c5a7-46f5-8f47-ed51ce35f9bb",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-81c0bfd80a8e414aadf6099406a59053",
+            "event_key": "payment-03",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-81c0bfd80a8e414aadf6099406a59053-payment-03",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "c0f562f0-dcd1-403f-8f44-7ee97b4a72d7",
+            "status": "PENDING"
+          }
+        }
+      ],
+      "probe": [],
+      "checks": [
+        {
+          "expected": "Default threshold opens the circuit after three observed HTTP 503 failures",
+          "passed": true,
+          "observed": {
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "OPEN",
+              "failure_count": 3,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 30,
+              "opened_at": "2026-12-12T11:26:17.148379Z",
+              "next_probe_at": "2026-12-12T11:26:47.148379Z",
+              "transitioned_at": "2026-12-12T11:26:17.148379Z",
+              "probe_until": null,
+              "generation": 1,
+              "deferred_events": 0
+            },
+            "http_statuses": [
+              503,
+              503,
+              503
+            ]
+          }
+        },
+        {
+          "expected": "Exactly one eligible HTTP 200 probe after cooldown, followed by one order per event",
+          "passed": true,
+          "observed": {
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "CLOSED",
+              "failure_count": 0,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 0,
+              "opened_at": null,
+              "next_probe_at": null,
+              "transitioned_at": "2026-12-12T11:26:48.009264Z",
+              "probe_until": null,
+              "generation": 3,
+              "deferred_events": 0
+            },
+            "probe_attempts": [
+              {
+                "attempt_no": 2,
+                "started_at": "2026-12-12T11:26:47.880995Z",
+                "finished_at": "2026-12-12T11:26:48.009264Z",
+                "duration_ms": 109,
+                "http_status": 200,
+                "outcome": "DELIVERED",
+                "error_type": null,
+                "scheduled_at": "2026-12-12T11:26:18.145226Z",
+                "next_attempt_at": null,
+                "retry_not_before": null,
+                "is_manual": false,
+                "retryable": false,
+                "circuit_generation": 2,
+                "is_circuit_probe": true
+              }
+            ]
+          }
+        }
+      ],
+      "windows": [],
+      "snapshots": {
+        "Initial circuit": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:25:56.795296Z",
+          "probe_until": null,
+          "generation": 0,
+          "deferred_events": 0
+        },
+        "Circuit opened": {
+          "destination_id": "order-confirmation",
+          "state": "OPEN",
+          "failure_count": 3,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 30,
+          "opened_at": "2026-12-12T11:26:17.148379Z",
+          "next_probe_at": "2026-12-12T11:26:47.148379Z",
+          "transitioned_at": "2026-12-12T11:26:17.148379Z",
+          "probe_until": null,
+          "generation": 1,
+          "deferred_events": 0
+        },
+        "Circuit closed after recovery": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:26:48.009264Z",
+          "probe_until": null,
+          "generation": 3,
+          "deferred_events": 0
+        }
+      },
+      "cleanup": "Receiver restored to normal"
+    },
+    "circuit_deferred": {
+      "id": "b9b70d82-7121-487d-85d5-06ccb3a597fe",
+      "source": "testing-lab-b9b70d827121487d85d506ccb3a597fe",
+      "options": {
+        "group": "circuit",
+        "case": "deferred",
+        "count": null,
+        "retry_after": null
+      },
+      "started_at": "2026-12-12T11:26:49.996757+00:00",
+      "finished_at": "2026-12-12T11:27:22.142262+00:00",
+      "status": "PASSED",
+      "stage": "Verification completed",
+      "action": null,
+      "events": [
+        {
+          "id": "a407d69e-de7c-4af6-85ac-1bf517346f48",
+          "source": "testing-lab-b9b70d827121487d85d506ccb3a597fe",
+          "event_key": "payment-01",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:26:50.098131Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:27:21.191000Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:26:50.129141Z",
+              "finished_at": "2026-12-12T11:26:50.149825Z",
+              "duration_ms": 13,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:26:50.098131Z",
+              "next_attempt_at": "2026-12-12T11:26:51.208576Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 3,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:27:21.170557Z",
+              "finished_at": "2026-12-12T11:27:21.193544Z",
+              "duration_ms": 14,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:26:51.208576Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 6,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-01",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-01"
+          },
+          "idempotency_key": "a53ce35be87792995185bff45382c913ca909ddc027ca95edb34dc041e770e6c",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:27:21.180604+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-01"
+            }
+          }
+        },
+        {
+          "id": "ab2e21d3-15ca-49b3-bdb6-eaa1af7285b9",
+          "source": "testing-lab-b9b70d827121487d85d506ccb3a597fe",
+          "event_key": "payment-02",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:26:50.117031Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:27:21.259302Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:26:50.166040Z",
+              "finished_at": "2026-12-12T11:26:50.181134Z",
+              "duration_ms": 8,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:26:50.117031Z",
+              "next_attempt_at": "2026-12-12T11:26:51.413513Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 3,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:27:21.242321Z",
+              "finished_at": "2026-12-12T11:27:21.261881Z",
+              "duration_ms": 11,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:26:51.413513Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 6,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-02",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-02"
+          },
+          "idempotency_key": "60ca7406eb492d89d983c3ff39f98265ca15d6829e75e07f2b10eb19c9b8cac6",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:27:21.250552+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-02"
+            }
+          }
+        },
+        {
+          "id": "9c7764c6-3511-4fce-b9b8-2c5c205437cb",
+          "source": "testing-lab-b9b70d827121487d85d506ccb3a597fe",
+          "event_key": "payment-03",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:26:50.134427Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:27:21.225617Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:26:50.203162Z",
+              "finished_at": "2026-12-12T11:26:50.218839Z",
+              "duration_ms": 8,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:26:50.134427Z",
+              "next_attempt_at": "2026-12-12T11:26:51.229379Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 3,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:27:21.207854Z",
+              "finished_at": "2026-12-12T11:27:21.228191Z",
+              "duration_ms": 12,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:26:51.229379Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 6,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-03",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-03"
+          },
+          "idempotency_key": "d101d9d504ab045ae840e1c4517a1ddc0befff212153fc0c7966e50e17a19b6b",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:27:21.216097+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-03"
+            }
+          }
+        },
+        {
+          "id": "24535887-e342-4597-b4fe-af0abc15d127",
+          "source": "testing-lab-b9b70d827121487d85d506ccb3a597fe",
+          "event_key": "payment-04",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 1,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:26:50.454438Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:27:21.148178Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:27:20.973422Z",
+              "finished_at": "2026-12-12T11:27:21.151344Z",
+              "duration_ms": 161,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:26:50.454438Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 5,
+              "is_circuit_probe": true
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-04",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-04"
+          },
+          "idempotency_key": "e756f2019b1c05c724c827bb0af3859e9d3de5190ba8233693de64243775f7c6",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:27:21.114189+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-04"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "submitted": 4,
+        "accepted": 4,
+        "unique_events": 4,
+        "delivered": 4,
+        "failed": 0,
+        "pending": 0,
+        "attempts": 7,
+        "automatic_retries": 3,
+        "manual_retries": 0,
+        "confirmed_orders": 4,
+        "receipts": 4,
+        "median_ms": 12,
+        "p95_ms": 161
+      },
+      "submissions": [
+        {
+          "request": {
+            "source": "testing-lab-b9b70d827121487d85d506ccb3a597fe",
+            "event_key": "payment-01",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-01",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "a407d69e-de7c-4af6-85ac-1bf517346f48",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-b9b70d827121487d85d506ccb3a597fe",
+            "event_key": "payment-02",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-02",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "ab2e21d3-15ca-49b3-bdb6-eaa1af7285b9",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-b9b70d827121487d85d506ccb3a597fe",
+            "event_key": "payment-03",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-03",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "9c7764c6-3511-4fce-b9b8-2c5c205437cb",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-b9b70d827121487d85d506ccb3a597fe",
+            "event_key": "payment-04",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-04",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "24535887-e342-4597-b4fe-af0abc15d127",
+            "status": "PENDING"
+          }
+        }
+      ],
+      "probe": [],
+      "checks": [
+        {
+          "expected": "Default threshold opens the circuit after three observed HTTP 503 failures",
+          "passed": true,
+          "observed": {
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "OPEN",
+              "failure_count": 3,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 30,
+              "opened_at": "2026-12-12T11:26:50.218839Z",
+              "next_probe_at": "2026-12-12T11:27:20.218839Z",
+              "transitioned_at": "2026-12-12T11:26:50.218839Z",
+              "probe_until": null,
+              "generation": 4,
+              "deferred_events": 0
+            },
+            "http_statuses": [
+              503,
+              503,
+              503
+            ]
+          }
+        },
+        {
+          "expected": "New signed event accepted with no attempt while OPEN",
+          "passed": true,
+          "observed": {
+            "event": {
+              "id": "24535887-e342-4597-b4fe-af0abc15d127",
+              "source": "testing-lab-b9b70d827121487d85d506ccb3a597fe",
+              "event_key": "payment-04",
+              "event_type": "payment.succeeded",
+              "status": "PENDING",
+              "attempt_count": 0,
+              "manual_retry_count": 0,
+              "created_at": "2026-12-12T11:26:50.454438Z",
+              "next_attempt_at": "2026-12-12T11:26:50.454438Z",
+              "updated_at": "2026-12-12T11:26:50.454438Z",
+              "retry_not_before": null,
+              "attempts": [],
+              "destination_id": "order-confirmation",
+              "wait_reason": "circuit",
+              "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-04",
+              "payment": {
+                "amount": 1500,
+                "status": "payment_success",
+                "currency": "INR",
+                "order_id": "testing-lab-b9b70d827121487d85d506ccb3a597fe-payment-04"
+              },
+              "idempotency_key": "e756f2019b1c05c724c827bb0af3859e9d3de5190ba8233693de64243775f7c6",
+              "lease_until": null,
+              "confirmed_orders": 0,
+              "receipt": null
+            },
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "OPEN",
+              "failure_count": 3,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 28,
+              "opened_at": "2026-12-12T11:26:50.218839Z",
+              "next_probe_at": "2026-12-12T11:27:20.218839Z",
+              "transitioned_at": "2026-12-12T11:26:50.218839Z",
+              "probe_until": null,
+              "generation": 4,
+              "deferred_events": 4
+            }
+          }
+        },
+        {
+          "expected": "Exactly one eligible HTTP 200 probe after cooldown, followed by one order per event",
+          "passed": true,
+          "observed": {
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "CLOSED",
+              "failure_count": 0,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 0,
+              "opened_at": null,
+              "next_probe_at": null,
+              "transitioned_at": "2026-12-12T11:27:21.151344Z",
+              "probe_until": null,
+              "generation": 6,
+              "deferred_events": 0
+            },
+            "probe_attempts": [
+              {
+                "attempt_no": 1,
+                "started_at": "2026-12-12T11:27:20.973422Z",
+                "finished_at": "2026-12-12T11:27:21.151344Z",
+                "duration_ms": 161,
+                "http_status": 200,
+                "outcome": "DELIVERED",
+                "error_type": null,
+                "scheduled_at": "2026-12-12T11:26:50.454438Z",
+                "next_attempt_at": null,
+                "retry_not_before": null,
+                "is_manual": false,
+                "retryable": false,
+                "circuit_generation": 5,
+                "is_circuit_probe": true
+              }
+            ]
+          }
+        }
+      ],
+      "windows": [],
+      "snapshots": {
+        "Initial circuit": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:26:48.009264Z",
+          "probe_until": null,
+          "generation": 3,
+          "deferred_events": 0
+        },
+        "Circuit opened": {
+          "destination_id": "order-confirmation",
+          "state": "OPEN",
+          "failure_count": 3,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 30,
+          "opened_at": "2026-12-12T11:26:50.218839Z",
+          "next_probe_at": "2026-12-12T11:27:20.218839Z",
+          "transitioned_at": "2026-12-12T11:26:50.218839Z",
+          "probe_until": null,
+          "generation": 4,
+          "deferred_events": 0
+        },
+        "Circuit closed after recovery": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:27:21.151344Z",
+          "probe_until": null,
+          "generation": 6,
+          "deferred_events": 0
+        }
+      },
+      "cleanup": "Receiver restored to normal"
+    },
+    "circuit_recovers": {
+      "id": "ed5b9c43-dee0-4225-9399-e71553fca4fc",
+      "source": "testing-lab-ed5b9c43dee042259399e71553fca4fc",
+      "options": {
+        "group": "circuit",
+        "case": "recovers",
+        "count": null,
+        "retry_after": null
+      },
+      "started_at": "2026-12-12T11:27:22.730817+00:00",
+      "finished_at": "2026-12-12T11:27:54.567906+00:00",
+      "status": "PASSED",
+      "stage": "Verification completed",
+      "action": null,
+      "events": [
+        {
+          "id": "f5d65ae3-2437-47c9-b15c-0c10f3f2ff99",
+          "source": "testing-lab-ed5b9c43dee042259399e71553fca4fc",
+          "event_key": "payment-01",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:27:22.833085Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:27:53.815411Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:27:23.034977Z",
+              "finished_at": "2026-12-12T11:27:23.069182Z",
+              "duration_ms": 14,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:27:22.833085Z",
+              "next_attempt_at": "2026-12-12T11:27:24.294740Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 6,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:27:53.743946Z",
+              "finished_at": "2026-12-12T11:27:53.821186Z",
+              "duration_ms": 50,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:27:24.294740Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 8,
+              "is_circuit_probe": true
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-ed5b9c43dee042259399e71553fca4fc-payment-01",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-ed5b9c43dee042259399e71553fca4fc-payment-01"
+          },
+          "idempotency_key": "b0be3916b473b365d9a1cf1702b6174a4b58f635c5fb795ab5d4cb14ffde8eb6",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:27:53.780988+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-ed5b9c43dee042259399e71553fca4fc-payment-01"
+            }
+          }
+        },
+        {
+          "id": "ff5b118f-0542-48ad-8d30-5db812832d66",
+          "source": "testing-lab-ed5b9c43dee042259399e71553fca4fc",
+          "event_key": "payment-02",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:27:22.849727Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:27:53.917331Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:27:23.103412Z",
+              "finished_at": "2026-12-12T11:27:23.137118Z",
+              "duration_ms": 20,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:27:22.849727Z",
+              "next_attempt_at": "2026-12-12T11:27:24.327376Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 6,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:27:53.865369Z",
+              "finished_at": "2026-12-12T11:27:53.941258Z",
+              "duration_ms": 34,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:27:24.327376Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 9,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-ed5b9c43dee042259399e71553fca4fc-payment-02",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-ed5b9c43dee042259399e71553fca4fc-payment-02"
+          },
+          "idempotency_key": "cde173aaa9b56e1340fb0a1c1607dd6d061b398709d2ecf0c16d94039126d8c5",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:27:53.891020+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-ed5b9c43dee042259399e71553fca4fc-payment-02"
+            }
+          }
+        },
+        {
+          "id": "79ca2f3a-b3dc-476e-b92b-4bc5a472068e",
+          "source": "testing-lab-ed5b9c43dee042259399e71553fca4fc",
+          "event_key": "payment-03",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:27:22.866715Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:27:53.980136Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:27:23.179164Z",
+              "finished_at": "2026-12-12T11:27:23.208714Z",
+              "duration_ms": 9,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:27:22.866715Z",
+              "next_attempt_at": "2026-12-12T11:27:24.361675Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 6,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:27:53.924920Z",
+              "finished_at": "2026-12-12T11:27:53.989996Z",
+              "duration_ms": 40,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:27:24.361675Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 9,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-ed5b9c43dee042259399e71553fca4fc-payment-03",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-ed5b9c43dee042259399e71553fca4fc-payment-03"
+          },
+          "idempotency_key": "3b0f63a95803030ebcde4173a820af5219522d1ac9a5c196730fc55f3ec4ebf0",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:27:53.949965+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-ed5b9c43dee042259399e71553fca4fc-payment-03"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "submitted": 3,
+        "accepted": 3,
+        "unique_events": 3,
+        "delivered": 3,
+        "failed": 0,
+        "pending": 0,
+        "attempts": 6,
+        "automatic_retries": 3,
+        "manual_retries": 0,
+        "confirmed_orders": 3,
+        "receipts": 3,
+        "median_ms": 27,
+        "p95_ms": 50
+      },
+      "submissions": [
+        {
+          "request": {
+            "source": "testing-lab-ed5b9c43dee042259399e71553fca4fc",
+            "event_key": "payment-01",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-ed5b9c43dee042259399e71553fca4fc-payment-01",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "f5d65ae3-2437-47c9-b15c-0c10f3f2ff99",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-ed5b9c43dee042259399e71553fca4fc",
+            "event_key": "payment-02",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-ed5b9c43dee042259399e71553fca4fc-payment-02",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "ff5b118f-0542-48ad-8d30-5db812832d66",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-ed5b9c43dee042259399e71553fca4fc",
+            "event_key": "payment-03",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-ed5b9c43dee042259399e71553fca4fc-payment-03",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "79ca2f3a-b3dc-476e-b92b-4bc5a472068e",
+            "status": "PENDING"
+          }
+        }
+      ],
+      "probe": [],
+      "checks": [
+        {
+          "expected": "Default threshold opens the circuit after three observed HTTP 503 failures",
+          "passed": true,
+          "observed": {
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "OPEN",
+              "failure_count": 3,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 30,
+              "opened_at": "2026-12-12T11:27:23.208714Z",
+              "next_probe_at": "2026-12-12T11:27:53.208714Z",
+              "transitioned_at": "2026-12-12T11:27:23.208714Z",
+              "probe_until": null,
+              "generation": 7,
+              "deferred_events": 0
+            },
+            "http_statuses": [
+              503,
+              503,
+              503
+            ]
+          }
+        },
+        {
+          "expected": "Exactly one eligible HTTP 200 probe after cooldown, followed by one order per event",
+          "passed": true,
+          "observed": {
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "CLOSED",
+              "failure_count": 0,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 0,
+              "opened_at": null,
+              "next_probe_at": null,
+              "transitioned_at": "2026-12-12T11:27:53.821186Z",
+              "probe_until": null,
+              "generation": 9,
+              "deferred_events": 0
+            },
+            "probe_attempts": [
+              {
+                "attempt_no": 2,
+                "started_at": "2026-12-12T11:27:53.743946Z",
+                "finished_at": "2026-12-12T11:27:53.821186Z",
+                "duration_ms": 50,
+                "http_status": 200,
+                "outcome": "DELIVERED",
+                "error_type": null,
+                "scheduled_at": "2026-12-12T11:27:24.294740Z",
+                "next_attempt_at": null,
+                "retry_not_before": null,
+                "is_manual": false,
+                "retryable": false,
+                "circuit_generation": 8,
+                "is_circuit_probe": true
+              }
+            ]
+          }
+        }
+      ],
+      "windows": [],
+      "snapshots": {
+        "Initial circuit": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:27:21.151344Z",
+          "probe_until": null,
+          "generation": 6,
+          "deferred_events": 0
+        },
+        "Circuit opened": {
+          "destination_id": "order-confirmation",
+          "state": "OPEN",
+          "failure_count": 3,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 30,
+          "opened_at": "2026-12-12T11:27:23.208714Z",
+          "next_probe_at": "2026-12-12T11:27:53.208714Z",
+          "transitioned_at": "2026-12-12T11:27:23.208714Z",
+          "probe_until": null,
+          "generation": 7,
+          "deferred_events": 0
+        },
+        "Circuit closed after recovery": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:27:53.821186Z",
+          "probe_until": null,
+          "generation": 9,
+          "deferred_events": 0
+        }
+      },
+      "cleanup": "Receiver restored to normal"
+    },
+    "circuit_reopens": {
+      "id": "ac9f21a0-dd84-48f6-a497-8ae415548ccb",
+      "source": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb",
+      "options": {
+        "group": "circuit",
+        "case": "reopens",
+        "count": null,
+        "retry_after": null
+      },
+      "started_at": "2026-12-12T11:27:54.948864+00:00",
+      "finished_at": "2026-12-12T11:28:57.257028+00:00",
+      "status": "PASSED",
+      "stage": "Verification completed",
+      "action": null,
+      "events": [
+        {
+          "id": "db2a48c2-5000-45da-bf25-3e4c528a16c9",
+          "source": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb",
+          "event_key": "payment-01",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:27:55.020644Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:28:56.486266Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:27:55.042094Z",
+              "finished_at": "2026-12-12T11:27:55.061037Z",
+              "duration_ms": 7,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:27:55.020644Z",
+              "next_attempt_at": "2026-12-12T11:27:56.287160Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 9,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:28:56.454808Z",
+              "finished_at": "2026-12-12T11:28:56.494025Z",
+              "duration_ms": 21,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:27:56.287160Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 14,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb-payment-01",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb-payment-01"
+          },
+          "idempotency_key": "49cc2690ebb23aae16eeb619abe02833c021dfdf24e286b14473f03350bf54a3",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:28:56.474002+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb-payment-01"
+            }
+          }
+        },
+        {
+          "id": "5384ee78-ccd5-4f25-992b-dbea61ebbdd2",
+          "source": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb",
+          "event_key": "payment-02",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 3,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:27:55.047600Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:28:56.549457Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:27:55.085958Z",
+              "finished_at": "2026-12-12T11:27:55.103795Z",
+              "duration_ms": 6,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:27:55.047600Z",
+              "next_attempt_at": "2026-12-12T11:27:56.168374Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 9,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:28:25.657521Z",
+              "finished_at": "2026-12-12T11:28:25.674048Z",
+              "duration_ms": 8,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:27:56.168374Z",
+              "next_attempt_at": "2026-12-12T11:28:27.739437Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 11,
+              "is_circuit_probe": true
+            },
+            {
+              "attempt_no": 3,
+              "started_at": "2026-12-12T11:28:56.520963Z",
+              "finished_at": "2026-12-12T11:28:56.553371Z",
+              "duration_ms": 17,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:28:27.739437Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 14,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb-payment-02",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb-payment-02"
+          },
+          "idempotency_key": "4c9e56dac7bfb3b207ebbab2db37df00c3aa0dc83c9b504f6b5d2dd14e78e9e5",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:28:56.537579+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb-payment-02"
+            }
+          }
+        },
+        {
+          "id": "ba86a460-2a01-40a9-99f1-40ecb57a1002",
+          "source": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb",
+          "event_key": "payment-03",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:27:55.070355Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:28:56.424639Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:27:55.096668Z",
+              "finished_at": "2026-12-12T11:27:55.118339Z",
+              "duration_ms": 9,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:27:55.070355Z",
+              "next_attempt_at": "2026-12-12T11:27:56.255189Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 9,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:28:56.387713Z",
+              "finished_at": "2026-12-12T11:28:56.428370Z",
+              "duration_ms": 27,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:27:56.255189Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 13,
+              "is_circuit_probe": true
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb-payment-03",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb-payment-03"
+          },
+          "idempotency_key": "aec867705ed33008e58c664d5b9153844a0778a23d907d09f0165f5b3f4b764c",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:28:56.406058+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb-payment-03"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "submitted": 3,
+        "accepted": 3,
+        "unique_events": 3,
+        "delivered": 3,
+        "failed": 0,
+        "pending": 0,
+        "attempts": 7,
+        "automatic_retries": 4,
+        "manual_retries": 0,
+        "confirmed_orders": 3,
+        "receipts": 3,
+        "median_ms": 9,
+        "p95_ms": 27
+      },
+      "submissions": [
+        {
+          "request": {
+            "source": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb",
+            "event_key": "payment-01",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb-payment-01",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "db2a48c2-5000-45da-bf25-3e4c528a16c9",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb",
+            "event_key": "payment-02",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb-payment-02",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "5384ee78-ccd5-4f25-992b-dbea61ebbdd2",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb",
+            "event_key": "payment-03",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-ac9f21a0dd8448f6a4978ae415548ccb-payment-03",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "ba86a460-2a01-40a9-99f1-40ecb57a1002",
+            "status": "PENDING"
+          }
+        }
+      ],
+      "probe": [],
+      "checks": [
+        {
+          "expected": "Default threshold opens the circuit after three observed HTTP 503 failures",
+          "passed": true,
+          "observed": {
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "OPEN",
+              "failure_count": 3,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 30,
+              "opened_at": "2026-12-12T11:27:55.118339Z",
+              "next_probe_at": "2026-12-12T11:28:25.118339Z",
+              "transitioned_at": "2026-12-12T11:27:55.118339Z",
+              "probe_until": null,
+              "generation": 10,
+              "deferred_events": 0
+            },
+            "http_statuses": [
+              503,
+              503,
+              503
+            ]
+          }
+        },
+        {
+          "expected": "One HTTP 503 probe reopened the circuit with a fresh cooldown",
+          "passed": true,
+          "observed": {
+            "probes": [
+              {
+                "attempt_no": 2,
+                "started_at": "2026-12-12T11:28:25.657521Z",
+                "finished_at": "2026-12-12T11:28:25.674048Z",
+                "duration_ms": 8,
+                "http_status": 503,
+                "outcome": "FAILED",
+                "error_type": "http_error",
+                "scheduled_at": "2026-12-12T11:27:56.168374Z",
+                "next_attempt_at": "2026-12-12T11:28:27.739437Z",
+                "retry_not_before": null,
+                "is_manual": false,
+                "retryable": true,
+                "circuit_generation": 11,
+                "is_circuit_probe": true
+              }
+            ],
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "OPEN",
+              "failure_count": 4,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 30,
+              "opened_at": "2026-12-12T11:28:25.674048Z",
+              "next_probe_at": "2026-12-12T11:28:55.674048Z",
+              "transitioned_at": "2026-12-12T11:28:25.674048Z",
+              "probe_until": null,
+              "generation": 12,
+              "deferred_events": 2
+            }
+          }
+        }
+      ],
+      "windows": [],
+      "snapshots": {
+        "Initial circuit": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:27:53.821186Z",
+          "probe_until": null,
+          "generation": 9,
+          "deferred_events": 0
+        },
+        "Circuit opened": {
+          "destination_id": "order-confirmation",
+          "state": "OPEN",
+          "failure_count": 3,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 30,
+          "opened_at": "2026-12-12T11:27:55.118339Z",
+          "next_probe_at": "2026-12-12T11:28:25.118339Z",
+          "transitioned_at": "2026-12-12T11:27:55.118339Z",
+          "probe_until": null,
+          "generation": 10,
+          "deferred_events": 0
+        }
+      },
+      "cleanup": "Receiver restored to normal"
+    },
+    "circuit_neutral": {
+      "id": "87e1612a-3b61-4f28-afc8-8058d077c8a6",
+      "source": "testing-lab-87e1612a3b614f28afc88058d077c8a6",
+      "options": {
+        "group": "circuit",
+        "case": "neutral",
+        "count": null,
+        "retry_after": null
+      },
+      "started_at": "2026-12-12T11:28:57.936848+00:00",
+      "finished_at": "2026-12-12T11:30:33.838865+00:00",
+      "status": "FAILED",
+      "stage": "Verification completed",
+      "action": null,
+      "events": [
+        {
+          "id": "e5e4d73b-cc44-4b93-8e7f-39b5f7ceadfd",
+          "source": "testing-lab-87e1612a3b614f28afc88058d077c8a6",
+          "event_key": "payment-01",
+          "event_type": "payment.succeeded",
+          "status": "FAILED",
+          "attempt_count": 1,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:28:58.070712Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:28:58.491188Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:28:58.460865Z",
+              "finished_at": "2026-12-12T11:28:58.495956Z",
+              "duration_ms": 17,
+              "http_status": 400,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:28:58.070712Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 14,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-01",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-01"
+          },
+          "idempotency_key": "c20737bbc45e461fc6cbbd31c0c96a3e27713dcc8d647d7236acc06fd249c569",
+          "lease_until": null,
+          "confirmed_orders": 0,
+          "receipt": null
+        },
+        {
+          "id": "c74e5762-b275-45f1-9826-3317f940bccc",
+          "source": "testing-lab-87e1612a3b614f28afc88058d077c8a6",
+          "event_key": "payment-02",
+          "event_type": "payment.succeeded",
+          "status": "FAILED",
+          "attempt_count": 1,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:28:58.687695Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:28:59.574026Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:28:59.534838Z",
+              "finished_at": "2026-12-12T11:28:59.577067Z",
+              "duration_ms": 29,
+              "http_status": 422,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:28:58.687695Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 14,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-02",
+          "payment": {
+            "amount": 1500,
+            "currency": "INR",
+            "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-02"
+          },
+          "idempotency_key": "7ac9a6fe814e5500eddd9378b3f777bfa0f92bfa08d52abe1bbcf51950e63c3c",
+          "lease_until": null,
+          "confirmed_orders": 0,
+          "receipt": null
+        },
+        {
+          "id": "f986f801-629f-4b24-9d75-07d642faedae",
+          "source": "testing-lab-87e1612a3b614f28afc88058d077c8a6",
+          "event_key": "payment-03",
+          "event_type": "payment.succeeded",
+          "status": "FAILED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:28:59.731982Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:29:31.321818Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:29:00.603231Z",
+              "finished_at": "2026-12-12T11:29:00.616527Z",
+              "duration_ms": 5,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:28:59.731982Z",
+              "next_attempt_at": "2026-12-12T11:29:01.649481Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 14,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:29:31.301738Z",
+              "finished_at": "2026-12-12T11:29:31.324570Z",
+              "duration_ms": 9,
+              "http_status": 400,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:29:01.649481Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 16,
+              "is_circuit_probe": true
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-03",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-03"
+          },
+          "idempotency_key": "47218d08e70b58d2ed0ffb1cfe971f01d4ba7057f1ec4dc9b595c35f9e41b512",
+          "lease_until": null,
+          "confirmed_orders": 0,
+          "receipt": null
+        },
+        {
+          "id": "229df951-001e-4f5e-861e-229da0662da9",
+          "source": "testing-lab-87e1612a3b614f28afc88058d077c8a6",
+          "event_key": "payment-04",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:28:59.749960Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:30:32.488288Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:29:00.628239Z",
+              "finished_at": "2026-12-12T11:29:00.643784Z",
+              "duration_ms": 7,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:28:59.749960Z",
+              "next_attempt_at": "2026-12-12T11:29:01.831562Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 14,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:30:32.028615Z",
+              "finished_at": "2026-12-12T11:30:32.497941Z",
+              "duration_ms": 373,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:29:01.831562Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 20,
+              "is_circuit_probe": true
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-04",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-04"
+          },
+          "idempotency_key": "06c414b6fb84df822e7e019fc7a33756ca07abaa74243c8d28b3235c4eb6ffef",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:30:32.355247+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-04"
+            }
+          }
+        },
+        {
+          "id": "9a04ee28-05b6-49f7-b133-58fe1102ad36",
+          "source": "testing-lab-87e1612a3b614f28afc88058d077c8a6",
+          "event_key": "payment-05",
+          "event_type": "payment.succeeded",
+          "status": "FAILED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:28:59.767956Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:30:01.982971Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:29:00.654766Z",
+              "finished_at": "2026-12-12T11:29:00.669180Z",
+              "duration_ms": 7,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:28:59.767956Z",
+              "next_attempt_at": "2026-12-12T11:29:01.736653Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 14,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:30:01.945180Z",
+              "finished_at": "2026-12-12T11:30:01.986750Z",
+              "duration_ms": 20,
+              "http_status": 400,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:29:01.736653Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 18,
+              "is_circuit_probe": true
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-05",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-05"
+          },
+          "idempotency_key": "abbb751dfd0ad1e88674a55d28b0a34ac5fbad172222aa69cb39ef232374a0a9",
+          "lease_until": null,
+          "confirmed_orders": 0,
+          "receipt": null
+        },
+        {
+          "id": "33a191df-6d7e-4bbb-acc9-841f5efbd1eb",
+          "source": "testing-lab-87e1612a3b614f28afc88058d077c8a6",
+          "event_key": "payment-06",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 1,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:30:02.222902Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:30:32.599943Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:30:32.541809Z",
+              "finished_at": "2026-12-12T11:30:32.631500Z",
+              "duration_ms": 47,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:30:02.222902Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 21,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-06",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-06"
+          },
+          "idempotency_key": "75856067e0d611637462d9068bb4e72a40cd9c85c00d9dffb737a95c5d108a80",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:30:32.568504+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-06"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "submitted": 6,
+        "accepted": 6,
+        "unique_events": 6,
+        "delivered": 2,
+        "failed": 4,
+        "pending": 0,
+        "attempts": 9,
+        "automatic_retries": 3,
+        "manual_retries": 0,
+        "confirmed_orders": 2,
+        "receipts": 2,
+        "median_ms": 17,
+        "p95_ms": 373
+      },
+      "submissions": [
+        {
+          "request": {
+            "source": "testing-lab-87e1612a3b614f28afc88058d077c8a6",
+            "event_key": "payment-01",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-01",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "e5e4d73b-cc44-4b93-8e7f-39b5f7ceadfd",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-87e1612a3b614f28afc88058d077c8a6",
+            "event_key": "payment-02",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-02",
+              "amount": 1500,
+              "currency": "INR"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "c74e5762-b275-45f1-9826-3317f940bccc",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-87e1612a3b614f28afc88058d077c8a6",
+            "event_key": "payment-03",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-03",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "f986f801-629f-4b24-9d75-07d642faedae",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-87e1612a3b614f28afc88058d077c8a6",
+            "event_key": "payment-04",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-04",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "229df951-001e-4f5e-861e-229da0662da9",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-87e1612a3b614f28afc88058d077c8a6",
+            "event_key": "payment-05",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-05",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "9a04ee28-05b6-49f7-b133-58fe1102ad36",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-87e1612a3b614f28afc88058d077c8a6",
+            "event_key": "payment-06",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-87e1612a3b614f28afc88058d077c8a6-payment-06",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "33a191df-6d7e-4bbb-acc9-841f5efbd1eb",
+            "status": "PENDING"
+          }
+        }
+      ],
+      "probe": [],
+      "checks": [
+        {
+          "expected": "HTTP 400 and 422 are terminal for their events and leave the circuit CLOSED",
+          "passed": true,
+          "observed": {
+            "destination_id": "order-confirmation",
+            "state": "CLOSED",
+            "failure_count": 0,
+            "failure_threshold": 3,
+            "cooldown_seconds": 30,
+            "cooldown_remaining_seconds": 0,
+            "opened_at": null,
+            "next_probe_at": null,
+            "transitioned_at": "2026-12-12T11:28:56.428370Z",
+            "probe_until": null,
+            "generation": 14,
+            "deferred_events": 0
+          }
+        },
+        {
+          "expected": "Default threshold opens the circuit after three observed HTTP 503 failures",
+          "passed": false,
+          "observed": {
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "OPEN",
+              "failure_count": 3,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 30,
+              "opened_at": "2026-12-12T11:29:00.669180Z",
+              "next_probe_at": "2026-12-12T11:29:30.669180Z",
+              "transitioned_at": "2026-12-12T11:29:00.669180Z",
+              "probe_until": null,
+              "generation": 15,
+              "deferred_events": 0
+            },
+            "http_statuses": [
+              400,
+              422,
+              503,
+              503,
+              503
+            ]
+          }
+        },
+        {
+          "expected": "Two real 400 probes each preserved the failure count, then a valid 200 closed the circuit",
+          "passed": true,
+          "observed": {
+            "neutral": {
+              "destination_id": "order-confirmation",
+              "state": "HALF_OPEN",
+              "failure_count": 3,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 30,
+              "opened_at": "2026-12-12T11:29:00.669180Z",
+              "next_probe_at": "2026-12-12T11:30:31.986750Z",
+              "transitioned_at": "2026-12-12T11:29:31.301738Z",
+              "probe_until": null,
+              "generation": 19,
+              "deferred_events": 1
+            },
+            "recovered": {
+              "destination_id": "order-confirmation",
+              "state": "CLOSED",
+              "failure_count": 0,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 0,
+              "opened_at": null,
+              "next_probe_at": null,
+              "transitioned_at": "2026-12-12T11:30:32.497941Z",
+              "probe_until": null,
+              "generation": 21,
+              "deferred_events": 0
+            },
+            "probes": [
+              {
+                "attempt_no": 2,
+                "started_at": "2026-12-12T11:29:31.301738Z",
+                "finished_at": "2026-12-12T11:29:31.324570Z",
+                "duration_ms": 9,
+                "http_status": 400,
+                "outcome": "FAILED",
+                "error_type": "http_error",
+                "scheduled_at": "2026-12-12T11:29:01.649481Z",
+                "next_attempt_at": null,
+                "retry_not_before": null,
+                "is_manual": false,
+                "retryable": false,
+                "circuit_generation": 16,
+                "is_circuit_probe": true
+              },
+              {
+                "attempt_no": 2,
+                "started_at": "2026-12-12T11:30:32.028615Z",
+                "finished_at": "2026-12-12T11:30:32.497941Z",
+                "duration_ms": 373,
+                "http_status": 200,
+                "outcome": "DELIVERED",
+                "error_type": null,
+                "scheduled_at": "2026-12-12T11:29:01.831562Z",
+                "next_attempt_at": null,
+                "retry_not_before": null,
+                "is_manual": false,
+                "retryable": false,
+                "circuit_generation": 20,
+                "is_circuit_probe": true
+              },
+              {
+                "attempt_no": 2,
+                "started_at": "2026-12-12T11:30:01.945180Z",
+                "finished_at": "2026-12-12T11:30:01.986750Z",
+                "duration_ms": 20,
+                "http_status": 400,
+                "outcome": "FAILED",
+                "error_type": "http_error",
+                "scheduled_at": "2026-12-12T11:29:01.736653Z",
+                "next_attempt_at": null,
+                "retry_not_before": null,
+                "is_manual": false,
+                "retryable": false,
+                "circuit_generation": 18,
+                "is_circuit_probe": true
+              }
+            ]
+          }
+        }
+      ],
+      "windows": [],
+      "snapshots": {
+        "Initial circuit": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:28:56.428370Z",
+          "probe_until": null,
+          "generation": 14,
+          "deferred_events": 0
+        },
+        "Circuit opened": {
+          "destination_id": "order-confirmation",
+          "state": "OPEN",
+          "failure_count": 3,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 30,
+          "opened_at": "2026-12-12T11:29:00.669180Z",
+          "next_probe_at": "2026-12-12T11:29:30.669180Z",
+          "transitioned_at": "2026-12-12T11:29:00.669180Z",
+          "probe_until": null,
+          "generation": 15,
+          "deferred_events": 0
+        },
+        "Neutral probe 1": {
+          "destination_id": "order-confirmation",
+          "state": "HALF_OPEN",
+          "failure_count": 3,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 30,
+          "opened_at": "2026-12-12T11:29:00.669180Z",
+          "next_probe_at": "2026-12-12T11:30:01.324570Z",
+          "transitioned_at": "2026-12-12T11:29:31.301738Z",
+          "probe_until": null,
+          "generation": 17,
+          "deferred_events": 2
+        },
+        "Neutral probe 2": {
+          "destination_id": "order-confirmation",
+          "state": "HALF_OPEN",
+          "failure_count": 3,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 30,
+          "opened_at": "2026-12-12T11:29:00.669180Z",
+          "next_probe_at": "2026-12-12T11:30:31.986750Z",
+          "transitioned_at": "2026-12-12T11:29:31.301738Z",
+          "probe_until": null,
+          "generation": 19,
+          "deferred_events": 1
+        }
+      },
+      "cleanup": "Receiver restored to normal"
+    },
+    "circuit_retry_after": {
+      "id": "000c4d53-31f5-45fd-b58f-c26b97881530",
+      "source": "testing-lab-000c4d5331f545fdb58fc26b97881530",
+      "options": {
+        "group": "circuit",
+        "case": "retry_after",
+        "count": null,
+        "retry_after": null
+      },
+      "started_at": "2026-12-12T11:30:34.734713+00:00",
+      "finished_at": "2026-12-12T11:31:07.952303+00:00",
+      "status": "FAILED",
+      "stage": "Verification completed",
+      "action": null,
+      "events": [
+        {
+          "id": "b1eb11ee-8358-409b-bf30-92e41c96fe0a",
+          "source": "testing-lab-000c4d5331f545fdb58fc26b97881530",
+          "event_key": "payment-01",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:30:34.970559Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:31:07.059580Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:30:35.238147Z",
+              "finished_at": "2026-12-12T11:30:35.446541Z",
+              "duration_ms": 114,
+              "http_status": 429,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:30:34.970559Z",
+              "next_attempt_at": "2026-12-12T11:31:03.446541Z",
+              "retry_not_before": "2026-12-12T11:31:03.446541Z",
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 21,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:31:07.026592Z",
+              "finished_at": "2026-12-12T11:31:07.062881Z",
+              "duration_ms": 22,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:31:03.446541Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 24,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-01",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-01"
+          },
+          "idempotency_key": "dc9b73854fdc6dcaeccafc8c6eea47de9594a3f76cf2e5c8b611b81b8a38e0a0",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:31:07.042294+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-01"
+            }
+          }
+        },
+        {
+          "id": "be5e73f9-d66d-4d13-a6d7-b5473c5946f8",
+          "source": "testing-lab-000c4d5331f545fdb58fc26b97881530",
+          "event_key": "payment-02",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:30:36.303741Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:31:06.876506Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:30:36.565979Z",
+              "finished_at": "2026-12-12T11:30:36.603116Z",
+              "duration_ms": 17,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:30:36.303741Z",
+              "next_attempt_at": "2026-12-12T11:30:37.724734Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 21,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:31:06.801259Z",
+              "finished_at": "2026-12-12T11:31:06.882162Z",
+              "duration_ms": 60,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:30:37.724734Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 23,
+              "is_circuit_probe": true
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-02",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-02"
+          },
+          "idempotency_key": "aff4081c550a4d3a498fac94034f49d15eeefa25dbb709163674a02ff580e8cd",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:31:06.844595+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-02"
+            }
+          }
+        },
+        {
+          "id": "49a338dc-85e2-4b49-9543-1e8675092267",
+          "source": "testing-lab-000c4d5331f545fdb58fc26b97881530",
+          "event_key": "payment-03",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:30:36.408632Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:31:06.935616Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:30:36.650057Z",
+              "finished_at": "2026-12-12T11:30:36.689145Z",
+              "duration_ms": 18,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:30:36.408632Z",
+              "next_attempt_at": "2026-12-12T11:30:37.838914Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 21,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:31:06.905388Z",
+              "finished_at": "2026-12-12T11:31:06.939141Z",
+              "duration_ms": 22,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:30:37.838914Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 24,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-03",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-03"
+          },
+          "idempotency_key": "98708e8652c6686421bf9baa74ad58f9a81eb329d74d03238372a1804f07ecf5",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:31:06.918747+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-03"
+            }
+          }
+        },
+        {
+          "id": "04498141-6c55-4e62-aca2-f751f9c93e7d",
+          "source": "testing-lab-000c4d5331f545fdb58fc26b97881530",
+          "event_key": "payment-04",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:30:36.519339Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:31:06.994682Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:30:36.729691Z",
+              "finished_at": "2026-12-12T11:30:36.777084Z",
+              "duration_ms": 18,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:30:36.519339Z",
+              "next_attempt_at": "2026-12-12T11:30:37.983648Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 21,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:31:06.962311Z",
+              "finished_at": "2026-12-12T11:31:07.000086Z",
+              "duration_ms": 24,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:30:37.983648Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 24,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-04",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-04"
+          },
+          "idempotency_key": "d8b566e557adc83ac47d56ea2a45b225a6c587dad990ef7d71113d5376cffc6b",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:31:06.977575+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-04"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "submitted": 4,
+        "accepted": 4,
+        "unique_events": 4,
+        "delivered": 4,
+        "failed": 0,
+        "pending": 0,
+        "attempts": 8,
+        "automatic_retries": 4,
+        "manual_retries": 0,
+        "confirmed_orders": 4,
+        "receipts": 4,
+        "median_ms": 22,
+        "p95_ms": 114
+      },
+      "submissions": [
+        {
+          "request": {
+            "source": "testing-lab-000c4d5331f545fdb58fc26b97881530",
+            "event_key": "payment-01",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-01",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "b1eb11ee-8358-409b-bf30-92e41c96fe0a",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-000c4d5331f545fdb58fc26b97881530",
+            "event_key": "payment-02",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-02",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "be5e73f9-d66d-4d13-a6d7-b5473c5946f8",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-000c4d5331f545fdb58fc26b97881530",
+            "event_key": "payment-03",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-03",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "49a338dc-85e2-4b49-9543-1e8675092267",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-000c4d5331f545fdb58fc26b97881530",
+            "event_key": "payment-04",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-000c4d5331f545fdb58fc26b97881530-payment-04",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "04498141-6c55-4e62-aca2-f751f9c93e7d",
+            "status": "PENDING"
+          }
+        }
+      ],
+      "probe": [],
+      "checks": [
+        {
+          "expected": "Default threshold opens the circuit after three observed HTTP 503 failures",
+          "passed": false,
+          "observed": {
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "OPEN",
+              "failure_count": 3,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 30,
+              "opened_at": "2026-12-12T11:30:36.777084Z",
+              "next_probe_at": "2026-12-12T11:31:06.777084Z",
+              "transitioned_at": "2026-12-12T11:30:36.777084Z",
+              "probe_until": null,
+              "generation": 22,
+              "deferred_events": 0
+            },
+            "http_statuses": [
+              429,
+              503,
+              503,
+              503
+            ]
+          }
+        },
+        {
+          "expected": "Exactly one eligible HTTP 200 probe after cooldown, followed by one order per event",
+          "passed": true,
+          "observed": {
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "CLOSED",
+              "failure_count": 0,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 0,
+              "opened_at": null,
+              "next_probe_at": null,
+              "transitioned_at": "2026-12-12T11:31:06.882162Z",
+              "probe_until": null,
+              "generation": 24,
+              "deferred_events": 0
+            },
+            "probe_attempts": [
+              {
+                "attempt_no": 2,
+                "started_at": "2026-12-12T11:31:06.801259Z",
+                "finished_at": "2026-12-12T11:31:06.882162Z",
+                "duration_ms": 60,
+                "http_status": 200,
+                "outcome": "DELIVERED",
+                "error_type": null,
+                "scheduled_at": "2026-12-12T11:30:37.724734Z",
+                "next_attempt_at": null,
+                "retry_not_before": null,
+                "is_manual": false,
+                "retryable": false,
+                "circuit_generation": 23,
+                "is_circuit_probe": true
+              }
+            ]
+          }
+        },
+        {
+          "expected": "No retry before the stored Retry-After time",
+          "passed": true,
+          "observed": {
+            "hold": "2026-12-12T11:31:03.446541Z",
+            "retry_starts": [
+              "2026-12-12T11:31:07.026592Z"
+            ]
+          }
+        },
+        {
+          "expected": "Delivered with one confirmed order and one receipt",
+          "passed": true,
+          "observed": {
+            "status": "DELIVERED",
+            "attempts": [
+              429,
+              200
+            ],
+            "orders": 1,
+            "receipts": 1
+          }
+        }
+      ],
+      "windows": [],
+      "snapshots": {
+        "Initial circuit": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:30:32.497941Z",
+          "probe_until": null,
+          "generation": 21,
+          "deferred_events": 0
+        },
+        "Circuit opened": {
+          "destination_id": "order-confirmation",
+          "state": "OPEN",
+          "failure_count": 3,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 30,
+          "opened_at": "2026-12-12T11:30:36.777084Z",
+          "next_probe_at": "2026-12-12T11:31:06.777084Z",
+          "transitioned_at": "2026-12-12T11:30:36.777084Z",
+          "probe_until": null,
+          "generation": 22,
+          "deferred_events": 0
+        },
+        "Circuit closed after recovery": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:31:06.882162Z",
+          "probe_until": null,
+          "generation": 24,
+          "deferred_events": 0
+        }
+      },
+      "cleanup": "Receiver restored to normal"
+    },
+    "circuit_concurrent": {
+      "id": "ddb5acff-1ea4-4a59-9c6f-7c3fb50b2a58",
+      "source": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58",
+      "options": {
+        "group": "circuit",
+        "case": "concurrent",
+        "count": null,
+        "retry_after": null
+      },
+      "started_at": "2026-12-12T11:31:08.473163+00:00",
+      "finished_at": "2026-12-12T11:31:42.307515+00:00",
+      "status": "PASSED",
+      "stage": "Verification completed",
+      "action": null,
+      "events": [
+        {
+          "id": "79dd99d8-8d1a-489d-99f3-b9f271046332",
+          "source": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58",
+          "event_key": "payment-01",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:31:08.611723Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:31:41.739743Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:31:08.718345Z",
+              "finished_at": "2026-12-12T11:31:08.856214Z",
+              "duration_ms": 66,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:31:08.611723Z",
+              "next_attempt_at": "2026-12-12T11:31:09.965909Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 24,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:31:41.717446Z",
+              "finished_at": "2026-12-12T11:31:41.742631Z",
+              "duration_ms": 15,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:31:09.965909Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 27,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58-payment-01",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58-payment-01"
+          },
+          "idempotency_key": "974ecd789952161894f682de88a9d6fa8874a7d9117536b26d8c9c046e4fe889",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:31:41.728642+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58-payment-01"
+            }
+          }
+        },
+        {
+          "id": "14022af9-d283-4a89-9bb9-840d2db24110",
+          "source": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58",
+          "event_key": "payment-02",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:31:08.669356Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:31:41.681999Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:31:08.897535Z",
+              "finished_at": "2026-12-12T11:31:08.931143Z",
+              "duration_ms": 13,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:31:08.669356Z",
+              "next_attempt_at": "2026-12-12T11:31:09.932223Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 24,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:31:39.599418Z",
+              "finished_at": "2026-12-12T11:31:41.685177Z",
+              "duration_ms": 2058,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:31:09.932223Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 26,
+              "is_circuit_probe": true
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58-payment-02",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58-payment-02"
+          },
+          "idempotency_key": "410295dca810061d148e10681881f5220146b508acf416bb091e106551840723",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:31:41.634474+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58-payment-02"
+            }
+          }
+        },
+        {
+          "id": "6d4aca47-3941-4909-a36d-ba727e76ee4d",
+          "source": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58",
+          "event_key": "payment-03",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:31:08.703315Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:31:41.795449Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:31:08.966242Z",
+              "finished_at": "2026-12-12T11:31:08.996529Z",
+              "duration_ms": 12,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:31:08.703315Z",
+              "next_attempt_at": "2026-12-12T11:31:09.999303Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 24,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:31:41.769729Z",
+              "finished_at": "2026-12-12T11:31:41.798596Z",
+              "duration_ms": 18,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:31:09.999303Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 27,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58-payment-03",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58-payment-03"
+          },
+          "idempotency_key": "ae191c0af960782e5a732cd8368e1548e5e4d7e74283bb4764a51e93b8d47920",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:31:41.784845+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58-payment-03"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "submitted": 3,
+        "accepted": 3,
+        "unique_events": 3,
+        "delivered": 3,
+        "failed": 0,
+        "pending": 0,
+        "attempts": 6,
+        "automatic_retries": 3,
+        "manual_retries": 0,
+        "confirmed_orders": 3,
+        "receipts": 3,
+        "median_ms": 16.5,
+        "p95_ms": 2058
+      },
+      "submissions": [
+        {
+          "request": {
+            "source": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58",
+            "event_key": "payment-01",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58-payment-01",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "79dd99d8-8d1a-489d-99f3-b9f271046332",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58",
+            "event_key": "payment-02",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58-payment-02",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "14022af9-d283-4a89-9bb9-840d2db24110",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58",
+            "event_key": "payment-03",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-ddb5acff1ea44a599c6f7c3fb50b2a58-payment-03",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "6d4aca47-3941-4909-a36d-ba727e76ee4d",
+            "status": "PENDING"
+          }
+        }
+      ],
+      "probe": [],
+      "checks": [
+        {
+          "expected": "Default threshold opens the circuit after three observed HTTP 503 failures",
+          "passed": true,
+          "observed": {
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "OPEN",
+              "failure_count": 3,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 30,
+              "opened_at": "2026-12-12T11:31:08.996529Z",
+              "next_probe_at": "2026-12-12T11:31:38.996529Z",
+              "transitioned_at": "2026-12-12T11:31:08.996529Z",
+              "probe_until": null,
+              "generation": 25,
+              "deferred_events": 0
+            },
+            "http_statuses": [
+              503,
+              503,
+              503
+            ]
+          }
+        },
+        {
+          "expected": "One probe in progress while competing workers poll",
+          "passed": true,
+          "observed": [
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:31:39.599418Z",
+              "finished_at": null,
+              "duration_ms": null,
+              "http_status": null,
+              "outcome": "STARTED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:31:09.932223Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": null,
+              "circuit_generation": 26,
+              "is_circuit_probe": true
+            }
+          ]
+        },
+        {
+          "expected": "Exactly one eligible HTTP 200 probe after cooldown, followed by one order per event",
+          "passed": true,
+          "observed": {
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "CLOSED",
+              "failure_count": 0,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 0,
+              "opened_at": null,
+              "next_probe_at": null,
+              "transitioned_at": "2026-12-12T11:31:41.685177Z",
+              "probe_until": null,
+              "generation": 27,
+              "deferred_events": 0
+            },
+            "probe_attempts": [
+              {
+                "attempt_no": 2,
+                "started_at": "2026-12-12T11:31:39.599418Z",
+                "finished_at": "2026-12-12T11:31:41.685177Z",
+                "duration_ms": 2058,
+                "http_status": 200,
+                "outcome": "DELIVERED",
+                "error_type": null,
+                "scheduled_at": "2026-12-12T11:31:09.932223Z",
+                "next_attempt_at": null,
+                "retry_not_before": null,
+                "is_manual": false,
+                "retryable": false,
+                "circuit_generation": 26,
+                "is_circuit_probe": true
+              }
+            ]
+          }
+        }
+      ],
+      "windows": [],
+      "snapshots": {
+        "Initial circuit": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:31:06.882162Z",
+          "probe_until": null,
+          "generation": 24,
+          "deferred_events": 0
+        },
+        "Circuit opened": {
+          "destination_id": "order-confirmation",
+          "state": "OPEN",
+          "failure_count": 3,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 30,
+          "opened_at": "2026-12-12T11:31:08.996529Z",
+          "next_probe_at": "2026-12-12T11:31:38.996529Z",
+          "transitioned_at": "2026-12-12T11:31:08.996529Z",
+          "probe_until": null,
+          "generation": 25,
+          "deferred_events": 0
+        },
+        "Circuit closed after recovery": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:31:41.685177Z",
+          "probe_until": null,
+          "generation": 27,
+          "deferred_events": 0
+        }
+      },
+      "cleanup": "Receiver restored to normal"
+    },
+    "circuit_crash": {
+      "id": "afdd6bac-45aa-4ce3-a21f-be6c7ffcc83b",
+      "source": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b",
+      "options": {
+        "group": "circuit",
+        "case": "crash",
+        "count": null,
+        "retry_after": null
+      },
+      "started_at": "2026-12-12T11:31:42.970817+00:00",
+      "finished_at": "2026-12-12T11:33:15.408139+00:00",
+      "status": "PASSED",
+      "stage": "Verification completed",
+      "action": null,
+      "events": [
+        {
+          "id": "384aa03b-84f2-4f9e-a1f7-b19688efa60e",
+          "source": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b",
+          "event_key": "payment-01",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 3,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:31:43.033241Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:33:14.848695Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:31:43.812170Z",
+              "finished_at": "2026-12-12T11:31:43.835851Z",
+              "duration_ms": 13,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:31:43.033241Z",
+              "next_attempt_at": "2026-12-12T11:31:44.952058Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 27,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:32:14.028621Z",
+              "finished_at": "2026-12-12T11:32:44.197366Z",
+              "duration_ms": null,
+              "http_status": null,
+              "outcome": "ABANDONED",
+              "error_type": "lease_expired",
+              "scheduled_at": "2026-12-12T11:31:44.952058Z",
+              "next_attempt_at": "2026-12-12T11:32:44.197366Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 29,
+              "is_circuit_probe": true
+            },
+            {
+              "attempt_no": 3,
+              "started_at": "2026-12-12T11:33:14.664018Z",
+              "finished_at": "2026-12-12T11:33:14.852429Z",
+              "duration_ms": 178,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:32:44.197366Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 32,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-01",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-01"
+          },
+          "idempotency_key": "d3f6b9266f5bb776e0b92c5397351cd99885cf14435c5be00f1ed4234c22304a",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:32:14.293088+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-01"
+            }
+          }
+        },
+        {
+          "id": "2b684319-7c16-4582-87e6-e5cf96426124",
+          "source": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b",
+          "event_key": "payment-02",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:31:43.052219Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:33:14.589341Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:31:43.856177Z",
+              "finished_at": "2026-12-12T11:31:43.907751Z",
+              "duration_ms": 18,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:31:43.052219Z",
+              "next_attempt_at": "2026-12-12T11:31:44.968879Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 27,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:33:14.390552Z",
+              "finished_at": "2026-12-12T11:33:14.592698Z",
+              "duration_ms": 181,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:31:44.968879Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 31,
+              "is_circuit_probe": true
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-02",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-02"
+          },
+          "idempotency_key": "cc0f634a973eb855dfbe9b98354f55510e3c971e43b8382d7f1ca7e7b5775472",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:33:14.574667+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-02"
+            }
+          }
+        },
+        {
+          "id": "c145bbcd-f852-4b78-b8e0-baf5b6ce8b25",
+          "source": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b",
+          "event_key": "payment-03",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:31:43.069509Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:33:14.641664Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:31:43.887481Z",
+              "finished_at": "2026-12-12T11:31:43.929918Z",
+              "duration_ms": 16,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:31:43.069509Z",
+              "next_attempt_at": "2026-12-12T11:31:45.169948Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 27,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:33:14.614337Z",
+              "finished_at": "2026-12-12T11:33:14.644429Z",
+              "duration_ms": 20,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:31:45.169948Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 32,
+              "is_circuit_probe": false
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-03",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-03"
+          },
+          "idempotency_key": "2eff4fbfa443538a852382ef3abb5548077a50d5f4adbca3e4bd49347bd46d74",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:33:14.624643+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-03"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "submitted": 3,
+        "accepted": 3,
+        "unique_events": 3,
+        "delivered": 3,
+        "failed": 0,
+        "pending": 0,
+        "attempts": 7,
+        "automatic_retries": 4,
+        "manual_retries": 0,
+        "confirmed_orders": 3,
+        "receipts": 3,
+        "median_ms": 19,
+        "p95_ms": 181
+      },
+      "submissions": [
+        {
+          "request": {
+            "source": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b",
+            "event_key": "payment-01",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-01",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "384aa03b-84f2-4f9e-a1f7-b19688efa60e",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b",
+            "event_key": "payment-02",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-02",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "2b684319-7c16-4582-87e6-e5cf96426124",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b",
+            "event_key": "payment-03",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-03",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "c145bbcd-f852-4b78-b8e0-baf5b6ce8b25",
+            "status": "PENDING"
+          }
+        }
+      ],
+      "probe": [],
+      "checks": [
+        {
+          "expected": "Default threshold opens the circuit after three observed HTTP 503 failures",
+          "passed": true,
+          "observed": {
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "OPEN",
+              "failure_count": 3,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 30,
+              "opened_at": "2026-12-12T11:31:43.929918Z",
+              "next_probe_at": "2026-12-12T11:32:13.929918Z",
+              "transitioned_at": "2026-12-12T11:31:43.929918Z",
+              "probe_until": null,
+              "generation": 28,
+              "deferred_events": 0
+            },
+            "http_statuses": [
+              503,
+              503,
+              503
+            ]
+          }
+        },
+        {
+          "expected": "Abandoned probe kept its receipt and the replacement worker did not confirm an order twice",
+          "passed": true,
+          "observed": {
+            "abandoned": {
+              "id": "384aa03b-84f2-4f9e-a1f7-b19688efa60e",
+              "source": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b",
+              "event_key": "payment-01",
+              "event_type": "payment.succeeded",
+              "status": "PENDING",
+              "attempt_count": 2,
+              "manual_retry_count": 0,
+              "created_at": "2026-12-12T11:31:43.033241Z",
+              "next_attempt_at": "2026-12-12T11:32:44.197366Z",
+              "updated_at": "2026-12-12T11:32:44.187484Z",
+              "retry_not_before": null,
+              "attempts": [
+                {
+                  "attempt_no": 1,
+                  "started_at": "2026-12-12T11:31:43.812170Z",
+                  "finished_at": "2026-12-12T11:31:43.835851Z",
+                  "duration_ms": 13,
+                  "http_status": 503,
+                  "outcome": "FAILED",
+                  "error_type": "http_error",
+                  "scheduled_at": "2026-12-12T11:31:43.033241Z",
+                  "next_attempt_at": "2026-12-12T11:31:44.952058Z",
+                  "retry_not_before": null,
+                  "is_manual": false,
+                  "retryable": true,
+                  "circuit_generation": 27,
+                  "is_circuit_probe": false
+                },
+                {
+                  "attempt_no": 2,
+                  "started_at": "2026-12-12T11:32:14.028621Z",
+                  "finished_at": "2026-12-12T11:32:44.197366Z",
+                  "duration_ms": null,
+                  "http_status": null,
+                  "outcome": "ABANDONED",
+                  "error_type": "lease_expired",
+                  "scheduled_at": "2026-12-12T11:31:44.952058Z",
+                  "next_attempt_at": "2026-12-12T11:32:44.197366Z",
+                  "retry_not_before": null,
+                  "is_manual": false,
+                  "retryable": true,
+                  "circuit_generation": 29,
+                  "is_circuit_probe": true
+                }
+              ],
+              "destination_id": "order-confirmation",
+              "wait_reason": "circuit",
+              "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-01",
+              "payment": {
+                "amount": 1500,
+                "status": "payment_success",
+                "currency": "INR",
+                "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-01"
+              },
+              "idempotency_key": "d3f6b9266f5bb776e0b92c5397351cd99885cf14435c5be00f1ed4234c22304a",
+              "lease_until": null,
+              "confirmed_orders": 1,
+              "receipt": {
+                "processed_at": "2026-12-12T11:32:14.293088+00:00",
+                "business_result": {
+                  "status": "CONFIRMED",
+                  "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-01"
+                }
+              }
+            },
+            "circuit": {
+              "destination_id": "order-confirmation",
+              "state": "OPEN",
+              "failure_count": 3,
+              "failure_threshold": 3,
+              "cooldown_seconds": 30,
+              "cooldown_remaining_seconds": 30,
+              "opened_at": "2026-12-12T11:32:44.197366Z",
+              "next_probe_at": "2026-12-12T11:33:14.197366Z",
+              "transitioned_at": "2026-12-12T11:32:44.197366Z",
+              "probe_until": null,
+              "generation": 30,
+              "deferred_events": 3
+            }
+          }
+        }
+      ],
+      "windows": [],
+      "snapshots": {
+        "Initial circuit": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:31:41.685177Z",
+          "probe_until": null,
+          "generation": 27,
+          "deferred_events": 0
+        },
+        "Circuit opened": {
+          "destination_id": "order-confirmation",
+          "state": "OPEN",
+          "failure_count": 3,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 30,
+          "opened_at": "2026-12-12T11:31:43.929918Z",
+          "next_probe_at": "2026-12-12T11:32:13.929918Z",
+          "transitioned_at": "2026-12-12T11:31:43.929918Z",
+          "probe_until": null,
+          "generation": 28,
+          "deferred_events": 0
+        },
+        "Before external worker restart": {
+          "destination_id": "order-confirmation",
+          "state": "OPEN",
+          "failure_count": 3,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 30,
+          "opened_at": "2026-12-12T11:31:43.929918Z",
+          "next_probe_at": "2026-12-12T11:32:13.929918Z",
+          "transitioned_at": "2026-12-12T11:31:43.929918Z",
+          "probe_until": null,
+          "generation": 28,
+          "deferred_events": 0
+        },
+        "Owned committed probe": {
+          "id": "384aa03b-84f2-4f9e-a1f7-b19688efa60e",
+          "source": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b",
+          "event_key": "payment-01",
+          "event_type": "payment.succeeded",
+          "status": "IN_PROGRESS",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:31:43.033241Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:32:14.013570Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:31:43.812170Z",
+              "finished_at": "2026-12-12T11:31:43.835851Z",
+              "duration_ms": 13,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:31:43.033241Z",
+              "next_attempt_at": "2026-12-12T11:31:44.952058Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 27,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:32:14.028621Z",
+              "finished_at": null,
+              "duration_ms": null,
+              "http_status": null,
+              "outcome": "STARTED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:31:44.952058Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": null,
+              "circuit_generation": 29,
+              "is_circuit_probe": true
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-01",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-01"
+          },
+          "idempotency_key": "d3f6b9266f5bb776e0b92c5397351cd99885cf14435c5be00f1ed4234c22304a",
+          "lease_until": "2026-12-12T11:32:44.028621+00:00",
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:32:14.293088+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-afdd6bac45aa4ce3a21fbe6c7ffcc83b-payment-01"
+            }
+          }
+        },
+        "Abandoned probe recovery": {
+          "destination_id": "order-confirmation",
+          "state": "OPEN",
+          "failure_count": 3,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 30,
+          "opened_at": "2026-12-12T11:32:44.197366Z",
+          "next_probe_at": "2026-12-12T11:33:14.197366Z",
+          "transitioned_at": "2026-12-12T11:32:44.197366Z",
+          "probe_until": null,
+          "generation": 30,
+          "deferred_events": 3
+        }
+      },
+      "cleanup": "Receiver restored to normal"
+    },
+    "circuit_default_budget": {
+      "id": "c5b033fc-1d7b-4e51-9fde-8f9abb5f8f71",
+      "source": "testing-lab-c5b033fc1d7b4e519fde8f9abb5f8f71",
+      "options": {
+        "group": "circuit",
+        "case": "default_budget",
+        "count": null,
+        "retry_after": null
+      },
+      "started_at": "2026-12-12T11:33:15.966038+00:00",
+      "finished_at": "2026-12-12T11:36:25.851897+00:00",
+      "status": "PASSED",
+      "stage": "Verification completed",
+      "action": null,
+      "events": [
+        {
+          "id": "c5f3dbdd-89d5-4c06-b148-ebcb6763393c",
+          "source": "testing-lab-c5b033fc1d7b4e519fde8f9abb5f8f71",
+          "event_key": "payment-01",
+          "event_type": "payment.succeeded",
+          "status": "FAILED",
+          "attempt_count": 8,
+          "manual_retry_count": 2,
+          "created_at": "2026-12-12T11:33:16.051693Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:35:54.979766Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:33:16.978565Z",
+              "finished_at": "2026-12-12T11:33:17.039235Z",
+              "duration_ms": 31,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:33:16.051693Z",
+              "next_attempt_at": "2026-12-12T11:33:18.061225Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 32,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-12T11:33:18.102332Z",
+              "finished_at": "2026-12-12T11:33:18.393646Z",
+              "duration_ms": 267,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:33:18.061225Z",
+              "next_attempt_at": "2026-12-12T11:33:20.825099Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 32,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 3,
+              "started_at": "2026-12-12T11:33:21.187811Z",
+              "finished_at": "2026-12-12T11:33:21.206216Z",
+              "duration_ms": 8,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:33:20.825099Z",
+              "next_attempt_at": "2026-12-12T11:33:25.621127Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 32,
+              "is_circuit_probe": false
+            },
+            {
+              "attempt_no": 4,
+              "started_at": "2026-12-12T11:33:51.802102Z",
+              "finished_at": "2026-12-12T11:33:51.841954Z",
+              "duration_ms": 17,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:33:25.621127Z",
+              "next_attempt_at": "2026-12-12T11:34:00.302158Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 34,
+              "is_circuit_probe": true
+            },
+            {
+              "attempt_no": 5,
+              "started_at": "2026-12-12T11:34:22.725323Z",
+              "finished_at": "2026-12-12T11:34:22.746179Z",
+              "duration_ms": 8,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:34:00.302158Z",
+              "next_attempt_at": "2026-12-12T11:34:40.089682Z",
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 36,
+              "is_circuit_probe": true
+            },
+            {
+              "attempt_no": 6,
+              "started_at": "2026-12-12T11:34:53.470422Z",
+              "finished_at": "2026-12-12T11:34:53.535391Z",
+              "duration_ms": 43,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:34:40.089682Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": true,
+              "circuit_generation": 38,
+              "is_circuit_probe": true
+            },
+            {
+              "attempt_no": 7,
+              "started_at": "2026-12-12T11:35:24.286792Z",
+              "finished_at": "2026-12-12T11:35:24.310392Z",
+              "duration_ms": 11,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:34:55.502742Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": true,
+              "retryable": true,
+              "circuit_generation": 40,
+              "is_circuit_probe": true
+            },
+            {
+              "attempt_no": 8,
+              "started_at": "2026-12-12T11:35:54.951951Z",
+              "finished_at": "2026-12-12T11:35:54.988437Z",
+              "duration_ms": 14,
+              "http_status": 503,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-12T11:35:25.154484Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": true,
+              "retryable": true,
+              "circuit_generation": 42,
+              "is_circuit_probe": true
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-c5b033fc1d7b4e519fde8f9abb5f8f71-payment-01",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-c5b033fc1d7b4e519fde8f9abb5f8f71-payment-01"
+          },
+          "idempotency_key": "9bf65f1a672c48288d6715bdbb053db4117b60055be47d7ca81246cab89cf6ea",
+          "lease_until": null,
+          "confirmed_orders": 0,
+          "receipt": null
+        },
+        {
+          "id": "03edaac6-badb-451d-917b-76d81b500817",
+          "source": "testing-lab-c5b033fc1d7b4e519fde8f9abb5f8f71",
+          "event_key": "payment-02",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 1,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-12T11:35:55.946242Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-12T11:36:25.738774Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-12T11:36:25.672651Z",
+              "finished_at": "2026-12-12T11:36:25.741524Z",
+              "duration_ms": 56,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-12T11:35:55.946242Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false,
+              "circuit_generation": 44,
+              "is_circuit_probe": true
+            }
+          ],
+          "destination_id": "order-confirmation",
+          "wait_reason": null,
+          "order_id": "testing-lab-c5b033fc1d7b4e519fde8f9abb5f8f71-payment-02",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-c5b033fc1d7b4e519fde8f9abb5f8f71-payment-02"
+          },
+          "idempotency_key": "2551a3b8e50d8f1554bb0f669ab0f2127327aa018bf4fa71fbeda6dafaca16fd",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-12T11:36:25.691593+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-c5b033fc1d7b4e519fde8f9abb5f8f71-payment-02"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "submitted": 2,
+        "accepted": 2,
+        "unique_events": 2,
+        "delivered": 1,
+        "failed": 1,
+        "pending": 0,
+        "attempts": 9,
+        "automatic_retries": 5,
+        "manual_retries": 2,
+        "confirmed_orders": 1,
+        "receipts": 1,
+        "median_ms": 17,
+        "p95_ms": 267
+      },
+      "submissions": [
+        {
+          "request": {
+            "source": "testing-lab-c5b033fc1d7b4e519fde8f9abb5f8f71",
+            "event_key": "payment-01",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-c5b033fc1d7b4e519fde8f9abb5f8f71-payment-01",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "c5f3dbdd-89d5-4c06-b148-ebcb6763393c",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-c5b033fc1d7b4e519fde8f9abb5f8f71",
+            "event_key": "payment-02",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-c5b033fc1d7b4e519fde8f9abb5f8f71-payment-02",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "03edaac6-badb-451d-917b-76d81b500817",
+            "status": "PENDING"
+          }
+        }
+      ],
+      "probe": [
+        {
+          "label": "Attempt nine",
+          "request": {
+            "expected_attempt_count": 8
+          },
+          "status": 409,
+          "response": {
+            "detail": "Manual retry budget is exhausted."
+          }
+        }
+      ],
+      "checks": [
+        {
+          "expected": "Six automatic HTTP 503 attempts and two manual slots remain",
+          "passed": true,
+          "observed": [
+            503,
+            503,
+            503,
+            503,
+            503,
+            503
+          ]
+        },
+        {
+          "expected": "Five persisted delays respect the nominal backoff plus up to 25% jitter",
+          "passed": true,
+          "observed": [
+            1.02199,
+            2.431453,
+            4.414911,
+            8.460204,
+            17.343503
+          ]
+        },
+        {
+          "expected": "Eight HTTP 503 attempts, exactly two manual and no slot remaining",
+          "passed": true,
+          "observed": [
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503
+          ]
+        },
+        {
+          "expected": "Reservation returned 409 and eight attempts remain",
+          "passed": true,
+          "observed": [
+            {
+              "label": "Attempt nine",
+              "request": {
+                "expected_attempt_count": 8
+              },
+              "status": 409,
+              "response": {
+                "detail": "Manual retry budget is exhausted."
+              }
+            }
+          ]
+        },
+        {
+          "expected": "Default breaker introduced actual cooldown pauses within the unchanged eight-attempt budget",
+          "passed": true,
+          "observed": {
+            "probe_attempt_numbers": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "seconds": [
+              30.595886,
+              30.883369,
+              30.724243,
+              30.751401,
+              30.641559
+            ]
+          }
+        }
+      ],
+      "windows": [],
+      "snapshots": {
+        "Initial circuit": {
+          "destination_id": "order-confirmation",
+          "state": "CLOSED",
+          "failure_count": 0,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "cooldown_remaining_seconds": 0,
+          "opened_at": null,
+          "next_probe_at": null,
+          "transitioned_at": "2026-12-12T11:33:14.592698Z",
+          "probe_until": null,
+          "generation": 32,
+          "deferred_events": 0
+        }
+      },
+      "cleanup": "Receiver restored to normal"
+    }
+  },
+  "errors": [],
+  "retryCodes": [
+    202,
+    202
+  ],
+  "authCodes": [
+    401,
+    403
+  ]
+}

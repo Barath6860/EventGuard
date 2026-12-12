@@ -52,6 +52,19 @@ export const demonstrations = [
       ["duplicate", "Signed duplicate", "Identical and freshly signed replays reuse one event, order and receipt."],
       ["invalid_payload", "Signed invalid envelope", "Authentication succeeds. Payload validation returns HTTP 422."],
       ["conflict", "Signed conflicting content", "The changed amount returns HTTP 409. The original payment stays intact."]] },
+  { key: "circuit", title: "Circuit Breaker", concept: "The worker pauses a destination after repeated failures and uses one real queued event to check recovery.",
+    cases: [
+      ["closed", "Normal closed operation", "A signed payment succeeds while the circuit stays closed."],
+      ["opens", "Open after three failures", "Watch qualifying HTTP 503 results open the circuit."],
+      ["deferred", "Durable pending payments", "Accept a new payment while the open circuit prevents an attempt."],
+      ["recovers", "Successful recovery probe", "One eligible payment closes the circuit and the queue resumes."],
+      ["reopens", "Failed recovery probe", "A failed probe reopens the circuit and starts a new cooldown."],
+      ["neutral", "Non-qualifying failures", "HTTP 400 and 422 leave a closed circuit healthy. Two neutral probes are followed by a successful probe."],
+      ["retry_after", "Retry-After integration", "The event still waits for its own Retry-After restriction."],
+      ["concurrent", "Concurrent workers", "Start two isolated workers before observing the single recovery probe."],
+      ["crash", "Worker crash and recovery", "Use the documented external worker restart and crash procedure in an isolated stack."],
+      ["default_budget", "Default breaker retry budget", "Use the event drawer for two manual reservations after six automatic attempts."],
+    ] },
 ];
 
 export const runStates = {

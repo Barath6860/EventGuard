@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
@@ -27,6 +28,7 @@ const plan = {
   concurrent: ["retry_race"],
   healthy: ["scheduled_wait"],
   eligibility: ["empty", "sparse", "normal", "abnormal"],
+  circuit: ["closed", "opens", "deferred", "recovers", "reopens", "neutral", "retry_after", "concurrent", "crash", "default_budget"],
   webhook_security: ["valid", "missing", "invalid_signature", "tampered", "expired", "future",
     "duplicate", "invalid_payload", "conflict"],
 };
@@ -90,14 +92,15 @@ async function manuallyRetry(page) {
 }
 
 async function operator(page, group, test) {
-  if (group === "budget") {
-    const limits = test === "exhaust" ? [6, 7] : [6];
+  if (group === "budget" || (group === "circuit" && test === "default_budget")) {
+    const exhaust = test === "exhaust" || test === "default_budget";
+    const limits = exhaust ? [6, 7] : [6];
     for (const limit of limits) {
       const run = await waitRun(page, r => r.status === "WAITING_OPERATOR" && r.events[0]?.attempt_count === limit);
       if (finalStates.includes(run.status)) return;
       await manuallyRetry(page);
     }
-    if (test === "exhaust") {
+    if (exhaust) {
       const run = await waitRun(page, r => r.action === "budget_probe");
       if (!run.action) return;
       await snapshot(page, "05-eight-attempts");
@@ -112,8 +115,26 @@ async function operator(page, group, test) {
   } else if (group === "concurrent") {
     const run = await waitRun(page, r => r.action === "race");
     if (run.action) await page.getByRole("button", { name: "Send competing retry requests" }).click();
-  } else if (group === "durability" && !process.env.EVENTGUARD_EXTERNAL_RECOVERY) {
-    note("External recovery was not requested. Observing the native run without interrupting its worker.");
+  } else if ((group === "circuit" && test === "crash") || group === "durability") {
+    const project = process.env.EVENTGUARD_ISOLATED_DOCKER_PROJECT;
+    if (project?.startsWith("eventguard-circuit-")) {
+      const docker = (...args) => execFileSync(process.env.EVENTGUARD_DOCKER || "docker",
+        ["compose", "-p", project, ...args], { stdio: "ignore", timeout: 20_000 });
+      if (group === "circuit") {
+        const opened = await waitRun(page, r => Boolean(r.snapshots["Before external worker restart"]));
+        if (finalStates.includes(opened.status)) return;
+        docker("restart", "worker");
+      }
+      const ready = await waitRun(page, r => group === "circuit"
+        ? Boolean(r.snapshots["Owned committed probe"])
+        : r.events.some(event => event.receipt && event.attempts.some(attempt => attempt.outcome === "STARTED")));
+      if (finalStates.includes(ready.status)) return;
+      docker("kill", "-s", "SIGKILL", "worker");
+      docker("start", "worker");
+    } else if (!process.env.EVENTGUARD_EXTERNAL_RECOVERY) {
+      note("External recovery requires the dedicated isolated-worker procedure.");
+    }
+
   }
 }
 

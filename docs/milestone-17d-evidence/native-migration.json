@@ -1,0 +1,14 @@
+{
+  "database": "eventguard_dev",
+  "before": "0007_manual_retry",
+  "after": "0008_destination_circuits",
+  "preserved": {
+    "events": 847,
+    "delivery_attempts": 1005,
+    "receiver.orders": 747,
+    "receiver.processed_events": 747,
+    "metric_windows": 6671,
+    "anomaly_scores": 77,
+    "anomaly_alerts": 65
+  }
+}
