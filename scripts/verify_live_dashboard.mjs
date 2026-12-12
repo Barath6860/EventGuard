@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
+import { signedWebhook } from "./webhook_request.mjs";
 
 const { chromium, devices } = await import(pathToFileURL(process.env.EVENTGUARD_PLAYWRIGHT));
 const base = process.env.EVENTGUARD_DASHBOARD_URL || "http://127.0.0.1:5173/";
@@ -59,7 +60,8 @@ async function fault(mode = "normal", key, retryAfter) {
 async function submit(key) {
   const payload = { source, event_key: key, event_type: "payment.succeeded",
     payload: { order_id: source + "-" + key, amount: 2000, currency: "INR", status: "payment_success" } };
-  const result = await post("http://127.0.0.1:8000/events", payload);
+  const response = await fetch("http://127.0.0.1:8000/events", { method: "POST", ...signedWebhook(payload) });
+  const result = { status: response.status, data: await response.json() };
   assert.equal(result.status, 202, JSON.stringify(result.data));
   return { id: result.data.event_id, key, payload };
 }

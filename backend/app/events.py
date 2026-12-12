@@ -10,18 +10,27 @@ from backend.app.database import get_session
 from backend.app.event_payload import payload_hash
 from backend.app.event_schemas import EventAccepted, EventSubmission
 from backend.app.models import Event
+from backend.app.webhook_auth import SignedWebhookRoute
+from source.webhook import SIGNATURE_HEADER, TIMESTAMP_HEADER
 
 
-router = APIRouter()
+router = APIRouter(route_class=SignedWebhookRoute)
 
 
 @router.post(
     "/events",
     status_code=status.HTTP_202_ACCEPTED,
     responses={
+        401: {"description": "Webhook signature or timestamp authentication failed."},
         409: {"description": "This source and event key identify a different event."},
         503: {"description": "Event storage is temporarily unavailable."},
     },
+    openapi_extra={"parameters": [
+        {"name": TIMESTAMP_HEADER, "in": "header", "required": True, "schema": {"type": "string"},
+         "description": "Unix time in whole seconds, included in the signed message."},
+        {"name": SIGNATURE_HEADER, "in": "header", "required": True, "schema": {"type": "string"},
+         "description": "v1= plus the HMAC-SHA256 digest of timestamp + dot + raw body."},
+    ]},
 )
 def accept_event(
     event: EventSubmission, session: Annotated[Session, Depends(get_session)]

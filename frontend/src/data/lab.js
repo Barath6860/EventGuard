@@ -41,6 +41,17 @@ export const demonstrations = [
       ["sparse", "Sparse window", "Three observations, calculated rates, NULL P95 and no score."],
       ["normal", "Normal eligible window", "At least five healthy observations. Inspect the actual score and classification."],
       ["abnormal", "Abnormal eligible window", "At least five slow successful observations. Inspect actual alert evidence."]] },
+  { key: "webhook_security", title: "Webhook Security — HMAC Verification",
+    concept: "The backend signs synthetic requests. Intake checks the timestamp and exact bytes before storing an event.",
+    cases: [["valid", "Valid signature", "Expect intake HTTP 202 and one successful delivery."],
+      ["missing", "Missing signature", "Expect HTTP 401 and zero stored events."],
+      ["invalid_signature", "Invalid signature", "A signature made with a different key returns HTTP 401."],
+      ["tampered", "Tampered payment amount", "Changing the signed body returns HTTP 401."],
+      ["expired", "Expired timestamp", "A valid signature on an old request returns HTTP 401."],
+      ["future", "Future timestamp", "A valid signature beyond the clock tolerance returns HTTP 401."],
+      ["duplicate", "Signed duplicate", "Identical and freshly signed replays reuse one event, order and receipt."],
+      ["invalid_payload", "Signed invalid envelope", "Authentication succeeds. Payload validation returns HTTP 422."],
+      ["conflict", "Signed conflicting content", "The changed amount returns HTTP 409. The original payment stays intact."]] },
 ];
 
 export const runStates = {

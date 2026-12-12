@@ -34,6 +34,8 @@ Open [EventGuard](http://127.0.0.1:8080) and sign in as **operator** with the pa
 
 The Docker database is `eventguard_docker`. Windows development and test databases use the separate native workflow. [Docker walkthrough and verification evidence](docs/milestone-17.md).
 
+Signed intake and the synthetic payment sender are covered in the [HMAC guide](docs/milestone-17c-hmac.md).
+
 ## Native Windows setup
 
 The existing [Milestone 15 instructions](docs/milestone-15.md#run-locally-in-powershell) cover running FastAPI, the worker, the receiver, and Vite directly on Windows.

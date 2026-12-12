@@ -14,6 +14,8 @@ from time import sleep
 from uuid import uuid4
 
 import httpx
+
+from source.webhook import signed_json
 from sqlalchemy import text
 
 from backend.app.database import create_database_engine
@@ -130,7 +132,7 @@ class Experiment:
         body = {"source": self.source, "event_key": key, "event_type": "payment.succeeded",
                 "payload": {"order_id": self.source + "-" + (order_key or key), "amount": amount,
                             "currency": "INR", "status": "payment_success"}}
-        return self.post(ORIGIN + "/events", body), body
+        return self.client.post(ORIGIN + "/events", **signed_json(body)), body
 
     def fault(self, mode="normal", key=None, retry_after=None):
         body = {"mode": mode}

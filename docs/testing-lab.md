@@ -36,7 +36,7 @@ $env:EVENTGUARD_LAB_TOKEN_FILE = Join-Path (Resolve-Path '.env.auth-local').Path
 npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173
 ```
 
-Open [EventGuard](http://127.0.0.1:5173/), sign in, and select **Testing Lab**. Choose **Demonstration**, choose **Subtest**, and select **Run demonstration**. Expand **Expected versus observed**, **HTTP evidence**, or an event’s **Delivery timeline and stable key**. **Open event details** opens the ordinary event drawer. Use the **Events**, **Metrics**, and **Anomaly Alerts** links for the other views. See [the interview walkthrough](interview-demos/00_README.md) for the exact steps for all 12 groups.
+Open [EventGuard](http://127.0.0.1:5173/), sign in, and select **Testing Lab**. Choose **Demonstration**, choose **Subtest**, and select **Run demonstration**. Expand **Expected versus observed**, **HTTP evidence**, or an event’s **Delivery timeline and stable key**. **Open event details** opens the ordinary event drawer. Use the **Events**, **Metrics**, and **Anomaly Alerts** links for the other views. See [the interview walkthrough](interview-demos/00_README.md) for the exact steps for all 13 groups.
 
 ## Architecture and code
 
@@ -70,7 +70,7 @@ Browser calls use the same-origin `/api/lab` proxy. Receiver control is never fo
 - Destination timestamps are UTC internally. IST is the initial display choice. The same epoch time drives retries and session policies. The deployed model is `if-v2-d98e52d236ac428c`, trained on 1,000 windows using 128 trees, up to 256 samples per tree, five features, and threshold `-0.018367479674222253`.
 - Metric windows cover 60 seconds. The roughly five-second telemetry check is a cadence, and worker load can delay scoring. The empty demonstration needs an established destination series. Outside traffic makes a planned empty or sparse window incomplete. No traffic is deleted or inserted to change the window. Slow success may score anomalous without triggering retries. The lab reports observed classifications and does not claim a root cause.
 - The dashboard has no browser-only worker interruption. The optional [external observer](../scripts/observe_lab_worker.py) prompts before running a dedicated worker that it owns. It cannot manage other processes. The ordinary website continues to observe leases, attempts and confirmed orders. See the durability guide for the exact external workflow.
-- Docker configuration forwards the lab API and mounts a separate lab token for the private receiver control. Run the existing setup script again to create the new token file without overwriting existing secrets. Set both `EVENTGUARD_TESTING_LAB=1` and `EVENTGUARD_DEMO_FAULTS=1` for an opted-in Compose run. Docker build and runtime execution remain pending.
+- Docker configuration forwards the lab API and mounts a separate lab token for the private receiver control. Run the existing setup script again to create the new token file without overwriting existing secrets. Set both `EVENTGUARD_TESTING_LAB=1` and `EVENTGUARD_DEMO_FAULTS=1` for an opted-in Compose run. Docker execution is recorded in the Milestone 17 runtime audit.
 
 ## Reproduce checks
 
@@ -154,3 +154,8 @@ The [preflight capture](interview-demos/media/chrome-preflight.json) preserves t
 Read-only SQL reconciled the browser evidence with 64 terminal event records and eight current metric windows. The original development HTTP 422 example remained FAILED with one attempt, 1281 ms duration, no orders and no receipts. Chrome cancelled a persistent fault after its first recorded 503, and the accepted event stayed stored while the receiver returned to normal.
 
 The complete source changes are the lab modules, FastAPI route registration, scoped receiver ownership, React pages and style, existing API/navigation/polling integration, test and observer scripts, tests, documentation, and native/Docker proxy and configuration wiring. The worker, retry rules, validation rules, model, database schema, and historical experiment records retain their existing roles.
+
+
+## Webhook Security — group 13
+
+Choose **Webhook Security — HMAC Verification** and select a subtest. The authenticated backend controls the exact body, timestamp and signature, then calls the same intake route used by the synthetic payment CLI. The browser displays the scenario, response status and database evidence. For failures before intake persistence, the run has zero events, attempts, confirmed orders and receipts. Existing groups also submit signed requests internally. [Protocol, startup, and security walkthrough](milestone-17c-hmac.md) · [Interview demo](interview-demos/13_webhook_security.md).

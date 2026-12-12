@@ -33,7 +33,7 @@ Objectives: durable intake; traceable attempt history; recovery from temporary f
 
 ```text
  Source simulator (payment success)
-             | POST /events (webhook)
+             | HMAC-signed POST /events (webhook)
              v
  FastAPI intake -----> PostgreSQL durable event queue
                               | due events / leases
@@ -180,6 +180,8 @@ React overview: total accepted unique events, delivered (including recovered), r
 Demo scenarios: normal success; temporary 503 then recovery; permanent 400 then terminal failure; receiver commit then delayed response causing timeout and duplicate-safe retry; repeated intake; abnormal metric windows; restart and reclaim. Show logs, timestamps and receiver order count rather than claiming success from dashboard alone.
 
 ## 13. Security and limits
+
+Webhook intake verifies HMAC-SHA256 over the signed timestamp and exact raw body before JSON validation or database use. Senders use a separate file-backed signing key. A valid replay can authenticate within the time window, while intake idempotency still protects against duplicate effects. See [Milestone 17C](docs/milestone-17c-hmac.md) for the protocol and limits.
 
 Local trusted demo only. Configured allowlist of destination URLs, not arbitrary user-supplied destinations (SSRF risk). Bound payload sizes and network timeouts. Credentials through environment variables, .env excluded from Git; provide .env.example without secrets. Validate payloads and avoid storing real personal/payment data. Restrict CORS to intended frontend. Disable or protect fault and replay routes outside demo. Public deployment would require authentication, authorization, TLS, rate limits, secret management and operational monitoring. Do not claim production readiness, universal duplicate prevention or guaranteed recovery. A single worker limits throughput; scaling requires safe claims, lease ownership, concurrency controls and load tests.
 

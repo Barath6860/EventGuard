@@ -1,0 +1,20 @@
+{
+  "docker_port": 8093,
+  "source": "hmac-gateway-6715b0289704411c912a65d6ecefe86c",
+  "responses": {
+    "unsigned": 401,
+    "incorrect": 401,
+    "tampered": 401,
+    "duplicate_signature": 401,
+    "duplicate_timestamp": 401,
+    "unsigned_malformed_json": 401,
+    "wrong_key_malformed_json": 401,
+    "signed_malformed_json": 422
+  },
+  "database": {
+    "events": 0,
+    "attempts": 0,
+    "orders": 0,
+    "receipts": 0
+  }
+}

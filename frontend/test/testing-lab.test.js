@@ -3,9 +3,9 @@ import { test } from "node:test";
 import { demonstrations, retrySchedule, terminalStates } from "../src/data/lab.js";
 import { formatTimestamp } from "../src/data/timezone.js";
 
-test("there are twelve distinct demonstrations", () => {
-  assert.equal(demonstrations.length, 12);
-  assert.equal(new Set(demonstrations.map(demo => demo.key)).size, 12);
+test("there are thirteen distinct demonstrations", () => {
+  assert.equal(demonstrations.length, 13);
+  assert.equal(new Set(demonstrations.map(demo => demo.key)).size, 13);
   assert.ok(demonstrations.every(demo => demo.cases.length > 0));
   assert.deepEqual([...terminalStates], ["PASSED", "FAILED", "INCOMPLETE", "CANCELLED", "INTERRUPTED"]);
 });

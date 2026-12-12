@@ -25,3 +25,4 @@ local-login.json*
 postgres-password*
 proxy-token*
 lab-token*
+webhook-signing-key*

@@ -1,0 +1,128 @@
+[
+  {
+    "case": "valid",
+    "source": "testing-lab-cbed92ac07d54b0aaf845dd887a33e1f",
+    "events": 1,
+    "attempts": 1,
+    "orders": 1,
+    "receipts": 1,
+    "responses": [
+      202
+    ],
+    "run_id": "cbed92ac-07d5-4b0a-af84-5dd887a33e1f",
+    "event_ids": [
+      "41b87a17-3193-4f5d-8b00-9a8a7c40fab5"
+    ]
+  },
+  {
+    "case": "missing",
+    "source": "testing-lab-4b227da355d54c86891f8ac43fa0b8fa",
+    "events": 0,
+    "attempts": 0,
+    "orders": 0,
+    "receipts": 0,
+    "responses": [
+      401
+    ],
+    "run_id": "4b227da3-55d5-4c86-891f-8ac43fa0b8fa",
+    "event_ids": []
+  },
+  {
+    "case": "invalid_signature",
+    "source": "testing-lab-f0d3013ee7bc4378a65e5f7ec67f5fdd",
+    "events": 0,
+    "attempts": 0,
+    "orders": 0,
+    "receipts": 0,
+    "responses": [
+      401
+    ],
+    "run_id": "f0d3013e-e7bc-4378-a65e-5f7ec67f5fdd",
+    "event_ids": []
+  },
+  {
+    "case": "tampered",
+    "source": "testing-lab-5e22fa138dde486d932e49399a47afde",
+    "events": 0,
+    "attempts": 0,
+    "orders": 0,
+    "receipts": 0,
+    "responses": [
+      401
+    ],
+    "run_id": "5e22fa13-8dde-486d-932e-49399a47afde",
+    "event_ids": []
+  },
+  {
+    "case": "expired",
+    "source": "testing-lab-ffba2846f4734f2da23f786e8f6a6bef",
+    "events": 0,
+    "attempts": 0,
+    "orders": 0,
+    "receipts": 0,
+    "responses": [
+      401
+    ],
+    "run_id": "ffba2846-f473-4f2d-a23f-786e8f6a6bef",
+    "event_ids": []
+  },
+  {
+    "case": "future",
+    "source": "testing-lab-75ad335ebd9a46f785721d84cf94fc56",
+    "events": 0,
+    "attempts": 0,
+    "orders": 0,
+    "receipts": 0,
+    "responses": [
+      401
+    ],
+    "run_id": "75ad335e-bd9a-46f7-8572-1d84cf94fc56",
+    "event_ids": []
+  },
+  {
+    "case": "duplicate",
+    "source": "testing-lab-54263925f65345e08f1a354ea3f8fb43",
+    "events": 1,
+    "attempts": 1,
+    "orders": 1,
+    "receipts": 1,
+    "responses": [
+      202,
+      202,
+      202
+    ],
+    "run_id": "54263925-f653-45e0-8f1a-354ea3f8fb43",
+    "event_ids": [
+      "95e4e8db-11f8-4dc9-845c-eac1092682c2"
+    ]
+  },
+  {
+    "case": "invalid_payload",
+    "source": "testing-lab-cdb10443929e489ab18977b2b2cb9ff8",
+    "events": 0,
+    "attempts": 0,
+    "orders": 0,
+    "receipts": 0,
+    "responses": [
+      422
+    ],
+    "run_id": "cdb10443-929e-489a-b189-77b2b2cb9ff8",
+    "event_ids": []
+  },
+  {
+    "case": "conflict",
+    "source": "testing-lab-bd42a04263474e3c89001b426acef377",
+    "events": 1,
+    "attempts": 1,
+    "orders": 1,
+    "receipts": 1,
+    "responses": [
+      202,
+      409
+    ],
+    "run_id": "bd42a042-6347-4e3c-8900-1b426acef377",
+    "event_ids": [
+      "ef34ac61-b793-44b5-a920-f9fcedaa4e05"
+    ]
+  }
+]

@@ -26,8 +26,9 @@ Start with the [native setup and Testing Lab architecture](../testing-lab.md), t
 | 10 | [Concurrent retry requests](10_Concurrent_retry_requests.md) |
 | 11 | [Healthy traffic during retry waiting](11_Healthy_traffic_during_retries.md) |
 | 12 | [ML window eligibility](12_ML_window_eligibility.md) |
+| 13 | [Webhook Security — HMAC verification](13_webhook_security.md) |
 
-Begin with the architecture, then cover receiver modes, automatic recovery, budget, Retry-After, idempotency, content conflict and rollback. Move to concurrency and healthy traffic, then the controlled worker-recovery exercise. Finish with the four metric eligibility cases, the actual Metrics and Alerts pages, and the [Milestone 16 measurements](../milestone-16.md). Discuss single-worker throughput, localhost trust, model errors, and pending Docker runtime verification.
+Begin with the architecture, then cover receiver modes, automatic recovery, budget, Retry-After, idempotency, content conflict and rollback. Move to concurrency and healthy traffic, then the controlled worker-recovery exercise. Finish with the four metric eligibility cases, the actual Metrics and Alerts pages, and the [Milestone 16 measurements](../milestone-16.md). Discuss single-worker throughput, localhost trust, model errors, and the completed Docker runtime audit.
 
 Select a subtest and use **Run demonstration**. Keep the tab open during operator steps. **Open event details** shows the standard drawer. **Cancel run** stops the orchestration and releases its owned fault. Accepted events remain durable. **Restore normal mode** cannot clear somebody else’s fault. [Manual Swagger and pgAdmin reference](../manual-testing-guide.md).
 

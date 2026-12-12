@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
+import { signedWebhook } from "./webhook_request.mjs";
 
 const output = resolve(process.env.EVENTGUARD_DOCKER_EVIDENCE || "docs/milestone-17-evidence");
 const base = new URL(process.env.EVENTGUARD_DASHBOARD_URL || "http://127.0.0.1:8080/");
@@ -51,8 +52,7 @@ async function until(getValue, condition, label, timeout = 70_000) {
 async function submit(key) {
   const body = { source, event_key: key, event_type: "payment.succeeded",
     payload: { order_id: source + "-" + key, amount: 2000, currency: "INR", status: "payment_success" } };
-  const response = await fetch(endpoint("/events"), { method: "POST",
-    headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const response = await fetch(endpoint("/events"), { method: "POST", ...signedWebhook(body, secretDir) });
   assert.equal(response.status, 202);
   return { key, id: (await response.json()).event_id };
 }

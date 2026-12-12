@@ -336,3 +336,8 @@ Chrome reproduced the Interrupted warning after restarting a backend that had al
 Milestone 17 runtime verification is complete. Docker remains a local deployment. Persistent experiment metadata remains a future improvement. Milestone 18 awaits approval.
 
 The initial native regression created two unlinked audit-only fixture scores before the fixture change. The two exact new test-version rows were cleaned up. Existing database records and Docker volumes were preserved. Both isolated Compose projects were stopped with their volumes retained. The owner’s stack stayed healthy and its receiver reported normal mode.
+
+
+## Milestone 17C signed intake setup
+
+Run `.\.venv\Scripts\python.exe -m scripts.setup_docker` again before starting the HMAC-enabled images. It adds the missing `webhook-signing-key` and preserves the existing operator credentials, other secrets and volume. Run `docker compose up -d --build` with the existing demo flags if you use Testing Lab. The backend mounts the file at `/run/secrets/webhook_signing_key`. The gateway forwards the provider's headers with the raw body. Use `python -m source.payment --docker EVENT-KEY` or the signed JSON-file sender for new requests. Review the exact signature and native/Docker commands in [Milestone 17C](milestone-17c-hmac.md).

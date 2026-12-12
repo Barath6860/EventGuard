@@ -21,6 +21,8 @@ GROUPS = {
     "concurrent": ("retry_race",),
     "healthy": ("scheduled_wait",),
     "eligibility": ("empty", "sparse", "normal", "abnormal"),
+    "webhook_security": ("valid", "missing", "invalid_signature", "tampered", "expired", "future",
+                         "duplicate", "invalid_payload", "conflict"),
 }
 TRAFFIC_GROUPS = ("anomaly", "eligibility")
 MAX_RUN_SECONDS = 240

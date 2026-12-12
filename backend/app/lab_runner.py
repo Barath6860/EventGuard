@@ -9,6 +9,7 @@ import httpx
 
 from backend.app.lab_evidence import evidence, summarize
 from backend.app.lab_settings import MAX_RUN_SECONDS, RunOptions, destination, payment_for, token_headers
+from source.webhook import signed_json
 
 
 logger = logging.getLogger(__name__)
@@ -110,11 +111,11 @@ class LabRun:
         if self.fault:
             await self.set_fault({"mode": "normal"})
 
-    async def submit(self, client, body):
+    async def submit(self, client, body, *, wire=None):
         if self.stop:
             raise StopRun()
         self.status, self.stage = "RUNNING", "Submitting payment through the intake API"
-        response = await client.post("/events", json=body)
+        response = await client.post("/events", **(signed_json(body) if wire is None else wire))
         self.submissions.append({"request": body, "status": response.status_code, "response": response.json()})
         return response
 

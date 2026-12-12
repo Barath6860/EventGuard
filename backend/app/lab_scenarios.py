@@ -2,6 +2,7 @@ from datetime import datetime
 
 from backend.app.lab_runner import Incomplete
 from backend.app.lab_traffic import observe_traffic
+from backend.app.lab_webhook import verify_webhook
 
 
 FAULTS = {
@@ -247,5 +248,7 @@ async def demonstrate(run, client):
         await observe_traffic(run, client)
     elif group == "healthy":
         await healthy(run, client)
+    elif group == "webhook_security":
+        await verify_webhook(run, client, case)
     elif group == "durability":
         await durability(run, client)

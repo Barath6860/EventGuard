@@ -18,6 +18,7 @@ from backend.worker.delivery import DeliveryError, process_claim, receiver_url
 from backend.worker.queue import claim_due_event, finish_claim, recover_expired_lease
 from receiver.main import create_app
 from receiver.models import Order, ProcessedEvent
+from source.webhook import signed_json
 
 
 ORIGIN = "http://127.0.0.1"
@@ -25,7 +26,7 @@ PASSWORD = "monitoring-test-fixture"
 
 
 @pytest.fixture
-def demo(database_engine, monkeypatch):
+def demo(database_engine, monkeypatch, webhook_key):
     source = f"phase-13b-{uuid4()}"
 
     def test_session():
@@ -58,13 +59,13 @@ def demo(database_engine, monkeypatch):
 
 
 def submit(client, source, key="PAY-1"):
-    response = client.post("/events", json={
+    response = client.post("/events", **signed_json({
         "source": source, "event_key": key, "event_type": "payment.succeeded",
         "payload": {
             "order_id": f"{source}-{key}", "amount": 2000, "currency": "INR",
             "status": "payment_success", "secret_fixture": "DO-NOT-EXPOSE",
         },
-    })
+    }))
     assert response.status_code == 202
     return response.json()["event_id"]
 

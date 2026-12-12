@@ -9,6 +9,8 @@ from time import monotonic, sleep
 from uuid import uuid4
 
 import httpx
+
+from source.webhook import signed_json
 from sqlalchemy import text
 
 from backend.app.database import create_database_engine
@@ -117,7 +119,7 @@ def submit(client, source, key):
         "source": source, "event_key": key, "event_type": "payment.succeeded",
         "payload": {"order_id": f"ORD-{key}", "amount": 2000, "currency": "INR", "status": "payment_success"},
     }
-    response = client.post(INTAKE, json=body)
+    response = client.post(INTAKE, **signed_json(body))
     assert response.status_code == 202, response.status_code
     return {"request": body, "response": response.json(), "intake_status": response.status_code}
 

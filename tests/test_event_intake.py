@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from backend.app.database import get_session
 from backend.app.main import app
 from backend.app.models import Event
+from source.webhook import signed_json
 
 
 @pytest.fixture
@@ -33,7 +34,7 @@ def payment_event(database_engine):
 
 
 @pytest.fixture
-def submit_events(database_engine):
+def submit_events(database_engine, webhook_key):
     def test_session():
         with Session(database_engine) as session:
             yield session
@@ -44,9 +45,9 @@ def submit_events(database_engine):
             async with AsyncClient(transport=transport, base_url="http://testserver") as client:
                 if concurrent:
                     return await asyncio.gather(
-                        *(client.post("/events", json=event) for event in events)
+                        *(client.post("/events", **signed_json(event, key=webhook_key)) for event in events)
                     )
-                return [await client.post("/events", json=event) for event in events]
+                return [await client.post("/events", **signed_json(event, key=webhook_key)) for event in events]
 
         return asyncio.run(send())
 

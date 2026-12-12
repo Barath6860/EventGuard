@@ -27,6 +27,8 @@ const plan = {
   concurrent: ["retry_race"],
   healthy: ["scheduled_wait"],
   eligibility: ["empty", "sparse", "normal", "abnormal"],
+  webhook_security: ["valid", "missing", "invalid_signature", "tampered", "expired", "future",
+    "duplicate", "invalid_payload", "conflict"],
 };
 const selectedGroups = process.env.EVENTGUARD_LAB_GROUPS?.split(",") || Object.keys(plan);
 const finalStates = ["PASSED", "FAILED", "CANCELLED", "INCOMPLETE"];

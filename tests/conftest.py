@@ -2,6 +2,7 @@ import socket
 import threading
 import time
 from contextlib import contextmanager
+from secrets import token_bytes
 
 import pytest
 import uvicorn
@@ -53,3 +54,13 @@ def live_receiver(database_engine):
             del app.dependency_overrides[get_session]
 
     return serve
+
+@pytest.fixture
+def webhook_key(tmp_path, monkeypatch):
+    key = token_bytes(32)
+    file = tmp_path / "webhook-signing-key"
+    file.write_text(key.hex(), encoding="ascii")
+    monkeypatch.setenv("EVENTGUARD_WEBHOOK_KEY_FILE", str(file))
+    monkeypatch.delenv("EVENTGUARD_WEBHOOK_MAX_AGE", raising=False)
+    monkeypatch.delenv("EVENTGUARD_WEBHOOK_FUTURE_TOLERANCE", raising=False)
+    return key

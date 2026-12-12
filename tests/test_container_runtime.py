@@ -95,10 +95,12 @@ def test_generated_secrets_use_container_compatible_line_endings(monkeypatch, tm
     monkeypatch.setattr("sys.argv", ["setup_docker", "--generate", "--directory", str(tmp_path)])
     main()
     files = {name: (tmp_path / name).read_bytes()
-             for name in ("proxy-token", "postgres-password", "local-auth.json", "local-login.json")}
+             for name in ("proxy-token", "postgres-password", "local-auth.json", "local-login.json", "webhook-signing-key")}
     for content in files.values():
         assert content.endswith(bytes([10])) and bytes([13]) not in content
     assert len(files["proxy-token"].strip()) == 64
+    assert len(bytes.fromhex(files["webhook-signing-key"].decode("ascii").strip())) == 32
+    assert files["webhook-signing-key"] != files["proxy-token"]
     saved = json.loads(files["local-auth.json"])
     login = json.loads(files["local-login.json"])
     assert auth.hash_password(login["password"], bytes.fromhex(saved["salt"])).hex() == saved["password_digest"]

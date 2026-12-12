@@ -2,13 +2,25 @@
 
 This guide uses the native Windows services and **synthetic payments**. Each scenario uses the real intake API, PostgreSQL, worker and receiver. The expected results below are demonstration checks. The live verification section records the runs actually executed for this guide.
 
+## Signed intake workflow (Milestone 17C)
+
+Start with the [HMAC setup and Python signing example](milestone-17c-hmac.md#native-windows-startup). For each payment body below, paste the exact JSON into a UTF-8 file, then sign and send it from PowerShell. These instructions replace the old unsigned intake steps. Continue to use Receiver Swagger for fault controls and Backend Swagger for authenticated read and retry endpoints.
+
+~~~powershell
+$paymentFile = Join-Path $env:TEMP 'eventguard-demo-payment.json'
+notepad $paymentFile
+.\.venv\Scripts\python.exe -m source.payment --body-file $paymentFile
+~~~
+
+The syntax for Docker is `.\.venv\Scripts\python.exe -m source.payment --docker --body-file $paymentFile`. Keep the source and event key aligned with the selected fault. For a duplicate test, send the same file again. A changed amount under the same identity returns 409 when signed. For the deliberate receiver 422 test, sign the JSON with the missing payment status as shown. That envelope is accepted by intake and rejected later by the receiver. Intake returns 401 for unsigned requests. Use Lab group 13 for authentication failures.
+
 ## Before testing
 
 Open three tabs:
 
 | Tab | URL | What you use it for |
 | --- | --- | --- |
-| Backend Swagger | [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) | Submit `POST /events`, inspect `GET /events/{event_id}`, or request `POST /events/{event_id}/retry` |
+| Backend Swagger | [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) | Inspect the intake schema, use the signed CLI for submissions, and inspect `GET /events/{event_id}`, or request `POST /events/{event_id}/retry` |
 | Receiver Swagger | [127.0.0.1:8001/docs](http://127.0.0.1:8001/docs) | Apply and reset `POST /demo/fault-mode` |
 | Dashboard | [127.0.0.1:5173](http://127.0.0.1:5173/) | Sign in, inspect Events, Metrics and Anomaly Alerts, and request manual retries |
 
@@ -63,7 +75,7 @@ The backend worker supplies `Idempotency-Key` on delivery. You do not add it to 
 
 ## Swagger walkthroughs
 
-All payment requests below go to the **backend**. Fault configurations go to the **receiver**. A displayed order confirmation means one row in `receiver.orders`, and a receipt means one row in `receiver.processed_events`. Use the SQL section to verify those counts.
+Sign all payment requests below with the **intake CLI** and send them to the **backend**. Fault configurations go to the **receiver**. A displayed order confirmation means one row in `receiver.orders`, and a receipt means one row in `receiver.processed_events`. Use the SQL section to verify those counts.
 
 
 ### Test 1 — Normal successful payment
@@ -78,7 +90,7 @@ Show the full healthy flow from durable intake to one order confirmation.
 }
 ```
 
-**Backend Swagger → POST /events → Try it out → Execute**
+**Signed intake CLI → save this JSON and send it**
 
 ```json
 {
@@ -114,7 +126,7 @@ Show that a temporary outage can recover on the second attempt.
 }
 ```
 
-**Backend Swagger → POST /events → Try it out → Execute**
+**Signed intake CLI → save this JSON and send it**
 
 ```json
 {
@@ -149,7 +161,7 @@ Observe exponential backoff, jitter and the automatic budget.
 }
 ```
 
-**Backend Swagger → POST /events → Try it out → Execute**
+**Signed intake CLI → save this JSON and send it**
 
 ```json
 {
@@ -175,7 +187,7 @@ In **EventGuard → Events**, filter source `placement-demo-1211-v1` and search 
 Use the PowerShell block for a dependable demo. Swagger can show an individual slow success well. For six in one window, begin right after the start of a UTC minute, use an otherwise idle queue, and process each fault/body pair below in order:
 
 1. In **Receiver Swagger → POST /demo/fault-mode**, click **Try it out**, paste the first configuration and click **Execute**.
-2. In **Backend Swagger → POST /events**, click **Try it out**, paste the matching payment and click **Execute**. Expect **202**. Open **EventGuard → Events**, filter source `placement-demo-1211-v1`, and search the matching key from `interview-pay-004-1` to `interview-pay-004-6`.
+2. Use the **signed intake CLI** with the matching payment JSON. Expect **202**. Open **EventGuard → Events**, filter source `placement-demo-1211-v1`, and search the matching key from `interview-pay-004-1` to `interview-pay-004-6`.
 3. Verify that event became **DELIVERED** with one HTTP 200 attempt around two seconds. Only then replace the fault target and execute the next payment. The first five should be completed before the minute ends, and all six are preferable. If they span a boundary, use SQL to count attempts in each actual window. A sparse window cannot count as an ML detection failure.
 4. Reset to normal after the sixth delivery and wait for the UTC minute to close. In **Metrics**, inspect the P95 chart at that minute. Then open **Anomaly Alerts** and check the card whose window start/end matches. Make sure the timezone selector matches the times you are comparing. Pass for delivery if six successful first attempts have six orders and six receipts and no retry countdown. Pass for the anomaly case if the controlled eligible window is classified anomalous and has an active matching alert. Record the actual result. A valid slow window classified normal is a false negative for this experiment.
 
@@ -389,10 +401,15 @@ try {
 
         Invoke-RestMethod -Method Post -Uri "$receiver/demo/fault-mode" `
             -ContentType 'application/json' -Body $fault -TimeoutSec 5 | Out-Null
-        $accepted = Invoke-WebRequest -Method Post -Uri "$api/events" `
-            -ContentType 'application/json' -Body $payment -TimeoutSec 5
-        if ($accepted.StatusCode -ne 202) { throw "Expected 202 for $key." }
-        $id = ($accepted.Content | ConvertFrom-Json).event_id
+        $paymentFile = New-TemporaryFile
+        try {
+            [IO.File]::WriteAllText($paymentFile.FullName, $payment)
+            $accepted = .\.venv\Scripts\python.exe -m source.payment --body-file $paymentFile.FullName
+            if ($LASTEXITCODE -ne 0 -or $accepted -notmatch '^HTTP 202 ') { throw "Expected signed intake 202 for $key." }
+            $id = ($accepted.Substring(9) | ConvertFrom-Json).event_id
+        } finally {
+            Remove-Item -LiteralPath $paymentFile.FullName
+        }
         do {
             Start-Sleep -Milliseconds 200
             $event = Invoke-RestMethod -Uri "$api/events/$id" @poll
@@ -441,7 +458,7 @@ if ($window.anomaly_score.is_anomaly) {
 
 **How the script works**
 
-1. It signs in to obtain a local cookie. `POST /events` and the loopback demo control are then called with HTTP, while `GET /events/{id}` uses the cookie to observe the worker's actual result.
+1. It signs in to obtain a local cookie. The local CLI signs `POST /events`. The script calls the loopback demo control separately. The `GET /events/{id}` request uses the cookie to observe the worker's actual result.
 2. It computes the next whole UTC minute and waits until just after it starts. The time bounds are inclusive at the start and exclusive at the end. The script stops launching events near the end to avoid crossing it.
 3. It creates one source and a unique event key and order ID per request. Since the receiver exposes only one target, it sets that exact target before submitting and waits for one slow HTTP 200 before advancing. The worker claims and delivers each event as usual.
 4. It checks actual completion time and latency. It also checks aggregate counts, P95 and rates so that a mixed window is detectable. `finally` resets the receiver during cleanup from normal execution or a handled failure. After a forced interruption, use the Swagger reset.
@@ -469,7 +486,7 @@ Observe a timeout before the receiver confirms an order.
 }
 ```
 
-**Backend Swagger → POST /events → Try it out → Execute**
+**Signed intake CLI → save this JSON and send it**
 
 ```json
 {
@@ -505,7 +522,7 @@ Verify that a valid Retry-After delays the next request.
 }
 ```
 
-**Backend Swagger → POST /events → Try it out → Execute**
+**Signed intake CLI → save this JSON and send it**
 
 ```json
 {
@@ -540,7 +557,7 @@ Show why a simulated bad request is terminal.
 }
 ```
 
-**Backend Swagger → POST /events → Try it out → Execute**
+**Signed intake CLI → save this JSON and send it**
 
 ```json
 {
@@ -573,7 +590,7 @@ Reproduce the reported missing field with a fresh event.
 }
 ```
 
-**Backend Swagger → POST /events → Try it out → Execute**
+**Signed intake CLI → save this JSON and send it**
 
 ```json
 {
@@ -607,7 +624,7 @@ Prove that the receiving application can commit even though the sender times out
 }
 ```
 
-**Backend Swagger → POST /events → Try it out → Execute**
+**Signed intake CLI → save this JSON and send it**
 
 ```json
 {
@@ -640,7 +657,7 @@ Show that submitting the same `(source, event_key)` twice does not enqueue a sec
 }
 ```
 
-**Backend Swagger → POST /events → Try it out → Execute**
+**Signed intake CLI → save this JSON and send it**
 
 ```json
 {
@@ -692,7 +709,7 @@ Demonstrate the 30-second automatic delay cap and a controlled manual recovery.
 }
 ```
 
-**Backend Swagger → POST /events → Try it out → Execute**
+**Signed intake CLI → save this JSON and send it**
 
 ```json
 {
@@ -735,7 +752,7 @@ Verify the six automatic and two manual slots, and exercise ineligible requests.
 }
 ```
 
-**Backend Swagger → POST /events → Try it out → Execute**
+**Signed intake CLI → save this JSON and send it**
 
 ```json
 {

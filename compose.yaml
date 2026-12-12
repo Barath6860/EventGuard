@@ -48,7 +48,10 @@ services:
       EVENTGUARD_PROXY_TOKEN_FILE: /run/secrets/proxy_token
       EVENTGUARD_TESTING_LAB: "${EVENTGUARD_TESTING_LAB:-0}"
       EVENTGUARD_LAB_TOKEN_FILE: /run/secrets/lab_token
-    secrets: [postgres_password, auth_config, proxy_token, lab_token]
+      EVENTGUARD_WEBHOOK_KEY_FILE: /run/secrets/webhook_signing_key
+      EVENTGUARD_WEBHOOK_MAX_AGE: "${EVENTGUARD_WEBHOOK_MAX_AGE:-300}"
+      EVENTGUARD_WEBHOOK_FUTURE_TOLERANCE: "${EVENTGUARD_WEBHOOK_FUTURE_TOLERANCE:-30}"
+    secrets: [postgres_password, auth_config, proxy_token, lab_token, webhook_signing_key]
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -130,3 +133,5 @@ secrets:
     file: ${EVENTGUARD_DOCKER_SECRETS_DIR:-./.env.docker-local}/proxy-token
   lab_token:
     file: ${EVENTGUARD_DOCKER_SECRETS_DIR:-./.env.docker-local}/lab-token
+  webhook_signing_key:
+    file: ${EVENTGUARD_DOCKER_SECRETS_DIR:-./.env.docker-local}/webhook-signing-key

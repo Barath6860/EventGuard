@@ -1,0 +1,6 @@
+{
+  "native_http": {
+    "unsigned_malformed": 401,
+    "signed_malformed": 422
+  }
+}

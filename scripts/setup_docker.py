@@ -52,6 +52,7 @@ def main() -> None:
     write_new(directory / "postgres-password", secrets.token_urlsafe(32), 0o644)
     write_new(directory / "proxy-token", secrets.token_hex(32), 0o644)
     write_new(directory / "lab-token", secrets.token_hex(32), 0o644)
+    write_new(directory / "webhook-signing-key", secrets.token_hex(32), 0o644)
     print(f"Docker secrets are ready in {directory}. Existing files were preserved.")
     if login.is_file():
         print("The generated operator login is in local-login.json. Keep it private.")
