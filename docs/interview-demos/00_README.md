@@ -2,6 +2,12 @@
 
 Start with the [native setup and Testing Lab architecture](../testing-lab.md), then sign in at [EventGuard](http://127.0.0.1:5173/). These walkthroughs use the real local pipeline and generate synthetic events with a unique run source. Previously verified event IDs are historical references. Each new run gets new IDs.
 
+## Project introduction
+
+“My project is **EventGuard — A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection**. I built it to handle the gaps between accepting a webhook and completing the receiver’s work. It verifies signed requests, durably queues events, and recovers eligible delivery failures. The receiver keeps order confirmation duplicate-safe. I used observed delivery attempts to detect abnormal behaviour and show the evidence in the dashboard.”
+
+**Resume description.** Built EventGuard, a local webhook orchestration framework with HMAC-authenticated intake, PostgreSQL-backed worker coordination, bounded retries, a durable circuit breaker, transactional idempotency, and Isolation Forest monitoring.
+
 ## Short placement demonstration
 
 1. Describe the problem. Payment notifications can fail, arrive late, or be delivered again after a lost reply. EventGuard stores accepted payments before trying delivery.

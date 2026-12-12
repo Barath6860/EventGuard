@@ -1,5 +1,7 @@
 # Milestone 17 — Local Docker setup
 
+Project: **EventGuard — A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection**.
+
 ## Baseline and scope
 
 Milestone 16 was audited and committed locally as 2d44674. Its raw evidence and earlier experiments remain under the existing documentation. This milestone adds a local Linux-container option. The native Windows workflow is still documented in [Milestone 15](milestone-15.md).

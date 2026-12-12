@@ -1,5 +1,7 @@
 # EventGuard manual testing guide
 
+Project: **EventGuard — A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection**.
+
 This guide uses the native Windows services and **synthetic payments**. Each scenario uses the real intake API, PostgreSQL, worker and receiver. The expected results below are demonstration checks. The live verification section records the runs actually executed for this guide.
 
 ## Signed intake workflow (Milestone 17C)

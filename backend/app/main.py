@@ -14,7 +14,13 @@ class HealthResponse(BaseModel):
     status: Literal["ok"]
 
 
-app = FastAPI(title="EventGuard")
+app = FastAPI(
+    title="EventGuard — A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection",
+    description=(
+        "A local webhook orchestration API for HMAC-authenticated intake, durable delivery, "
+        "bounded recovery, and delivery anomaly monitoring."
+    ),
+)
 app.include_router(auth_router)
 app.include_router(events_router)
 app.include_router(monitoring_router)

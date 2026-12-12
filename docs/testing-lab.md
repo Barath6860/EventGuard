@@ -1,5 +1,7 @@
 # EventGuard Testing Lab
 
+Project: **EventGuard — A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection**.
+
 Testing Lab is an authenticated local demonstration page. It turns a scenario selection into synthetic payment traffic and displays the results of the same application used by the other dashboard pages.
 
 ## Run natively on Windows

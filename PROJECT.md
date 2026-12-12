@@ -1,11 +1,10 @@
-# EventGuard
-## An Intelligent API Resilience Framework with Anomaly Detection and Automated Fault Recovery
+# EventGuard — A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection
 
-**Project specification | 9 December 2026 | Proposed implementation, not completed software**
+**Project specification | Originally dated 9 December 2026 | Verified implementation through Milestone 17D**
 
 ## 1. Purpose and scope
 
-EventGuard is a final-year, placement-oriented engineering project: a durable webhook delivery middleware with API monitoring, safe automated retries and unsupervised anomaly detection. Its three core capabilities are **detect** abnormal API behaviour, **recover** eligible failed deliveries, and **prevent** duplicate business processing in a cooperating destination. Monitoring/logging and a React dashboard support these capabilities.
+EventGuard is a final-year engineering project that orchestrates signed webhook delivery in a local environment. It durably accepts valid events, recovers eligible failed deliveries, protects a cooperating receiver from duplicate business effects and repeated requests during outages, and detects unusual delivery behaviour. A React dashboard exposes event, circuit, metric, and alert evidence.
 
 The student knows Java well, reports completing the study syllabus, and is now starting implementation with Codex. The objective is to understand, explain, modify, debug and test every module, not merely obtain working AI-generated code. Continue DSA practice in Java separately. Use Python for backend and ML, with basic React for UI. Prioritize medium complexity, genuine engineering depth and a reliable demonstration over excessive novelty.
 
@@ -25,39 +24,34 @@ Backend developers, QA engineers, operations/DevOps engineers, small software te
 
 ## 2. Abstract and objectives
 
-EventGuard receives validated webhook events through FastAPI, persists them in PostgreSQL before acknowledgement, delivers them through a background worker, records outcome and latency, and applies bounded retries with exponential backoff and jitter. Stable event keys and transactional receiver-side deduplication protect business operations. Isolation Forest scores aggregated delivery metrics and raises anomaly alerts independently of the recovery rules. React displays events, recovery status, metrics and alerts. Evaluate against no-retry, no-deduplication and fixed-threshold baselines under controlled simulations.
+EventGuard verifies HMAC-SHA256 signatures over the original request bytes, validates the event envelope through FastAPI, and commits the event to PostgreSQL before acknowledging it. A background worker claims due events with leases, delivers them over HTTPX, and schedules eligible retries using exponential backoff, jitter, and Retry-After. A durable destination circuit defers delivery during repeat failures and admits one real recovery probe. Stable idempotency keys and an atomic receiver transaction prevent duplicate order confirmations. Isolation Forest scores completed delivery windows independently of retry and circuit decisions. React exposes delivery, circuit, metric, and alert evidence. Controlled experiments cover recovery, idempotency, circuit gating, and comparison with a fixed-threshold anomaly baseline.
 
-Objectives: durable intake; traceable attempt history; recovery from temporary failure; safe duplicate handling; explainable anomaly detection; reproducible experiments; simple dashboard; clear documentation and interview readiness.
+The objectives are authenticated and durable intake, traceable delivery attempts, bounded recovery, duplicate-safe order confirmation, destination-level fault tolerance, and anomaly detection supported by measured evidence. The local Testing Lab makes these behaviours reproducible for engineering review and placement preparation.
 
 ## 3. Architecture and responsibility
 
-```text
- Source simulator (payment success)
-             | HMAC-signed POST /events (webhook)
-             v
- FastAPI intake -----> PostgreSQL durable event queue
-                              | due events / leases
-                              v
-                      Delivery worker + retry rules
-                              | HTTPX + stable idempotency key
-                              v
-                     Destination simulator (order service)
-                     atomic deduplication + order confirmation
-                              |
-                  response / error / timeout observed by worker
-                              v
-                     PostgreSQL attempt history + event state
-                              |
-                    Metric aggregation (fixed windows)
-                              v
-                  Isolation Forest + threshold baseline
-                              |
-                     Stored anomaly alerts
-                              |
- React dashboard <---- FastAPI read APIs ---- PostgreSQL
+**System architecture for EventGuard — A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection**
+
+```mermaid
+flowchart TD
+    Source["Synthetic payment source"] -->|"HMAC-signed POST /events"| Intake["FastAPI intake: signature and envelope checks"]
+    Intake -->|"Commit before HTTP 202"| Queue["PostgreSQL: durable event queue"]
+    Queue -->|"Due event and lease"| Worker["Delivery worker: retry policy and destination circuit"]
+    Worker -->|"HTTPX + stable idempotency key"| Receiver["Simulated order receiver"]
+    Receiver -->|"Atomic confirmation and receipt"| Business["PostgreSQL: receiver schema"]
+    Receiver -->|"Response or observed transport failure"| Worker
+    Worker -->|"Persist outcome and next scheduled attempt"| History["PostgreSQL: delivery attempt history"]
+    History --> Metrics["Closed metric windows"]
+    Metrics --> Scoring["Isolation Forest scores and alerts"]
+    Queue --> API["FastAPI monitoring APIs"]
+    Worker -->|"Read and update circuit state"| Circuit["PostgreSQL: destination circuits"]
+    Circuit --> API
+    History --> API
+    Scoring --> API
+    API --> Dashboard["Authenticated React dashboard"]
 ```
 
-There are three logical applications: source simulator, EventGuard and controlled receiver. The worker may be a separate Python process in the EventGuard backend. The browser never accesses PostgreSQL directly. The receiver owns its business state, logically separate from EventGuard state (separate database/schema in the same local PostgreSQL instance is sufficient). Recovery and ML are independent paths. A successful attempt can still be abnormally slow. ML never decides whether an individual request should be retried.
+There are three logical applications: source simulator, EventGuard and controlled receiver. The worker runs as a separate Python process. PostgreSQL stores the destination circuit state. The browser never accesses PostgreSQL directly. The receiver owns its business state, logically separate from EventGuard state (separate database/schema in the same local PostgreSQL instance is sufficient). Recovery and ML are independent paths. A successful attempt can still be abnormally slow. ML never decides whether an individual request should be retried.
 
 ### Concepts and their role
 An API is an interface for communication; REST is an architectural style; FastAPI is a Python framework for building HTTP APIs. React consumes those APIs; HTTPX sends outgoing backend requests. A webhook is an automatic HTTP notification triggered by an event. SQLAlchemy maps Python objects to database records; Pydantic validates incoming data. Python OOP can separate delivery, retry, monitoring and ML responsibilities, without forcing inheritance or unnecessary classes.
@@ -67,7 +61,7 @@ An API is an interface for communication; REST is an architectural style; FastAP
 Imagine a customer pays INR 2,000 for headphones in an Amazon-like demo (not an integration with Amazon). Payment succeeds but the order confirmation service is temporarily down.
 
 1. Source sends a payment-success webhook to EventGuard, with stable key EVT101, order ORD501, amount 2000 INR and payment status.
-2. FastAPI validates the request, inserts a PENDING event in PostgreSQL, commits and returns HTTP 202 Accepted. This means accepted for delivery, not that the order is confirmed.
+2. FastAPI verifies the signature before validating the event envelope, then inserts a PENDING event in PostgreSQL, commits and returns HTTP 202 Accepted. This means accepted for delivery, not that the order is confirmed.
 3. Worker claims the due event, sends the notification using HTTPX with the same idempotency key, records elapsed time and observes HTTP 503.
 4. Recovery rules classify 503 as transient and persist the next retry time. Example delays before retries: 1, 2, 4, 8, 16 seconds before jitter. The worker does not block by sleeping for an entire retry delay.
 5. Suppose the fourth retry returns success after the server comes back. Mark DELIVERED and record recovery history.

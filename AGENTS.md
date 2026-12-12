@@ -1,5 +1,7 @@
 # EventGuard — Codex working instructions
 
+Use **EventGuard — A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection** in formal documentation and project introductions. Use **EventGuard** in the dashboard, repository, and technical identifiers.
+
 Read PROJECT.md and ROADMAP.md first. They are the requirements and milestone guide. The student knows Java, has studied the project syllabus, and wants to learn every implementation for placements. Act as a coding mentor, not an autonomous full-project generator.
 
 ## Workflow

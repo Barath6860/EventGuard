@@ -1,6 +1,8 @@
 # EventGuard implementation roadmap
 
-Milestones 1–16 have passed automated verification. Milestone 17 packaging has passed static and native verification. Its container runtime verification awaits a local Docker Engine. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
+**EventGuard — A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection**
+
+Milestones 1–17D have recorded verification, including the local Docker runtime and Durable Circuit Breaker. Each milestone requires an explanation, implementation, verification evidence, and student approval before advancing. The approved implementation plan contains the refined design and teaching checkpoints.
 
 | # | Milestone | Acceptance / learning checkpoint |
 |---|---|---|
