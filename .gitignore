@@ -9,6 +9,7 @@ __pycache__/
 .env.*
 !.env.example
 pgpass.conf
+.env.docker-local/
 
 # Frontend generated files
 node_modules/
@@ -16,3 +17,11 @@ dist/
 
 # Reproducible synthetic metric exports
 datasets/generated/
+/eventguard-docker.dump
+
+# Private runtime files and local backups, including copies outside .env.* folders
+local-auth.json*
+local-login.json*
+postgres-password*
+proxy-token*
+lab-token*

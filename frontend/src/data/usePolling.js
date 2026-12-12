@@ -13,7 +13,7 @@ export function usePolling(key, read, interval = 5000) {
     let cancelled = false;
 
     function schedule() {
-      if (!cancelled && !document.hidden) timer = setTimeout(run, delay.current);
+      if (!cancelled && !document.hidden && delay.current > 0) timer = setTimeout(run, delay.current);
     }
 
     function run(visibleOnly = true) {
@@ -31,10 +31,13 @@ export function usePolling(key, read, interval = 5000) {
             const unchanged = previous?.key === key && JSON.stringify(previous.data) === JSON.stringify(data);
             return { key, data: unchanged ? previous.data : data, at: Date.now(), error: "" };
           });
+          return true;
         } catch (error) {
-          if (!signal.aborted) setResult(previous => ({
+          if (signal.aborted) return;
+          setResult(previous => ({
             ...(previous?.key === key ? previous : { key }), error: error.message,
           }));
+          return false;
         } finally {
           pending = null;
           if (!cancelled) {
@@ -67,5 +70,5 @@ export function usePolling(key, read, interval = 5000) {
 
   const refresh = useCallback(() => task.current?.(false), []);
   const current = result?.key === key ? result : null;
-  return { data: current?.data, error: current?.error, at: current?.at, loading: working === key, refresh };
+  return { data: current?.data, error: current?.error, at: current?.at, loading: key != null && working === key, refresh };
 }

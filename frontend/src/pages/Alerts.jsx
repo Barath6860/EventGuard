@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { METRICS, MODEL } from "../data/monitoring.js";
 import { Icon } from "../ui/Icons.jsx";
-import { Badge, Copy, dateUtc, decimal, Dialog, Empty, minute, percent, Pager, SectionHead, Skeleton, shortId } from "../ui/Primitives.jsx";
+import { Timestamp, useTimezone } from "../ui/Timezone.jsx";
+import { Badge, Copy, decimal, Dialog, Empty, percent, Pager, SectionHead, Skeleton, shortId } from "../ui/Primitives.jsx";
 
 const featureValue = (key, value) => value == null ? "—" : METRICS[key].unit === "%" ? percent(value) :
   String(value) + (METRICS[key].unit ? " " + METRICS[key].unit : "");
@@ -9,7 +10,7 @@ const featureValue = (key, value) => value == null ? "—" : METRICS[key].unit =
 export function AlertPreview({ alert, onSelect }) {
   return <button type="button" className="alert-preview" aria-label={"View details for alert " + alert.id} aria-haspopup="dialog" onClick={() => onSelect(alert)}>
     <span className={"alert-symbol " + (alert.active ? "red" : "neutral")}><Icon name="alerts" size={16} /></span>
-    <span><strong>{alert.active ? "Anomalous metric window" : "Historical anomaly"}</strong><small>{minute(alert.window_start)} UTC · Score {decimal(alert.score)}</small></span>
+    <span><strong>{alert.active ? "Anomalous metric window" : "Historical anomaly"}</strong><small><Timestamp value={alert.window_start} format="compactMinute" /> · Score {decimal(alert.score)}</small></span>
     <Icon name="right" size={15} />
   </button>;
 }
@@ -31,6 +32,7 @@ export function ModelCard() {
 }
 
 export default function Alerts({ result, filters, setFilters, onSelect, error, refresh }) {
+  const { zone } = useTimezone();
   const [search, setSearch] = useState("");
   const [version, setVersion] = useState(filters.model_version);
   const rows = (result?.items ?? []).filter(alert => !search ||
@@ -59,11 +61,11 @@ export default function Alerts({ result, filters, setFilters, onSelect, error, r
         aria-label={"View details for alert " + alert.id} aria-haspopup="dialog" onClick={() => onSelect(alert)}>
         <span className="alert-record-head"><span className={"alert-symbol " + (alert.active ? "red" : "neutral")}><Icon name="alerts" /></span>
           <span className="alert-record-summary"><strong>Anomalous metric window</strong>
-            <small className="mono" title={alert.id}>{shortId(alert.id)} · {dateUtc.format(new Date(alert.window_start))} {minute(alert.window_start)} UTC</small></span>
+            <small className="mono" title={alert.id}>{shortId(alert.id)} · <Timestamp value={alert.window_start} format="compactMinute" /></small></span>
           <Badge tone={alert.active ? "red" : "neutral"}>{alert.active ? "Active" : "Inactive"}</Badge>
         </span>
         <span className="alert-values">
-          <span className="alert-value"><span>Detected UTC</span><strong>{minute(alert.first_detected_at)}</strong></span>
+          <span className="alert-value"><span>Detected {zone}</span><strong><Timestamp value={alert.first_detected_at} format="compactMinute" showZone={false} /></strong></span>
           <span className="alert-value"><span>Decision score</span><strong>{decimal(alert.score)}</strong></span>
           <span className="alert-value"><span>Threshold</span><strong>{decimal(alert.threshold)}</strong></span>
           <span className="alert-value"><span>Model</span><strong title={alert.model_version}>{alert.model_version}</strong></span>
@@ -78,14 +80,6 @@ export default function Alerts({ result, filters, setFilters, onSelect, error, r
     </section>
     <ModelCard />
   </div>;
-}
-
-const timestamp = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC", dateStyle: "medium", timeStyle: "medium",
-});
-
-function UtcTime({ value }) {
-  return <time dateTime={value}>{timestamp.format(new Date(value))} UTC</time>;
 }
 
 function DecisionScale({ score, threshold }) {
@@ -129,14 +123,16 @@ function DecisionScale({ score, threshold }) {
 export function AlertDetail({ alert, onClose, notify }) {
   return <Dialog title="Anomaly evidence" onClose={onClose}>
     <div className="details-body">
-      <div className="detail-title"><div><span className="muted">Metric window</span><h3>{minute(alert.window_start)}–{minute(alert.window_end)} UTC</h3></div>
+      <div className="detail-title"><div><span className="muted">Metric window</span><h3><Timestamp value={alert.window_start} format="minute" showZone={false} />–<Timestamp value={alert.window_end} format="minute" /></h3></div>
         <Badge tone={alert.active ? "red" : "neutral"}>{alert.active ? "Active" : "Inactive"}</Badge></div>
       <dl className="detail-grid alert-detail-grid">
         <div className="wide"><dt>Alert ID</dt><dd className="mono break" data-alert-detail-id>{alert.id}<Copy value={alert.id} notify={notify} /></dd></div>
         <div className="wide"><dt>Model version</dt><dd className="mono break">{alert.model_version}</dd></div>
-        <div><dt>Window start</dt><dd className="mono"><UtcTime value={alert.window_start} /></dd></div>
-        <div><dt>Window end</dt><dd className="mono"><UtcTime value={alert.window_end} /></dd></div>
-        <div><dt>Detected</dt><dd className="mono"><UtcTime value={alert.first_detected_at} /></dd></div>
+        <div><dt>Window start</dt><dd className="mono"><Timestamp value={alert.window_start} format="full" /></dd></div>
+        <div><dt>Window end</dt><dd className="mono"><Timestamp value={alert.window_end} format="full" /></dd></div>
+        <div><dt>Detected</dt><dd className="mono"><Timestamp value={alert.first_detected_at} format="full" /></dd></div>
+        <div><dt>Last updated</dt><dd className="mono"><Timestamp value={alert.updated_at} format="full" /></dd></div>
+        <div><dt>Scored</dt><dd className="mono"><Timestamp value={alert.scored_at} format="full" /></dd></div>
         <div><dt>Window revision</dt><dd className="mono">{alert.window_revision}</dd></div>
       </dl>
       <DecisionScale score={alert.score} threshold={alert.threshold} />

@@ -1,12 +1,15 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { METRICS, STATUS } from "../data/monitoring.js";
 import { scaleMax, segments } from "../data/chart.js";
-import { decimal, integer, minute, percent } from "./Primitives.jsx";
+import { formatTimestamp } from "../data/timezone.js";
+import { Timestamp, useTimezone } from "./Timezone.jsx";
+import { decimal, integer, percent } from "./Primitives.jsx";
 
 const fmt = (key, value) => value == null ? "—" : METRICS[key].unit === "%" ? percent(value) :
   integer.format(value) + (METRICS[key].unit ? " " + METRICS[key].unit : "");
 
 export function TrendChart({ rows, series, label, height = 224, area = false }) {
+  const { zone } = useTimezone();
   const [selected, setSelected] = useState(null);
   const [width, setWidth] = useState(620);
   const host = useRef(null);
@@ -38,7 +41,7 @@ export function TrendChart({ rows, series, label, height = 224, area = false }) 
   const focus = selected === null ? null : rows[selected];
   return <div ref={host} className="chart-wrap" style={{ height }} data-native-cursor>
     <svg width="100%" height={height} viewBox={"0 0 " + width + " " + height}
-      role="img" aria-label={label + ". Use arrow keys to inspect time windows."} tabIndex={0}
+      role="img" aria-label={label + ". Time shown in " + zone + ". Use arrow keys to inspect time windows."} tabIndex={0}
       onPointerMove={move} onPointerLeave={() => setSelected(null)} onKeyDown={navigate}
       onFocus={() => setSelected(index => index ?? rows.length - 1)} onBlur={() => setSelected(null)}>
       <defs>{series.map(key => <linearGradient key={key} id={uid + key} x2="0" y2="1">
@@ -50,8 +53,8 @@ export function TrendChart({ rows, series, label, height = 224, area = false }) 
         return <g key={i}><line className="chart-grid" x1={left} x2={width - right} y1={y(value)} y2={y(value)} />
           <text x={left - 9} y={y(value) + 4} textAnchor="end">{METRICS[series[0]].unit === "%" ? Math.round(value * 100) + "%" : Math.round(value)}</text></g>;
       })}
-      {ticks.map((index, i) => <text key={i} x={x(index)} y={height - 5} textAnchor={i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle"}>
-        {rows[index] && minute(rows[index].window_start)}
+      {ticks.map((index, i) => <text key={i} x={x(index)} y={height - 5} data-window-start={rows[index]?.window_start} textAnchor={i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle"}>
+        {rows[index] && formatTimestamp(rows[index].window_start, zone, "minute", false)}
       </text>)}
       {series.flatMap(key => segments(rows, key).map((part, i) => {
         if (part.length === 1) {
@@ -73,14 +76,16 @@ export function TrendChart({ rows, series, label, height = 224, area = false }) 
     </svg>
     {!focus && rows.every(row => row.missing) && <p className="chart-empty">No stored windows in this range</p>}
     {focus && <div className="chart-tooltip" role="status" style={{ left: Math.max(4, Math.min(width - 184, x(selected) + 10)) }}>
-      <strong>{minute(focus.window_start)} UTC</strong>
+      <strong><Timestamp value={focus.window_start} format="compactMinute" /></strong>
+      {focus.window_end && <small>Ends <Timestamp value={focus.window_end} format="compactMinute" /></small>}
       {series.map(key => <div key={key}><span>{METRICS[key].label}</span><b>{fmt(key, focus[key])}</b></div>)}
       {focus.missing ? <small>No stored window</small> :
         !focus.eligible ? <small>{focus.attempt_count ? "Sparse window" : "Empty window"} · unscored</small> :
         !focus.anomaly_score && <small>Eligible · score unavailable</small>}
       {focus.anomaly_score && <small className={focus.anomaly_score.is_anomaly ? "red-text" : undefined}>
         {focus.anomaly_score.is_anomaly ? "Anomaly" : "Normal"} · score {decimal(focus.anomaly_score.score)}<br />
-        Threshold {decimal(focus.anomaly_score.threshold)}</small>}
+        Threshold {decimal(focus.anomaly_score.threshold)}<br />
+        Scored <Timestamp value={focus.anomaly_score.scored_at} format="compact" /></small>}
     </div>}
   </div>;
 }

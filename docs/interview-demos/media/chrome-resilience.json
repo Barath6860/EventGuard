@@ -1,0 +1,9 @@
+{
+  "status": "PASSED",
+  "checks": [
+    "browser API outage and retry",
+    "timezone switch keeps original instant",
+    "controlled clock session expiry hides lab"
+  ],
+  "pageErrors": []
+}

@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
-from backend.app.database import DEVELOPMENT_DATABASE, TEST_DATABASE, create_database_engine
+from backend.app.database import create_database_engine, database_choices, default_database
 from backend.ml.aggregation import aggregate_closed_windows
 from backend.ml.scoring import score_completed_windows
 from backend.worker.delivery import DeliveryError, DeliverySession, process_claim, receiver_url
@@ -71,7 +71,7 @@ def report_database_error(operation: str, error: SQLAlchemyError, database: str)
 def main() -> int:
     parser = argparse.ArgumentParser(description="Poll the EventGuard queue and deliver due events.")
     parser.add_argument("--receiver-port", type=int, default=8001)
-    parser.add_argument("--database", choices=[DEVELOPMENT_DATABASE, TEST_DATABASE], default=DEVELOPMENT_DATABASE)
+    parser.add_argument("--database", choices=database_choices(), default=default_database())
     parser.add_argument("--retry-http-500", action="store_true", help="Treat HTTP 500 as retryable.")
     args = parser.parse_args()
     if not 1 <= args.receiver_port <= 65535:

@@ -1,4 +1,3 @@
-import hashlib
 import hmac
 import json
 import os
@@ -11,6 +10,9 @@ import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 from starlette.concurrency import run_in_threadpool
+
+from backend.app.passwords import hash_password
+from backend.app.runtime import in_container
 
 COOKIE = "eventguard_session"
 COOKIE_PATH = "/api/auth"
@@ -48,10 +50,6 @@ def auth_directory() -> Path:
     return Path(__file__).resolve().parents[2] / ".env.auth-local"
 
 
-def hash_password(password: str, salt: bytes) -> bytes:
-    return hashlib.scrypt(password.encode("utf-8"), salt=salt, n=2**15, r=8, p=3, maxmem=64 * 1024**2)
-
-
 def load_account() -> LocalAccount:
     path = Path(os.getenv("EVENTGUARD_AUTH_CONFIG") or auth_directory() / "local-auth.json")
     try:
@@ -72,13 +70,33 @@ def load_account() -> LocalAccount:
         raise HTTPException(503, "Local sign-in is not configured.", headers={"Cache-Control": "no-store"}) from error
 
 
-def require_local(request: Request) -> None:
+def is_local_client(request: Request) -> bool:
     try:
-        local = request.client is not None and ip_address(request.client.host).is_loopback
+        if request.client is not None and ip_address(request.client.host).is_loopback:
+            return True
     except ValueError:
-        local = False
-    if not local or request.url.hostname not in ("localhost", "127.0.0.1", "::1"):
+        pass
+
+    if not in_container() or request.url.hostname not in ("localhost", "127.0.0.1", "::1"):
+        return False
+    supplied = request.headers.get("X-EventGuard-Local-Proxy")
+    secret_path = os.getenv("EVENTGUARD_PROXY_TOKEN_FILE")
+    if not supplied or not secret_path:
+        return False
+    try:
+        expected = Path(secret_path).read_bytes().strip()
+    except OSError:
+        return False
+    return len(expected) == 64 and hmac.compare_digest(supplied.encode("latin-1"), expected)
+
+
+def require_local(request: Request) -> None:
+    if not is_local_client(request) or request.url.hostname not in ("localhost", "127.0.0.1", "::1"):
         raise HTTPException(404, "Not found.")
+
+
+def session_cookie_name() -> str:
+    return "eventguard_docker_session" if in_container() else COOKIE
 
 
 def require_same_origin(request: Request) -> None:
@@ -117,13 +135,13 @@ def issue_session(request: Request, response: Response, account: LocalAccount, s
         account.signing_key,
         algorithm="HS256",
     )
-    response.set_cookie(COOKIE, token, max_age=expires - now, path=COOKIE_SCOPE,
+    response.set_cookie(session_cookie_name(), token, max_age=expires - now, path=COOKIE_SCOPE,
                         httponly=True, samesite="strict", secure=request.url.scheme == "https")
     return view
 
 
 def read_session(request: Request, now: int) -> tuple[LocalAccount, int, int]:
-    token = request.cookies.get(COOKIE)
+    token = request.cookies.get(session_cookie_name())
     if not token:
         raise unauthorized()
     account = load_account()
@@ -170,7 +188,7 @@ async def login(request: Request, response: Response) -> SessionView:
     now = session_now()
     response.headers["Cache-Control"] = "no-store"
     # Clear the narrower Milestone 14 cookie so it cannot shadow the dashboard cookie.
-    response.delete_cookie(COOKIE, path=COOKIE_PATH, httponly=True, samesite="strict",
+    response.delete_cookie(session_cookie_name(), path=COOKIE_PATH, httponly=True, samesite="strict",
                            secure=request.url.scheme == "https")
     return issue_session(request, response, account, now, now)
 
@@ -195,8 +213,8 @@ def renew(request: Request, response: Response) -> SessionView:
 @router.post("/logout", status_code=204, dependencies=[Depends(require_same_origin)])
 def logout(request: Request) -> Response:
     response = Response(status_code=204, headers={"Cache-Control": "no-store"})
-    response.delete_cookie(COOKIE, path=COOKIE_SCOPE, httponly=True, samesite="strict",
+    response.delete_cookie(session_cookie_name(), path=COOKIE_SCOPE, httponly=True, samesite="strict",
                            secure=request.url.scheme == "https")
-    response.delete_cookie(COOKIE, path=COOKIE_PATH, httponly=True, samesite="strict",
+    response.delete_cookie(session_cookie_name(), path=COOKIE_PATH, httponly=True, samesite="strict",
                            secure=request.url.scheme == "https")
     return response

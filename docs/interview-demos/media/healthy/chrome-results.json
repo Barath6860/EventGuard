@@ -1,0 +1,396 @@
+{
+  "results": {
+    "healthy_scheduled_wait": {
+      "id": "c6f002c9-abb7-494e-8977-533eab26efdc",
+      "source": "testing-lab-c6f002c9abb7494e8977533eab26efdc",
+      "options": {
+        "group": "healthy",
+        "case": "scheduled_wait",
+        "count": null,
+        "retry_after": null
+      },
+      "started_at": "2026-12-11T18:56:33.624815+00:00",
+      "finished_at": "2026-12-11T18:56:58.582388+00:00",
+      "status": "PASSED",
+      "stage": "Verification completed",
+      "action": null,
+      "events": [
+        {
+          "id": "e1b6aed3-af90-4029-80b8-950d0233075c",
+          "source": "testing-lab-c6f002c9abb7494e8977533eab26efdc",
+          "event_key": "payment-01",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 2,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-11T18:56:34.144322Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-11T18:56:58.467481Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-11T18:56:34.962573Z",
+              "finished_at": "2026-12-11T18:56:35.629101Z",
+              "duration_ms": 650,
+              "http_status": 429,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-11T18:56:34.144322Z",
+              "next_attempt_at": "2026-12-11T18:56:57.629101Z",
+              "retry_not_before": "2026-12-11T18:56:57.629101Z",
+              "is_manual": false,
+              "retryable": true
+            },
+            {
+              "attempt_no": 2,
+              "started_at": "2026-12-11T18:56:58.408993Z",
+              "finished_at": "2026-12-11T18:56:58.469613Z",
+              "duration_ms": 48,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-11T18:56:57.629101Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false
+            }
+          ],
+          "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-01",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-01"
+          },
+          "idempotency_key": "f7661b455258febd27a094c8767e47f821a29a00584e74080205ab30b0d0ab3a",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-11T18:56:58.452448+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-01"
+            }
+          }
+        },
+        {
+          "id": "fda41cd8-d37c-47dd-aa98-e50f740c14b9",
+          "source": "testing-lab-c6f002c9abb7494e8977533eab26efdc",
+          "event_key": "payment-02",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 1,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-11T18:56:35.869248Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-11T18:56:36.776247Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-11T18:56:36.661645Z",
+              "finished_at": "2026-12-11T18:56:36.777792Z",
+              "duration_ms": 109,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-11T18:56:35.869248Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false
+            }
+          ],
+          "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-02",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-02"
+          },
+          "idempotency_key": "49b7901f9330c9866ff6b924ba8a5f07b9f5e2794452edb96269282d40b0e725",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-11T18:56:36.753290+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-02"
+            }
+          }
+        },
+        {
+          "id": "a519427e-0bfc-4e5a-aa12-8735c3394a5b",
+          "source": "testing-lab-c6f002c9abb7494e8977533eab26efdc",
+          "event_key": "payment-03",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 1,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-11T18:56:35.877558Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-11T18:56:36.863496Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-11T18:56:36.845066Z",
+              "finished_at": "2026-12-11T18:56:36.864920Z",
+              "duration_ms": 14,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-11T18:56:35.877558Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false
+            }
+          ],
+          "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-03",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-03"
+          },
+          "idempotency_key": "085623c785fd7036fb1f71b6cd25fecf34fa015291e527919499ef3b58ff9bcd",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-11T18:56:36.852968+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-03"
+            }
+          }
+        },
+        {
+          "id": "e3405ba5-d4c4-4ad9-a919-b822e7e7872c",
+          "source": "testing-lab-c6f002c9abb7494e8977533eab26efdc",
+          "event_key": "payment-04",
+          "event_type": "payment.succeeded",
+          "status": "DELIVERED",
+          "attempt_count": 1,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-11T18:56:35.885243Z",
+          "next_attempt_at": null,
+          "updated_at": "2026-12-11T18:56:36.895607Z",
+          "retry_not_before": null,
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-11T18:56:36.873586Z",
+              "finished_at": "2026-12-11T18:56:36.897030Z",
+              "duration_ms": 18,
+              "http_status": 200,
+              "outcome": "DELIVERED",
+              "error_type": null,
+              "scheduled_at": "2026-12-11T18:56:35.885243Z",
+              "next_attempt_at": null,
+              "retry_not_before": null,
+              "is_manual": false,
+              "retryable": false
+            }
+          ],
+          "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-04",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-04"
+          },
+          "idempotency_key": "0da6f55f2a21a60896a1e81609f514f60d3b40312a1406867f364d1000f77fb5",
+          "lease_until": null,
+          "confirmed_orders": 1,
+          "receipt": {
+            "processed_at": "2026-12-11T18:56:36.882532+00:00",
+            "business_result": {
+              "status": "CONFIRMED",
+              "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-04"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "submitted": 4,
+        "accepted": 4,
+        "unique_events": 4,
+        "delivered": 4,
+        "failed": 0,
+        "pending": 0,
+        "attempts": 5,
+        "automatic_retries": 1,
+        "manual_retries": 0,
+        "confirmed_orders": 4,
+        "receipts": 4,
+        "median_ms": 48,
+        "p95_ms": 650
+      },
+      "submissions": [
+        {
+          "request": {
+            "source": "testing-lab-c6f002c9abb7494e8977533eab26efdc",
+            "event_key": "payment-01",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-01",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "e1b6aed3-af90-4029-80b8-950d0233075c",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-c6f002c9abb7494e8977533eab26efdc",
+            "event_key": "payment-02",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-02",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "fda41cd8-d37c-47dd-aa98-e50f740c14b9",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-c6f002c9abb7494e8977533eab26efdc",
+            "event_key": "payment-03",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-03",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "a519427e-0bfc-4e5a-aa12-8735c3394a5b",
+            "status": "PENDING"
+          }
+        },
+        {
+          "request": {
+            "source": "testing-lab-c6f002c9abb7494e8977533eab26efdc",
+            "event_key": "payment-04",
+            "event_type": "payment.succeeded",
+            "payload": {
+              "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-04",
+              "amount": 1500,
+              "currency": "INR",
+              "status": "payment_success"
+            }
+          },
+          "status": 202,
+          "response": {
+            "event_id": "e3405ba5-d4c4-4ad9-a919-b822e7e7872c",
+            "status": "PENDING"
+          }
+        }
+      ],
+      "probe": [],
+      "checks": [
+        {
+          "expected": "Three unrelated healthy payments finished before the scheduled retry was due",
+          "passed": true,
+          "observed": {
+            "due": "2026-12-11T18:56:57.629101Z",
+            "completions": [
+              "2026-12-11T18:56:36.777792Z",
+              "2026-12-11T18:56:36.864920Z",
+              "2026-12-11T18:56:36.897030Z"
+            ]
+          }
+        },
+        {
+          "expected": "Delivered with one confirmed order and one receipt",
+          "passed": true,
+          "observed": {
+            "status": "DELIVERED",
+            "attempts": [
+              429,
+              200
+            ],
+            "orders": 1,
+            "receipts": 1
+          }
+        },
+        {
+          "expected": "No retry before the stored Retry-After time",
+          "passed": true,
+          "observed": {
+            "hold": "2026-12-11T18:56:57.629101Z",
+            "retry_starts": [
+              "2026-12-11T18:56:58.408993Z"
+            ]
+          }
+        }
+      ],
+      "windows": [],
+      "snapshots": {
+        "Waiting payment": {
+          "id": "e1b6aed3-af90-4029-80b8-950d0233075c",
+          "source": "testing-lab-c6f002c9abb7494e8977533eab26efdc",
+          "event_key": "payment-01",
+          "event_type": "payment.succeeded",
+          "status": "RETRY_SCHEDULED",
+          "attempt_count": 1,
+          "manual_retry_count": 0,
+          "created_at": "2026-12-11T18:56:34.144322Z",
+          "next_attempt_at": "2026-12-11T18:56:57.629101Z",
+          "updated_at": "2026-12-11T18:56:35.627358Z",
+          "retry_not_before": "2026-12-11T18:56:57.629101Z",
+          "attempts": [
+            {
+              "attempt_no": 1,
+              "started_at": "2026-12-11T18:56:34.962573Z",
+              "finished_at": "2026-12-11T18:56:35.629101Z",
+              "duration_ms": 650,
+              "http_status": 429,
+              "outcome": "FAILED",
+              "error_type": "http_error",
+              "scheduled_at": "2026-12-11T18:56:34.144322Z",
+              "next_attempt_at": "2026-12-11T18:56:57.629101Z",
+              "retry_not_before": "2026-12-11T18:56:57.629101Z",
+              "is_manual": false,
+              "retryable": true
+            }
+          ],
+          "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-01",
+          "payment": {
+            "amount": 1500,
+            "status": "payment_success",
+            "currency": "INR",
+            "order_id": "testing-lab-c6f002c9abb7494e8977533eab26efdc-payment-01"
+          },
+          "idempotency_key": "f7661b455258febd27a094c8767e47f821a29a00584e74080205ab30b0d0ab3a",
+          "lease_until": null,
+          "confirmed_orders": 0,
+          "receipt": null
+        }
+      },
+      "cleanup": "Receiver restored to normal"
+    }
+  },
+  "errors": [],
+  "retryCodes": [],
+  "authCodes": [
+    401,
+    403
+  ]
+}

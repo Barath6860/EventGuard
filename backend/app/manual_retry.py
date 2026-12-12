@@ -1,4 +1,3 @@
-from ipaddress import ip_address
 from typing import Annotated
 from uuid import UUID
 
@@ -7,7 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from backend.app.auth import require_dashboard_session, require_same_origin
+from backend.app.auth import is_local_client, require_dashboard_session, require_same_origin
 from backend.app.database import get_session
 from backend.app.models import DeliveryAttempt, Event
 from backend.app.monitoring_schemas import RetryAccepted, RetryRequest
@@ -19,12 +18,8 @@ router = APIRouter(tags=["manual retry"])
 
 
 def require_loopback(request: Request) -> None:
-    try:
-        if request.client is not None and ip_address(request.client.host).is_loopback:
-            return
-    except ValueError:
-        pass
-    raise HTTPException(404, "Not found.")
+    if not is_local_client(request):
+        raise HTTPException(404, "Not found.")
 
 
 def last_failure_is_retryable(attempt: DeliveryAttempt | None) -> bool:

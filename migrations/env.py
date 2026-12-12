@@ -3,7 +3,7 @@ import os
 from alembic import context
 from sqlalchemy import text
 
-from backend.app.database import DEVELOPMENT_DATABASE, create_database_engine
+from backend.app.database import create_database_engine, default_database
 from receiver.models import Base
 
 
@@ -12,7 +12,7 @@ def include_name(name, type_, parent_names):
 
 
 def run_migrations() -> None:
-    database = os.getenv("EVENTGUARD_DB", DEVELOPMENT_DATABASE)
+    database = os.getenv("EVENTGUARD_DB", default_database())
     engine = create_database_engine(database)
     try:
         with engine.connect() as connection:

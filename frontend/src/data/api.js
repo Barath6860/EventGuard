@@ -45,7 +45,8 @@ const alert = value => windowRow(value) && typeof value.model_version === "strin
 const page = check => value => Array.isArray(value?.items) && value.items.every(check) &&
   Number.isInteger(value.limit) && Number.isInteger(value.offset) && typeof value.has_more === "boolean";
 
-export const receiverDestination = "http://127.0.0.1:" + (import.meta.env?.VITE_EVENTGUARD_RECEIVER_PORT || "8001") + "/demo/receive";
+export const receiverDestination = import.meta.env?.VITE_EVENTGUARD_RECEIVER_URL ||
+  "http://127.0.0.1:" + (import.meta.env?.VITE_EVENTGUARD_RECEIVER_PORT || "8001") + "/demo/receive";
 
 export function getEvents(limit = 25, offset = 0, filters = {}, signal) {
   const { status, source, event_type } = filters;
@@ -79,4 +80,18 @@ export function retryEvent(id, expectedAttemptCount, signal) {
     signal, body: { expected_attempt_count: expectedAttemptCount },
     validate: value => value?.event_id === id && value.status === "RETRY_SCHEDULED" && typeof value.next_attempt_at === "string",
   });
+}
+
+const labView = value => record(value) && Array.isArray(value.events) && typeof value.status === "string";
+
+export function getLab(signal) {
+  return request("/lab", { signal, validate: value => typeof value?.enabled === "boolean" });
+}
+
+export function getLabRun(id, signal) {
+  return request("/lab/runs/" + encodeURIComponent(id), { signal, validate: labView });
+}
+
+export function labCommand(command, body) {
+  return request("/lab/" + command, { body, validate: value => labView(value) || typeof value?.message === "string" });
 }

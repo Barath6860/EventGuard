@@ -1,0 +1,10 @@
+Replay receiver: normal, no owner
+eventguard-replay_postgres_data local
+eventguard-local_postgres_data local
+NAME                          IMAGE                       COMMAND                  SERVICE    CREATED          STATUS                      PORTS
+eventguard-local-backend-1    eventguard-python:local     "python -m uvicorn b…"   backend    15 minutes ago   Up 15 minutes (healthy)
+eventguard-local-frontend-1   eventguard-frontend:local   "/usr/local/bin/star…"   frontend   7 minutes ago    Up 7 minutes (healthy)      127.0.0.1:8080->8080/tcp
+eventguard-local-migrate-1    eventguard-python:local     "python -m alembic u…"   migrate    15 minutes ago   Exited (0) 15 minutes ago
+eventguard-local-postgres-1   postgres:18-bookworm        "docker-entrypoint.s…"   postgres   15 minutes ago   Up 15 minutes (healthy)     5432/tcp
+eventguard-local-receiver-1   eventguard-python:local     "python -m uvicorn r…"   receiver   15 minutes ago   Up 15 minutes (healthy)
+eventguard-local-worker-1     eventguard-python:local     "python -m backend.w…"   worker     15 minutes ago   Up 15 minutes (healthy)

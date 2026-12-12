@@ -1,0 +1,132 @@
+name: eventguard-local
+
+x-python: &python-service
+  image: eventguard-python:local
+  build:
+    context: .
+    dockerfile: docker/python.Dockerfile
+  networks: [services]
+  environment: &python-environment
+    EVENTGUARD_CONTAINER_MODE: "1"
+    EVENTGUARD_DB_PASSWORD_FILE: /run/secrets/postgres_password
+  secrets: [postgres_password]
+  restart: "on-failure:3"
+
+services:
+  postgres:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_DB: eventguard_docker
+      POSTGRES_USER: eventguard
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    networks: [services]
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "eventguard", "-d", "eventguard_docker"]
+      interval: 3s
+      timeout: 3s
+      start_period: 15s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *python-service
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    <<: *python-service
+    command: ["python", "-m", "uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers"]
+    environment:
+      <<: *python-environment
+      EVENTGUARD_AUTH_CONFIG: /run/secrets/auth_config
+      EVENTGUARD_PROXY_TOKEN_FILE: /run/secrets/proxy_token
+      EVENTGUARD_TESTING_LAB: "${EVENTGUARD_TESTING_LAB:-0}"
+      EVENTGUARD_LAB_TOKEN_FILE: /run/secrets/lab_token
+    secrets: [postgres_password, auth_config, proxy_token, lab_token]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "docker/healthcheck.py", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 3s
+      start_period: 10s
+      retries: 12
+
+  receiver:
+    <<: *python-service
+    command: ["python", "-m", "uvicorn", "receiver.main:app", "--host", "0.0.0.0", "--port", "8001", "--no-proxy-headers"]
+    environment:
+      <<: *python-environment
+      EVENTGUARD_DEMO_FAULTS: "${EVENTGUARD_DEMO_FAULTS:-0}"
+      EVENTGUARD_LAB_TOKEN_FILE: /run/secrets/lab_token
+    secrets: [postgres_password, lab_token]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "docker/healthcheck.py", "http://127.0.0.1:8001/openapi.json"]
+      interval: 5s
+      timeout: 3s
+      start_period: 10s
+      retries: 12
+
+  worker:
+    <<: *python-service
+    command: ["python", "-m", "backend.worker.worker", "--database", "eventguard_docker"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      receiver:
+        condition: service_healthy
+    stop_signal: SIGINT
+    stop_grace_period: 40s
+    healthcheck:
+      test: ["CMD", "python", "docker/healthcheck.py", "worker"]
+      interval: 5s
+      timeout: 3s
+      start_period: 15s
+      retries: 12
+
+  frontend:
+    image: eventguard-frontend:local
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    ports:
+      - "127.0.0.1:${EVENTGUARD_WEB_PORT:-8080}:8080"
+    networks: [edge, services]
+    secrets: [proxy_token]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/frontend-health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+networks:
+  edge:
+  services:
+    internal: true
+
+volumes:
+  postgres_data:
+
+secrets:
+  postgres_password:
+    file: ${EVENTGUARD_DOCKER_SECRETS_DIR:-./.env.docker-local}/postgres-password
+  auth_config:
+    file: ${EVENTGUARD_DOCKER_SECRETS_DIR:-./.env.docker-local}/local-auth.json
+  proxy_token:
+    file: ${EVENTGUARD_DOCKER_SECRETS_DIR:-./.env.docker-local}/proxy-token
+  lab_token:
+    file: ${EVENTGUARD_DOCKER_SECRETS_DIR:-./.env.docker-local}/lab-token

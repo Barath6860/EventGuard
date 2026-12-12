@@ -183,7 +183,7 @@ export default function AuthGate() {
     const controller = new AbortController();
     function activity(event) {
       if (!event.isTrusted || document.hidden || signingOut.current ||
-          event.target.closest?.("[data-sign-out]") || Date.now() >= expiresAt - WARNING_MS ||
+          event.target.closest?.("[data-sign-out], [data-timezone-control]") || Date.now() >= expiresAt - WARNING_MS ||
           Date.now() - lastRequestAt.current < RENEWAL_INTERVAL_MS) return;
       renew()?.catch(() => { /* Try again on the next eligible interaction. */ });
     }

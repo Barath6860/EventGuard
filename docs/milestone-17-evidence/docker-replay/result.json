@@ -1,0 +1,236 @@
+{
+  "source": "docker-e2e-75cf9b88-e93",
+  "delivery": {
+    "key": "docker-normal",
+    "id": "12d2e25e-378a-4f37-8d80-ec1b94fb515b"
+  },
+  "duplicateOrderCount": 1,
+  "automatic": [
+    {
+      "attempt_no": 1,
+      "started_at": "2026-12-12T07:59:22.823478Z",
+      "finished_at": "2026-12-12T07:59:22.872405Z",
+      "duration_ms": 28,
+      "http_status": 503,
+      "outcome": "FAILED",
+      "error_type": "http_error",
+      "scheduled_at": "2026-12-12T07:59:21.881817Z",
+      "next_attempt_at": "2026-12-12T07:59:36.872405Z",
+      "retry_not_before": "2026-12-12T07:59:36.872405Z",
+      "is_manual": false,
+      "retryable": true
+    },
+    {
+      "attempt_no": 2,
+      "started_at": "2026-12-12T07:59:37.022522Z",
+      "finished_at": "2026-12-12T07:59:37.059986Z",
+      "duration_ms": 23,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "scheduled_at": "2026-12-12T07:59:36.872405Z",
+      "next_attempt_at": null,
+      "retry_not_before": null,
+      "is_manual": false,
+      "retryable": false
+    }
+  ],
+  "workerRestart": [
+    {
+      "attempt_no": 1,
+      "started_at": "2026-12-12T07:59:39.099207Z",
+      "finished_at": "2026-12-12T07:59:39.122423Z",
+      "duration_ms": 9,
+      "http_status": 503,
+      "outcome": "FAILED",
+      "error_type": "http_error",
+      "scheduled_at": "2026-12-12T07:59:38.651543Z",
+      "next_attempt_at": "2026-12-12T07:59:55.122423Z",
+      "retry_not_before": "2026-12-12T07:59:55.122423Z",
+      "is_manual": false,
+      "retryable": true
+    },
+    {
+      "attempt_no": 2,
+      "started_at": "2026-12-12T07:59:55.884095Z",
+      "finished_at": "2026-12-12T07:59:56.162051Z",
+      "duration_ms": 238,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "scheduled_at": "2026-12-12T07:59:55.122423Z",
+      "next_attempt_at": null,
+      "retry_not_before": null,
+      "is_manual": false,
+      "retryable": false
+    }
+  ],
+  "manual": [
+    {
+      "attempt_no": 1,
+      "started_at": "2026-12-12T07:59:58.198398Z",
+      "finished_at": "2026-12-12T07:59:58.219873Z",
+      "duration_ms": 10,
+      "http_status": 429,
+      "outcome": "FAILED",
+      "error_type": "http_error",
+      "scheduled_at": "2026-12-12T07:59:57.332448Z",
+      "next_attempt_at": null,
+      "retry_not_before": "2026-12-12T08:00:33.219873Z",
+      "is_manual": false,
+      "retryable": true
+    },
+    {
+      "attempt_no": 2,
+      "started_at": "2026-12-12T08:00:35.719366Z",
+      "finished_at": "2026-12-12T08:00:35.760137Z",
+      "duration_ms": 28,
+      "http_status": 200,
+      "outcome": "DELIVERED",
+      "error_type": null,
+      "scheduled_at": "2026-12-12T08:00:35.213315Z",
+      "next_attempt_at": null,
+      "retry_not_before": null,
+      "is_manual": true,
+      "retryable": false
+    }
+  ],
+  "metrics": {
+    "attempt_count": 6,
+    "abandoned_count": 0,
+    "error_rate": 0,
+    "timeout_rate": 0,
+    "p95_latency_ms": 2037,
+    "retry_rate": 0,
+    "id": "c02e251c-e1e0-4e41-a87f-0ede5d28ab82",
+    "destination": "http://receiver:8001/demo/receive",
+    "window_start": "2026-12-12T08:01:00Z",
+    "window_end": "2026-12-12T08:02:00Z",
+    "revision": 1,
+    "eligible": true,
+    "anomaly_score": {
+      "id": "56bbd90c-0d69-4619-87c5-606e1c744c32",
+      "model_version": "if-v2-d98e52d236ac428c",
+      "window_revision": 1,
+      "score": -0.09094238677658162,
+      "threshold": -0.018367479674222253,
+      "is_anomaly": true,
+      "scored_at": "2026-12-12T08:02:02.203086Z"
+    }
+  },
+  "persistence": {
+    "before": {
+      "events": [
+        "0c02d9b4-9792-4fb2-8170-e66fc43e602f",
+        "12a09aae-679b-416d-b0eb-5cada9f408c0",
+        "12d2e25e-378a-4f37-8d80-ec1b94fb515b",
+        "22756ad8-39dc-48fa-8585-1ceb8a67256f",
+        "784bd498-b3e1-4788-8992-083c5bd0f0cf",
+        "78c1d8cd-0e65-4887-abf2-7da1ef572309",
+        "9c85d09f-ec63-42ce-a1b1-1a7ac951d46b",
+        "a57eaf08-a1e3-4543-8611-fa2ca2022234",
+        "b812a4b9-3847-4903-b86e-4e82bfb094e1",
+        "ce81b2de-1a40-4c41-b331-a43659e9cce7"
+      ],
+      "attempts": [
+        "128c4150-dd31-479f-830c-7f7d1ce3e291",
+        "1cd4cc76-6955-4576-a5a5-f3e7f325a05a",
+        "1ecb350e-2375-468f-8ee6-dc84af727380",
+        "2bb7c212-f7fb-48b3-892a-b21c095106c2",
+        "4e8cbadb-043b-41af-bc22-68435580b8a6",
+        "81960f1d-3657-44ee-b60c-dd18594d7d7f",
+        "b22548f0-c6df-4905-b4ae-c95cd37fde51",
+        "bff3bb91-191d-4c97-b10b-447a69909a4f",
+        "c8b3f726-ed74-489d-b07a-b7e2c48ed272",
+        "da9dd642-4eb3-4d3b-8432-baa28f03512a",
+        "ded5b6fa-4731-4ab8-a6c3-6a9c478061a3",
+        "dfa6eeec-3b45-41e8-917d-0d45dda6db94",
+        "f0926bd5-4f4e-465b-bd73-f441361c2cc1"
+      ],
+      "orders": [
+        "docker-e2e-75cf9b88-e93-docker-auto",
+        "docker-e2e-75cf9b88-e93-docker-manual",
+        "docker-e2e-75cf9b88-e93-docker-normal",
+        "docker-e2e-75cf9b88-e93-docker-restart",
+        "docker-e2e-75cf9b88-e93-docker-slow-0",
+        "docker-e2e-75cf9b88-e93-docker-slow-1",
+        "docker-e2e-75cf9b88-e93-docker-slow-2",
+        "docker-e2e-75cf9b88-e93-docker-slow-3",
+        "docker-e2e-75cf9b88-e93-docker-slow-4",
+        "docker-e2e-75cf9b88-e93-docker-slow-5"
+      ],
+      "receipts": [
+        "docker-auto",
+        "docker-manual",
+        "docker-normal",
+        "docker-restart",
+        "docker-slow-0",
+        "docker-slow-1",
+        "docker-slow-2",
+        "docker-slow-3",
+        "docker-slow-4",
+        "docker-slow-5"
+      ],
+      "alert": "56bbd90c-0d69-4619-87c5-606e1c744c32",
+      "window": "c02e251c-e1e0-4e41-a87f-0ede5d28ab82",
+      "model": "if-v2-d98e52d236ac428c"
+    },
+    "after": {
+      "events": [
+        "0c02d9b4-9792-4fb2-8170-e66fc43e602f",
+        "12a09aae-679b-416d-b0eb-5cada9f408c0",
+        "12d2e25e-378a-4f37-8d80-ec1b94fb515b",
+        "22756ad8-39dc-48fa-8585-1ceb8a67256f",
+        "784bd498-b3e1-4788-8992-083c5bd0f0cf",
+        "78c1d8cd-0e65-4887-abf2-7da1ef572309",
+        "9c85d09f-ec63-42ce-a1b1-1a7ac951d46b",
+        "a57eaf08-a1e3-4543-8611-fa2ca2022234",
+        "b812a4b9-3847-4903-b86e-4e82bfb094e1",
+        "ce81b2de-1a40-4c41-b331-a43659e9cce7"
+      ],
+      "attempts": [
+        "128c4150-dd31-479f-830c-7f7d1ce3e291",
+        "1cd4cc76-6955-4576-a5a5-f3e7f325a05a",
+        "1ecb350e-2375-468f-8ee6-dc84af727380",
+        "2bb7c212-f7fb-48b3-892a-b21c095106c2",
+        "4e8cbadb-043b-41af-bc22-68435580b8a6",
+        "81960f1d-3657-44ee-b60c-dd18594d7d7f",
+        "b22548f0-c6df-4905-b4ae-c95cd37fde51",
+        "bff3bb91-191d-4c97-b10b-447a69909a4f",
+        "c8b3f726-ed74-489d-b07a-b7e2c48ed272",
+        "da9dd642-4eb3-4d3b-8432-baa28f03512a",
+        "ded5b6fa-4731-4ab8-a6c3-6a9c478061a3",
+        "dfa6eeec-3b45-41e8-917d-0d45dda6db94",
+        "f0926bd5-4f4e-465b-bd73-f441361c2cc1"
+      ],
+      "orders": [
+        "docker-e2e-75cf9b88-e93-docker-auto",
+        "docker-e2e-75cf9b88-e93-docker-manual",
+        "docker-e2e-75cf9b88-e93-docker-normal",
+        "docker-e2e-75cf9b88-e93-docker-restart",
+        "docker-e2e-75cf9b88-e93-docker-slow-0",
+        "docker-e2e-75cf9b88-e93-docker-slow-1",
+        "docker-e2e-75cf9b88-e93-docker-slow-2",
+        "docker-e2e-75cf9b88-e93-docker-slow-3",
+        "docker-e2e-75cf9b88-e93-docker-slow-4",
+        "docker-e2e-75cf9b88-e93-docker-slow-5"
+      ],
+      "receipts": [
+        "docker-auto",
+        "docker-manual",
+        "docker-normal",
+        "docker-restart",
+        "docker-slow-0",
+        "docker-slow-1",
+        "docker-slow-2",
+        "docker-slow-3",
+        "docker-slow-4",
+        "docker-slow-5"
+      ],
+      "alert": "56bbd90c-0d69-4619-87c5-606e1c744c32",
+      "window": "c02e251c-e1e0-4e41-a87f-0ede5d28ab82",
+      "model": "if-v2-d98e52d236ac428c"
+    }
+  },
+  "compose": "NAME                           IMAGE                       COMMAND                  SERVICE    CREATED          STATUS                            PORTS\neventguard-replay-backend-1    eventguard-python:local     \"python -m uvicorn b…\"   backend    18 seconds ago   Up 8 seconds (healthy)            \neventguard-replay-frontend-1   eventguard-frontend:local   \"/usr/local/bin/star…\"   frontend   18 seconds ago   Up 1 second (health: starting)    127.0.0.1:8090->8080/tcp\neventguard-replay-migrate-1    eventguard-python:local     \"python -m alembic u…\"   migrate    18 seconds ago   Exited (0) 9 seconds ago          \neventguard-replay-postgres-1   postgres:18-bookworm        \"docker-entrypoint.s…\"   postgres   18 seconds ago   Up 17 seconds (healthy)           5432/tcp\neventguard-replay-receiver-1   eventguard-python:local     \"python -m uvicorn r…\"   receiver   18 seconds ago   Up 8 seconds (healthy)            \neventguard-replay-worker-1     eventguard-python:local     \"python -m backend.w…\"   worker     18 seconds ago   Up 2 seconds (health: starting)"
+}

@@ -1,0 +1,25 @@
+EventGuard Milestone 17 local verification, 11 December 2026 IST
+
+Milestone 16 baseline 2d44674. The pre-container rerun passed 145 backend tests, 10 frontend tests, and Vite build.
+Host Windows 11 Home x64, build 26200. WSL 2.6.3 with Ubuntu on kernel 6.6.87.2. HypervisorPresent=True.
+C drive free about 326 GiB. Native PostgreSQL 18.3 on 5432. Default frontend publication 8080 was free.
+Docker Desktop locations and process/service probes found no installation. No native Docker CLI or Docker CLI/daemon/socket in Ubuntu.
+
+Actual standalone Compose v2.40.3 (official release, verified SHA-256):
+- config --quiet succeeded. All six services resolved, with only the frontend published on 127.0.0.1:8080.
+- ps -a exited 1. The Docker Engine named pipe //./pipe/docker_engine did not exist.
+- build exited 1. No Engine pipe was available, and the standalone-only environment had no Buildx installation.
+No Docker images were built. No containers, Docker database, or Docker volume were started.
+
+All four base tags returned HTTP 200 at Docker Hub. Dry-run dependency resolution succeeded for Linux x86-64 Python 3.13 wheels.
+Ubuntu sh -n accepted the nginx startup script. node --check accepted the Docker browser runner.
+The bootstrap created matching LF-terminated secret files and preserved their contents on a second run.
+Frozen model metadata verified: if-v2-d98e52d236ac428c, threshold -0.018367479674222253, 1000 training windows.
+Native eventguard_dev and eventguard_test: Alembic 0007_manual_retry head, no schema changes detected.
+
+Final native checks:
+- Pytest: 149 passed in 166.35 s, one existing Starlette TestClient deprecation warning.
+- Frontend: 10 passed, no failures or skips.
+- Vite production builds: Docker receiver identity 578 ms; native identity 551 ms.
+- Chrome on Windows against the updated native FastAPI: protected API, Overview after login, all four live routes, logout.
+The screenshot windows-native-overview.png is from the native Windows smoke check.

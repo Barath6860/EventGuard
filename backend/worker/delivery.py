@@ -11,6 +11,7 @@ from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from backend.app.runtime import in_container
 from backend.app.database import engine
 from backend.app.event_schemas import EventSubmission
 from backend.app.models import Event
@@ -39,7 +40,8 @@ class DeliveryError(Exception):
 
 
 def receiver_url(port: int) -> str:
-    return f"http://127.0.0.1:{port}/demo/receive"
+    host = "receiver" if in_container() else "127.0.0.1"
+    return f"http://{host}:{port}/demo/receive"
 
 
 def create_http_client() -> httpx.AsyncClient:

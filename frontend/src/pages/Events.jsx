@@ -1,11 +1,10 @@
 import React, { useEffect, useId, useState } from "react";
 import { STATUS, retryReason } from "../data/monitoring.js";
 import { Icon } from "../ui/Icons.jsx";
+import { Timestamp, useTimezone } from "../ui/Timezone.jsx";
 import {
   Badge,
-  clock,
   Copy,
-  dateUtc,
   Dialog,
   Empty,
   Pager,
@@ -28,14 +27,15 @@ function RetryTiming({ event }) {
     return <span className="delivery-state"><i className="delivery-pulse" aria-hidden="true" />
       {event.attempt_count ? "Processing attempt " + event.attempt_count : "Processing"}</span>;
   }
-  if (!scheduled) return clock(event.next_attempt_at);
+  if (!scheduled) return <Timestamp value={event.next_attempt_at} format="compact" />;
   const seconds = Math.max(0, Math.ceil((Date.parse(scheduled) - now) / 1000));
-  return <span className="retry-clock"><time dateTime={scheduled}>{dateUtc.format(new Date(scheduled))} · {clock(scheduled)} UTC</time>
+  return <span className="retry-clock"><Timestamp value={scheduled} format="compact" />
     <small className="delivery-state"><i className="delivery-pulse" aria-hidden="true" />
       {seconds > 0 ? "Retry in " + seconds + "s" : "Awaiting worker pickup"}</small></span>;
 }
 
 export function EventsTable({ events, onSelect, notify, compact = false }) {
+  const { zone } = useTimezone();
   function selectRow(click, id) {
     if (click.target.closest("button")) return;
     const selection = window.getSelection();
@@ -73,11 +73,11 @@ export function EventsTable({ events, onSelect, notify, compact = false }) {
             <th>Status</th>
             <th>Attempts</th>
             <th>
-              Created <span>UTC</span>
+              Created <span>{zone}</span>
             </th>
             {!compact && (
               <th>
-                Next retry <span>UTC</span>
+                Next retry <span>{zone}</span>
               </th>
             )}
             <th>
@@ -122,12 +122,8 @@ export function EventsTable({ events, onSelect, notify, compact = false }) {
                 <Status value={event.status} />
               </td>
               <td className="mono">{event.attempt_count}</td>
-              <td className="mono" title={event.created_at}>
-                {compact
-                  ? clock(event.created_at)
-                  : dateUtc.format(new Date(event.created_at)) +
-                    " · " +
-                    clock(event.created_at)}
+              <td className="mono">
+                <Timestamp value={event.created_at} format={compact ? "clock" : "compact"} showZone={false} />
               </td>
               {!compact && (
                 <td className="mono"><RetryTiming event={event} /></td>
@@ -186,6 +182,7 @@ export default function Events({ result, filters, setFilters, initial, notify, o
 }
 
 export function EventDetail({ event, error, onClose, onRetry, notify }) {
+  const { zone } = useTimezone();
   const [confirm, setConfirm] = useState(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(null);
@@ -236,19 +233,16 @@ export function EventDetail({ event, error, onClose, onRetry, notify }) {
               <dd>{event.source}</dd>
             </div>
             <div>
-              <dt>Created UTC</dt>
-              <dd className="mono">
-                {dateUtc.format(new Date(event.created_at))} ·{" "}
-                {clock(event.created_at)}
-              </dd>
+              <dt>Created {zone}</dt>
+              <dd className="mono"><Timestamp value={event.created_at} format="compact" showZone={false} /></dd>
             </div>
             <div>
-              <dt>Next retry UTC</dt>
+              <dt>Next retry {zone}</dt>
               <dd className="mono"><RetryTiming event={event} /></dd>
             </div>
             <div>
-              <dt>Retry after UTC</dt>
-              <dd className="mono">{clock(event.retry_not_before)}</dd>
+              <dt>Retry after {zone}</dt>
+              <dd className="mono"><Timestamp value={event.retry_not_before} format="compact" showZone={false} /></dd>
             </div>
             <div><dt>Automatic attempts</dt><dd>{event.attempts.filter(attempt => !attempt.is_manual).length}</dd></div>
             <div><dt>Manual attempts</dt><dd>{event.attempts.filter(attempt => attempt.is_manual).length}</dd></div>
@@ -322,8 +316,8 @@ export function EventDetail({ event, error, onClose, onRetry, notify }) {
                         {attempt.is_manual ? "Manual" : "Automatic"}
                       </Badge>
                     </div>
-                    <p className="mono">Started {clock(attempt.started_at)} UTC</p>
-                    <p className="mono">Completed {attempt.finished_at ? clock(attempt.finished_at) + " UTC" : "—"}</p>
+                    <p className="mono">Started <Timestamp value={attempt.started_at} /></p>
+                    <p className="mono">Completed <Timestamp value={attempt.finished_at} /></p>
                     {attempt.error_type && (
                       <p>{attempt.error_type.replaceAll("_", " ")}</p>
                     )}
@@ -331,7 +325,7 @@ export function EventDetail({ event, error, onClose, onRetry, notify }) {
                       <p>
                         Scheduled{" "}
                         <span className="mono">
-                          {clock(attempt.scheduled_at)} UTC
+                          <Timestamp value={attempt.scheduled_at} />
                         </span>
                       </p>
                     )}
@@ -339,7 +333,7 @@ export function EventDetail({ event, error, onClose, onRetry, notify }) {
                       <p>
                         <Icon name="clock" size={13} /> Backoff until{" "}
                         <span className="mono">
-                          {clock(attempt.next_attempt_at)} UTC
+                          <Timestamp value={attempt.next_attempt_at} />
                         </span>
                       </p>
                     )}

@@ -1,13 +1,18 @@
+import hmac
+import os
 from datetime import UTC
 from email.utils import format_datetime, parsedate_to_datetime
 from ipaddress import ip_address
-from time import sleep
+from pathlib import Path
+from time import monotonic, sleep
 from typing import Annotated, Literal, Self
+from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from backend.app.event_schemas import EventLabel, EventSubmission
+from backend.app.runtime import in_container
 
 
 FaultMode = Literal["normal", "unavailable", "bad_request", "rate_limit", "slow", "timeout", "post_commit_timeout"]
@@ -65,22 +70,85 @@ def is_loopback(request: Request) -> bool:
         return False
 
 
+class OwnedFault(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    owner: UUID
+    fault: FaultConfig
+    ttl_seconds: Annotated[int, Field(strict=True, ge=5, le=45)] = 30
+
+
+def local_fault(state) -> FaultConfig:
+    # Call under the receiver's lock. Expiry uses a monotonic clock.
+    if state.fault_owner is not None and state.fault_until <= monotonic():
+        state.fault = FaultConfig()
+        state.fault_owner = None
+    return state.fault
+
+
+def check_lab_credential(request: Request) -> None:
+    path = os.getenv("EVENTGUARD_LAB_TOKEN_FILE")
+    token = request.headers.get("X-EventGuard-Lab", "")
+    if path and (is_loopback(request) or in_container()):
+        try:
+            expected = Path(path).read_bytes().strip()
+            if len(expected) == 64 and hmac.compare_digest(token.encode("latin-1"), expected):
+                return
+        except (OSError, UnicodeEncodeError):
+            pass
+    raise HTTPException(404, "Not found.")
+
+
+@router.get("/demo/lab-fault", include_in_schema=False)
+def lab_fault_status(request: Request) -> dict:
+    check_lab_credential(request)
+    state = request.app.state
+    with state.fault_lock:
+        config = local_fault(state)
+        return {"available": True, "mode": config.mode, "owned": state.fault_owner is not None}
+
+
+@router.post("/demo/lab-fault", include_in_schema=False)
+def set_lab_fault(request: Request, change: OwnedFault) -> dict:
+    check_lab_credential(request)
+    state = request.app.state
+    with state.fault_lock:
+        current = local_fault(state)
+        if change.fault.mode == "normal" and state.fault_owner != change.owner:
+            if current.mode == "normal":
+                return {"mode": "normal"}
+            raise HTTPException(409, "Only the owner can clear the active fault.")
+        if state.fault_owner != change.owner and current.mode != "normal":
+            raise HTTPException(409, "Another operation owns the receiver fault.")
+        state.fault = change.fault
+        state.fault_owner = None if change.fault.mode == "normal" else change.owner
+        state.fault_until = monotonic() + change.ttl_seconds
+        return {"mode": state.fault.mode}
+
+
 @router.post("/demo/fault-mode")
 def configure_fault(request: Request, config: FaultConfig) -> FaultConfig:
     if not is_loopback(request):
         raise HTTPException(404, "Not found.")
     if config.mode == "rate_limit" and config.retry_after is None:
         config = config.model_copy(update={"retry_after": DEFAULT_RETRY_AFTER_SECONDS})
-    request.app.state.fault = config
+    state = request.app.state
+    with state.fault_lock:
+        local_fault(state)
+        if state.fault_owner is not None:
+            raise HTTPException(409, "Testing Lab owns the receiver fault.")
+        state.fault = config
     return config
 
 
 def fault_for(request: Request, event: EventSubmission) -> FaultConfig:
-    config = request.app.state.fault
-    if config.source == event.source and config.event_key == event.event_key and is_loopback(request):
+    state = request.app.state
+    with state.fault_lock:
+        config = local_fault(state)
+    local_demo = is_loopback(request) or (in_container() and os.getenv("EVENTGUARD_DEMO_FAULTS") == "1")
+    if local_demo and config.source == event.source and config.event_key == event.event_key:
         return config
     return FaultConfig()
-
 
 def before_confirmation(fault: FaultConfig) -> None:
     if fault.mode == "slow":

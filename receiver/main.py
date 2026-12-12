@@ -1,4 +1,5 @@
 import os
+from threading import Lock
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request
@@ -105,6 +106,9 @@ def confirm_payment(
 def create_app(*, enable_faults: bool = False) -> FastAPI:
     receiver = FastAPI(title="EventGuard order receiver")
     receiver.state.fault = FaultConfig()
+    receiver.state.fault_owner = None
+    receiver.state.fault_until = 0.0
+    receiver.state.fault_lock = Lock()
     receiver.include_router(router)
     if enable_faults:
         receiver.include_router(fault_router)

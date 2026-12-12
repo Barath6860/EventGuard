@@ -1,0 +1,7 @@
+NAME                           IMAGE                       COMMAND                  SERVICE    CREATED          STATUS                            PORTS
+eventguard-replay-backend-1    eventguard-python:local     "python -m uvicorn b…"   backend    18 seconds ago   Up 8 seconds (healthy)
+eventguard-replay-frontend-1   eventguard-frontend:local   "/usr/local/bin/star…"   frontend   18 seconds ago   Up 1 second (health: starting)    127.0.0.1:8090->8080/tcp
+eventguard-replay-migrate-1    eventguard-python:local     "python -m alembic u…"   migrate    18 seconds ago   Exited (0) 9 seconds ago
+eventguard-replay-postgres-1   postgres:18-bookworm        "docker-entrypoint.s…"   postgres   18 seconds ago   Up 17 seconds (healthy)           5432/tcp
+eventguard-replay-receiver-1   eventguard-python:local     "python -m uvicorn r…"   receiver   18 seconds ago   Up 8 seconds (healthy)
+eventguard-replay-worker-1     eventguard-python:local     "python -m backend.w…"   worker     18 seconds ago   Up 2 seconds (health: starting)

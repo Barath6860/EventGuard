@@ -1,0 +1,65 @@
+4.102.0.247973
+desktop-linux
+29.10.1 linux/amd64
+Docker Compose version v5.8.1
+NAME                          IMAGE                                                                     COMMAND                  SERVICE    CREATED         STATUS                     PORTS
+eventguard-local-backend-1    eventguard-python:local                                                   "python -m uvicorn b…"   backend    4 minutes ago   Up 4 minutes (healthy)
+eventguard-local-frontend-1   sha256:12d98070150e9a60c50f1e6b6724b020a7cfdc7bc0726a608bbbbe08efbcf766   "/usr/local/bin/star…"   frontend   4 minutes ago   Up 4 minutes (healthy)     127.0.0.1:8080->8080/tcp
+eventguard-local-migrate-1    eventguard-python:local                                                   "python -m alembic u…"   migrate    4 minutes ago   Exited (0) 4 minutes ago
+eventguard-local-postgres-1   postgres:18-bookworm                                                      "docker-entrypoint.s…"   postgres   4 minutes ago   Up 4 minutes (healthy)     5432/tcp
+eventguard-local-receiver-1   eventguard-python:local                                                   "python -m uvicorn r…"   receiver   4 minutes ago   Up 4 minutes (healthy)
+eventguard-local-worker-1     eventguard-python:local                                                   "python -m backend.w…"   worker     4 minutes ago   Up 4 minutes (healthy)
+CONTAINER                     REPOSITORY          TAG                 PLATFORM            IMAGE ID            SIZE                CREATED
+eventguard-local-backend-1    eventguard-python   local               linux/amd64         2bb254ff32bf        734MB               12 hours ago
+eventguard-local-frontend-1   <none>              <none>              unknown             12d98070150e        0B                  N/A
+eventguard-local-migrate-1    eventguard-python   local               linux/amd64         2bb254ff32bf        734MB               12 hours ago
+eventguard-local-postgres-1   postgres            18-bookworm         linux/amd64         e742a2668255        650MB               2 weeks ago
+eventguard-local-receiver-1   eventguard-python   local               linux/amd64         2bb254ff32bf        734MB               12 hours ago
+eventguard-local-worker-1     eventguard-python   local               linux/amd64         2bb254ff32bf        734MB               12 hours ago
+eventguard-local_postgres_data local
+BEGIN
+ current_database  |    version_num
+-------------------+-------------------
+ eventguard_docker | 0007_manual_retry
+(1 row)
+
+  status   | count
+-----------+-------
+ DELIVERED |    14
+ FAILED    |     2
+(2 rows)
+
+ active_alerts
+---------------
+             3
+(1 row)
+
+                  id                  |                    source                    | event_key  |  status   | attempt_count | manual_retry_count |   responses   | latency_ms | orders | receipts
+--------------------------------------+----------------------------------------------+------------+-----------+---------------+--------------------+---------------+------------+--------+----------
+ a10199a3-446c-4410-aeef-4914cf230929 | testing-lab-cfaf9d40fce7432e942813cb0cc5a126 | payment-01 | DELIVERED |             1 |                  0 | {200}         | {507}      |      1 |        1
+ de02a93f-2451-4443-b268-63f25307e105 | testing-lab-b37ac2c2cd5c401c8c3cba8e87a54fb7 | payment-01 | DELIVERED |             2 |                  0 | {503,200}     | {67,84}    |      1 |        1
+ 972e9c03-19a2-4333-9ffb-e70730c70073 | testing-lab-ab7b57b430144412a8dcaee5d448ccc5 | payment-01 | DELIVERED |             2 |                  0 | {timeout,200} | {5016,84}  |      1 |        1
+ 0abbd660-1788-4474-8d4e-cecaf58c6d68 | testing-lab-9f3e3d69f66847e6bc92ef540d3fbe25 | payment-01 | DELIVERED |             1 |                  0 | {200}         | {2028}     |      1 |        1
+ 76997674-f31d-4756-9021-d4715cf8edda | testing-lab-9f3e3d69f66847e6bc92ef540d3fbe25 | payment-02 | DELIVERED |             1 |                  0 | {200}         | {2021}     |      1 |        1
+ da259b05-607a-4a94-af9a-1b5b70052d19 | testing-lab-9f3e3d69f66847e6bc92ef540d3fbe25 | payment-03 | DELIVERED |             1 |                  0 | {200}         | {2023}     |      1 |        1
+ ed8baf9b-26ea-426f-8182-50cf388f2f9f | testing-lab-9f3e3d69f66847e6bc92ef540d3fbe25 | payment-04 | DELIVERED |             1 |                  0 | {200}         | {2016}     |      1 |        1
+ 51a17213-a3b7-4a0b-8912-defbe2aef6cb | testing-lab-9f3e3d69f66847e6bc92ef540d3fbe25 | payment-05 | DELIVERED |             1 |                  0 | {200}         | {2024}     |      1 |        1
+ 64dca9d7-7393-4709-be8c-a2daf874f53e | testing-lab-9f3e3d69f66847e6bc92ef540d3fbe25 | payment-06 | DELIVERED |             1 |                  0 | {200}         | {2018}     |      1 |        1
+(9 rows)
+
+              window_id               |      window_start      |       window_end       | attempt_count | error_rate | timeout_rate | retry_rate | p95_latency_ms |                  id                  |        score         |       threshold       |     model_version      | active | delay_ms
+--------------------------------------+------------------------+------------------------+---------------+------------+--------------+------------+----------------+--------------------------------------+----------------------+-----------------------+------------------------+--------+----------
+ 7b6fc791-2d20-4263-9bd1-ca62624585c7 | 2026-12-11 20:40:00+00 | 2026-12-11 20:41:00+00 |             6 |          0 |            0 |          0 |           2028 | 3e3302e1-ba1e-451b-a253-f5bd3c92d7ed | -0.09094238677658162 | -0.018367479674222253 | if-v2-d98e52d236ac428c | t      | 1291.869
+(1 row)
+
+ outside_attempts
+------------------
+                0
+(1 row)
+
+COMMIT
+eventguard-local-backend-1 0.34% 69.11MiB / 7.474GiB
+eventguard-local-frontend-1 0.00% 3.996MiB / 7.474GiB
+eventguard-local-postgres-1 22.40% 64.72MiB / 7.474GiB
+eventguard-local-receiver-1 0.26% 64.38MiB / 7.474GiB
+eventguard-local-worker-1 7.63% 180.9MiB / 7.474GiB

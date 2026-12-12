@@ -1,0 +1,6 @@
+CONTAINER ID   NAME                           CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O    PIDS
+9e106b4a76d6   eventguard-replay-backend-1    59.64%    66.97MiB / 7.474GiB   0.88%     2kB / 646B        0B / 0B      2
+68c2561073c8   eventguard-replay-frontend-1   0.00%     2.414MiB / 7.474GiB   0.03%     3.75kB / 1.42kB   0B / 0B      2
+e16f16d83986   eventguard-replay-postgres-1   3.77%     27.92MiB / 7.474GiB   0.36%     16.7kB / 12kB     0B / 250kB   10
+60ad7fcc1d8f   eventguard-replay-receiver-1   33.59%    58.86MiB / 7.474GiB   0.77%     1.33kB / 126B     0B / 0B      1
+f2b0cc71ae69   eventguard-replay-worker-1     249.44%   112.9MiB / 7.474GiB   1.47%     7.88kB / 8.6kB    0B / 0B      36

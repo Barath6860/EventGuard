@@ -1,0 +1,35 @@
+{
+  "status": "PASSED",
+  "outcomes": [
+    {
+      "name": "desktop",
+      "pages": [
+        "overview",
+        "events",
+        "metrics",
+        "alerts",
+        "lab"
+      ]
+    },
+    {
+      "name": "tablet",
+      "pages": [
+        "overview",
+        "events",
+        "metrics",
+        "alerts",
+        "lab"
+      ]
+    },
+    {
+      "name": "phone",
+      "pages": [
+        "overview",
+        "events",
+        "metrics",
+        "alerts",
+        "lab"
+      ]
+    }
+  ]
+}

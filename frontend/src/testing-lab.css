@@ -1,0 +1,71 @@
+.lab, .lab-results { display: grid; gap: 16px; }
+.lab-panel { min-width: 0; padding: clamp(14px, 2.2vw, 24px); border: 1px solid #70898043; border-radius: 15px; background: #19201dd9; }
+.lab-panel h2, .lab-panel h3 { margin: 0 0 10px; }
+.lab-panel code, .lab-panel dd { overflow-wrap: anywhere; }
+.lab-receiver, .lab-progress, .lab-event-head, .lab-buttons, .lab-links {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+}
+.lab-receiver > div, .lab-progress > div { flex: 1 1 220px; }
+.lab-receiver code { display: block; margin-top: 5px; font-size: .83rem; }
+.lab-state { display: inline-block; padding: 4px 9px; border: 1px solid #6e8e8059; border-radius: 999px;
+  color: #bbd8cc; background: #273e34; font-weight: 600; font-size: .85rem; }
+.lab-state[data-available="false"], .lab-progress[data-run-state="FAILED"] .lab-state { background: #472b31; color: #ffc2c6; }
+.lab-progress[data-run-state="PASSED"] .lab-state, .lab-state[data-available="true"] { background: #144137; color: #94f7d1; }
+.lab-progress[data-run-state="INCOMPLETE"] .lab-state, .lab-progress[data-run-state="CANCELLED"] .lab-state {
+  background: #493821; color: #ffd99e;
+}
+.lab-progress h2 { font-size: 1.25rem; margin-top: 8px; }
+.lab-progress p, .lab-objective p { margin: 6px 0; }
+.lab-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 12px; }
+.lab-form-grid label { display: grid; gap: 7px; font-weight: 600; min-width: 0; }
+.lab-form-grid select, .lab-form-grid input { width: 100%; min-height: 42px; padding: 8px 10px;
+  background: #17201c; color: #e7f2ed; border: 1px solid #7e968361; border-radius: 9px; }
+.lab-form-grid select:focus-visible, .lab-form-grid input:focus-visible,
+.lab summary:focus-visible, .lab-links a:focus-visible { outline: 2px solid #64eac0; outline-offset: 3px; }
+.lab-controls { display: grid; gap: 15px; }
+.lab-objective { padding: 12px 14px; border-left: 2px solid #62cba9; background: #4a8a7317; }
+.lab small, .lab dt { color: #afc3b9; }
+.lab-message { margin: 0; padding: 12px; background: #403625; border-radius: 8px; color: #f4dfb9; }
+.lab-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); gap: 12px; }
+.lab-stats div { min-width: 0; display: grid; align-content: start; gap: 4px; }
+.lab-stats dd, .lab-progress dd, .lab-observed dd { margin: 0; }
+.lab-generated > h3 { margin-bottom: 16px; }
+.lab-event {
+  display: grid; gap: 14px; min-width: 0; padding: 16px;
+  border: 1px solid #69847946; border-radius: 12px; background: #1018156b;
+}
+.lab-event + .lab-event { margin-top: 10px; }
+.lab-event-head { justify-content: space-between; }
+.lab-event-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; min-width: 0; }
+.lab-event-heading h4 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.lab-event-action { justify-content: space-between; min-height: 40px; }
+.lab-event-facts {
+  display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 0;
+  padding: 12px 0; border-block: 1px solid #69847946;
+}
+.lab-event-facts > div, .lab-event-ids > div { min-width: 0; display: grid; gap: 4px; }
+.lab-event-facts dt, .lab-event-ids dt { font-size: .8rem; }
+.lab-event-facts dd, .lab-event-ids dd { margin: 0; }
+.lab-event-evidence { display: grid; gap: 9px; }
+.lab-event-evidence summary { color: #bbd8cc; font-size: .9rem; }
+.lab-event-ids { display: grid; gap: 10px; margin: 10px 0 0; }
+@media (max-width: 540px) {
+  .lab-event { padding: 12px; }
+  .lab-event-action { width: 100%; }
+}
+
+.lab-check { padding: 9px 0; border-bottom: 1px solid #69847946; }
+.lab summary { width: fit-content; cursor: pointer; }
+.lab-check span[data-pass="true"] { color: #92ecc8; }
+.lab-check span[data-pass="false"] { color: #ffb2bc; }
+.lab details > .lab-form-grid, .lab-check > div { margin-top: 10px; }
+.lab-check pre { overflow: auto; max-height: 260px; padding: 10px; border-radius: 9px; background: #101815; }
+.lab-observed { display: grid; gap: 5px; margin: 6px 0; }
+.lab-observed > div { padding: 5px 7px; background: #64797016; }
+.lab-timeline { padding: 0 0 0 12px; display: grid; gap: 10px; list-style: none; border-inline-start: 2px solid #518376; }
+.lab-timeline li, .lab-clock { display: grid; gap: 3px; }
+.lab-links a { color: #9cf0d1; text-decoration: underline; padding: 6px; }
+@media (max-width: 540px) {
+  .lab-receiver, .lab-progress { align-items: flex-start; flex-direction: column; }
+  .lab-receiver > div, .lab-progress > div { flex-basis: auto; }
+}

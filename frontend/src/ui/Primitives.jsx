@@ -1,14 +1,9 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "./Icons.jsx";
+import { useTimezone } from "./Timezone.jsx";
 import { STATUS } from "../data/monitoring.js";
 
 export const integer = new Intl.NumberFormat("en-US");
-export const utc = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
-});
-export const dateUtc = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "2-digit", month: "short" });
-export const clock = value => value ? utc.format(new Date(value)) : "—";
-export const minute = value => clock(value).slice(0, 5);
 export const decimal = value => value == null ? "—" : Number(value).toFixed(6);
 export const percent = value => value == null ? "—" : (value * 100).toFixed(1) + "%";
 export const shortId = value => value.slice(0, 4) + "…" + value.slice(-6);
@@ -90,7 +85,8 @@ export function Dialog({ title, children, onClose, variant = "drawer", dismissib
 }
 
 export function Range({ value, onChange }) {
-  return <div className="segment" aria-label="Chart time range">{[15, 30, 60].map(range =>
+  const { zone } = useTimezone();
+  return <div className="segment" role="group" aria-label={"Chart time range in " + zone}>{[15, 30, 60].map(range =>
     <button key={range} type="button" aria-pressed={value === range} onClick={() => onChange(range)}>{range}m</button>
   )}</div>;
 }

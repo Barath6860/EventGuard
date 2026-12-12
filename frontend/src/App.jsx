@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { getAlerts, getEvent, getEvents, getMetrics, getSummary, retryEvent } from "./data/api.js";
+import { getAlerts, getEvent, getEvents, getLab, getMetrics, getSummary, retryEvent } from "./data/api.js";
 import { usePolling } from "./data/usePolling.js";
 import { Shell, pages } from "./ui/Shell.jsx";
-import { clock, Dialog, Empty, Skeleton, Toasts } from "./ui/Primitives.jsx";
+import { Dialog, Empty, Skeleton, Toasts } from "./ui/Primitives.jsx";
+import { Timestamp } from "./ui/Timezone.jsx";
+import TestingLab from "./pages/TestingLab.jsx";
 import TrailingCursor from "./ui/TrailingCursor.jsx";
 import Overview from "./pages/Overview.jsx";
 import Events, { EventDetail } from "./pages/Events.jsx";
@@ -57,6 +59,7 @@ export default function App({ onSignOut, justSignedIn, account }) {
     if (page === "events") return getEvents(eventQuery.limit, eventQuery.offset, eventQuery, signal);
     if (page === "alerts") return getAlerts(alertQuery, signal);
     if (page === "metrics") return latestWindows(signal);
+    if (page === "lab") return getLab(signal);
 
     const [summary, events, alerts, windows] = await Promise.all([
       getSummary(signal), getEvents(5, 0, {}, signal), getAlerts({ limit: 3, active: true }, signal), latestWindows(signal),
@@ -65,7 +68,7 @@ export default function App({ onSignOut, justSignedIn, account }) {
   }, [page, eventQuery, alertQuery]);
 
   const queryKey = page + JSON.stringify(page === "events" ? eventQuery : page === "alerts" ? alertQuery : {});
-  const live = usePolling(queryKey, read);
+  const live = usePolling(queryKey, read, page === "lab" ? 0 : 5000);
   const readDetail = useCallback(signal => getEvent(eventId, signal), [eventId]);
   const previousDetail = lastEvent.current;
   const interval = !previousDetail || previousDetail.id !== eventId || waiting(previousDetail.status) ? 1000 : 5000;
@@ -131,19 +134,23 @@ export default function App({ onSignOut, justSignedIn, account }) {
     overview: data && <Overview data={data} asOf={live.at} onSelect={selectEvent} onAlert={setOpenAlert} notify={notify} />,
     events: <Events result={data} filters={eventQuery} setFilters={setEventQuery} initial={initialEvents} error={live.error} refresh={live.refresh} notify={notify} onSelect={selectEvent} />,
     metrics: data && <Metrics windows={data} asOf={live.at} />,
+    lab: <TestingLab onSelect={selectEvent} availability={data} availabilityError={live.error} availabilityAt={live.at} onEvents={source => setEventQuery({ ...initialEvents, source: source || "" })} />,
     alerts: <Alerts result={data} filters={alertQuery} setFilters={setAlertQuery} error={live.error} refresh={live.refresh} onSelect={setOpenAlert} />,
   }[page];
 
-  function refresh() {
-    live.refresh();
+  async function refresh() {
+    const pending = live.refresh();
     details.refresh();
+    const succeeded = await pending;
+    if (succeeded === true) notify("Dashboard refreshed.", "success");
+    if (succeeded === false) notify("Refresh failed. Please try again.", "error");
   }
 
   return <>
     <Shell page={page} justSignedIn={justSignedIn} account={account} collapsed={collapsed} toggleCollapse={() => setCollapsed(value => !value)} mobile={mobile}
       setMobile={setMobile} effects={effects} toggleEffects={() => setEffects(value => !value)} refresh={refresh} loading={live.loading} onSignOut={signOut} signingOut={signingOut}>
-      {live.at && <div className={"data-freshness" + (live.error ? " stale" : "")} role={live.error ? "status" : undefined}>
-        {live.error ? "Stale data. " + live.error + " " : ""}Last updated {clock(live.at)} UTC
+      {page !== "lab" && live.at && <div className={"data-freshness" + (live.error ? " stale" : "")} role={live.error ? "status" : undefined}>
+        {live.error ? "Stale data. " + live.error + " " : ""}Last updated <Timestamp value={live.at} format="compact" />
       </div>}
       {!pageView ? live.error ?
         <Empty title="Live dashboard unavailable" message={live.error} action={<button className="button" onClick={refresh}>Try again</button>} /> :

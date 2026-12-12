@@ -3,10 +3,11 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import delete, select
+from sqlalchemy import select
+from sqlalchemy.schema import CreateSchema, DropSchema
 from sqlalchemy.orm import Session
 
-from backend.app.models import AnomalyAlert, AnomalyScore, DeliveryAttempt, Event, MetricWindow
+from backend.app.models import AnomalyAlert, AnomalyScore, Base, DeliveryAttempt, Event, MetricWindow
 from backend.ml.aggregation import aggregate_closed_windows
 from backend.ml.scoring import score_completed_windows
 from backend.worker import worker
@@ -24,20 +25,25 @@ class TestModel:
 
 
 @pytest.fixture
-def metric_source(database_engine):
-    source = f"milestone-12-test-{uuid4()}"
+def scoring_engine(database_engine):
+    # Scoring scans every eligible window for the given model version. Keep
+    # these fixtures separate from prior integration experiments in the database.
+    schema = "test_scoring_" + uuid4().hex
+    scoped = database_engine.execution_options(schema_translate_map={None: schema})
+    tables = [model.__table__ for model in (Event, DeliveryAttempt, MetricWindow, AnomalyScore, AnomalyAlert)]
+    with scoped.begin() as connection:
+        connection.execute(CreateSchema(schema))
+        Base.metadata.create_all(connection, tables=tables)
     try:
-        yield source
+        yield scoped
     finally:
-        with Session(database_engine) as session, session.begin():
-            windows = select(MetricWindow.id).where(MetricWindow.destination.startswith(source))
-            scores = select(AnomalyScore.id).where(AnomalyScore.window_id.in_(windows))
-            events = select(Event.id).where(Event.source == source)
-            session.execute(delete(AnomalyAlert).where(AnomalyAlert.score_id.in_(scores)))
-            session.execute(delete(AnomalyScore).where(AnomalyScore.window_id.in_(windows)))
-            session.execute(delete(MetricWindow).where(MetricWindow.id.in_(windows)))
-            session.execute(delete(DeliveryAttempt).where(DeliveryAttempt.event_id.in_(events)))
-            session.execute(delete(Event).where(Event.id.in_(events)))
+        with database_engine.begin() as connection:
+            connection.execute(DropSchema(schema, cascade=True))
+
+
+@pytest.fixture
+def metric_source():
+    return f"milestone-12-test-{uuid4()}"
 
 
 def append_attempts(engine, source, start, count, failed):
@@ -57,16 +63,16 @@ def append_attempts(engine, source, start, count, failed):
             ))
 
 
-def test_refresh_updates_one_score_and_resolves_one_alert(database_engine, metric_source):
+def test_refresh_updates_one_score_and_resolves_one_alert(scoring_engine, metric_source):
     start = datetime(2025, 8, 1, tzinfo=UTC)
     now = start + timedelta(minutes=1)
     model = TestModel(metric_source)
-    append_attempts(database_engine, metric_source, start, 5, True)
-    aggregate_closed_windows(database_engine, now=now)
-    assert score_completed_windows(database_engine, model) == 1
-    assert score_completed_windows(database_engine, model) == 0
+    append_attempts(scoring_engine, metric_source, start, 5, True)
+    aggregate_closed_windows(scoring_engine, now=now)
+    assert score_completed_windows(scoring_engine, model) == 1
+    assert score_completed_windows(scoring_engine, model) == 0
 
-    with Session(database_engine) as session:
+    with Session(scoring_engine) as session:
         first = session.scalars(select(AnomalyScore).where(AnomalyScore.model_version == model.version)).one()
         alert = session.get_one(AnomalyAlert, first.id)
         assert first.window_revision == 1 and first.is_anomaly and alert.active
@@ -74,12 +80,12 @@ def test_refresh_updates_one_score_and_resolves_one_alert(database_engine, metri
         first_detected = alert.first_detected_at
         score_id = first.id
 
-    append_attempts(database_engine, metric_source, start, 10, False)
-    aggregate_closed_windows(database_engine, now=now)
-    assert score_completed_windows(database_engine, model) == 1
-    assert score_completed_windows(database_engine, model) == 0
+    append_attempts(scoring_engine, metric_source, start, 10, False)
+    aggregate_closed_windows(scoring_engine, now=now)
+    assert score_completed_windows(scoring_engine, model) == 1
+    assert score_completed_windows(scoring_engine, model) == 0
 
-    with Session(database_engine) as session:
+    with Session(scoring_engine) as session:
         updated = session.scalars(select(AnomalyScore).where(AnomalyScore.model_version == model.version)).one()
         alert = session.get_one(AnomalyAlert, score_id)
         assert updated.id == score_id and updated.window_revision == 2
@@ -88,10 +94,10 @@ def test_refresh_updates_one_score_and_resolves_one_alert(database_engine, metri
         assert alert.first_detected_at == first_detected
 
 
-def test_only_closed_windows_with_five_observations_get_scores(database_engine, metric_source):
+def test_only_closed_windows_with_five_observations_get_scores(scoring_engine, metric_source):
     closed = datetime(2025, 8, 1, tzinfo=UTC)
     future = datetime(2099, 8, 1, tzinfo=UTC)
-    with Session(database_engine) as session, session.begin():
+    with Session(scoring_engine) as session, session.begin():
         for name, start, count in (
             ("empty", closed, 0), ("sparse", closed, 4), ("eligible", closed, 5), ("open", future, 5)
         ):
@@ -102,10 +108,10 @@ def test_only_closed_windows_with_five_observations_get_scores(database_engine, 
                 p95_latency_ms=150 if count >= 5 else None, retry_rate=0.0 if count else None,
             ))
     model = TestModel(metric_source)
-    assert score_completed_windows(database_engine, model) == 1
-    assert score_completed_windows(database_engine, model) == 0
+    assert score_completed_windows(scoring_engine, model) == 1
+    assert score_completed_windows(scoring_engine, model) == 0
 
-    with Session(database_engine) as session:
+    with Session(scoring_engine) as session:
         score = session.scalars(select(AnomalyScore).where(AnomalyScore.model_version == model.version)).one()
         assert session.get_one(MetricWindow, score.window_id).destination.endswith("/eligible")
         assert not score.is_anomaly and session.get(AnomalyAlert, score.id) is None
@@ -148,11 +154,11 @@ def test_worker_keeps_polling_when_scoring_is_available_or_unavailable(monkeypat
     assert calls == ["delivery", "aggregate", *(["score"] if available else []), "idle"]
 
 
-def test_selected_model_keeps_prior_scores_and_alerts(database_engine, metric_source):
+def test_selected_model_keeps_prior_scores_and_alerts(scoring_engine, metric_source):
     from backend.ml.anomaly_model import fit_model
 
     start = datetime(2025, 8, 1, tzinfo=UTC)
-    with Session(database_engine) as session, session.begin():
+    with Session(scoring_engine) as session, session.begin():
         window = MetricWindow(
             destination=metric_source, window_start=start, window_end=start + timedelta(minutes=1),
             attempt_count=30, abandoned_count=0, error_rate=0.8, timeout_rate=0.5,
@@ -165,15 +171,15 @@ def test_selected_model_keeps_prior_scores_and_alerts(database_engine, metric_so
     original = fit_model()
     selected = worker.load_anomaly_model()
     scores_for_window = select(AnomalyScore).where(AnomalyScore.window_id == window_id)
-    score_completed_windows(database_engine, original)
-    with Session(database_engine) as session:
+    score_completed_windows(scoring_engine, original)
+    with Session(scoring_engine) as session:
         score = session.scalars(scores_for_window).one()
         original_alert = session.get_one(AnomalyAlert, score.id)
         before = (score.id, score.score, original_alert.first_detected_at, original_alert.active)
 
-    score_completed_windows(database_engine, selected)
-    assert score_completed_windows(database_engine, worker.load_anomaly_model()) == 0
-    with Session(database_engine) as session:
+    score_completed_windows(scoring_engine, selected)
+    assert score_completed_windows(scoring_engine, worker.load_anomaly_model()) == 0
+    with Session(scoring_engine) as session:
         scores = {score.model_version: score for score in session.scalars(scores_for_window)}
         assert set(scores) == {original.version, selected.version}
         score = scores[original.version]

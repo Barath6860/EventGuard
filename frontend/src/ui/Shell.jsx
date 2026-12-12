@@ -2,12 +2,14 @@ import React, { useEffect, useState } from "react";
 import { Brand, Icon } from "./Icons.jsx";
 import { NetworkBackdrop } from "./NetworkBackdrop.jsx";
 import { Dialog, IconButton } from "./Primitives.jsx";
+import { Timestamp, TimezoneSelector } from "./Timezone.jsx";
 
 export const pages = {
   overview: { title: "Overview", icon: "overview" },
   events: { title: "Events", heading: "Delivery events", icon: "events", summary: "Explore event status, delivery history, and retry schedules." },
   metrics: { title: "Metrics", heading: "Receiver metrics", icon: "metrics", summary: "Explore the five observed features used for anomaly detection." },
   alerts: { title: "Anomaly Alerts", heading: "Anomaly alerts", icon: "alerts", summary: "Inspect unusual delivery windows and the evidence behind each alert." },
+  lab: { title: "Testing Lab", heading: "Testing Lab", icon: "flask", summary: "Run controlled payment demonstrations and inspect live evidence." },
 };
 
 function Links({ page, onAction }) {
@@ -36,19 +38,15 @@ function SidebarContent({ page, onAction, collapsed, toggle, account }) {
   </>;
 }
 
-const utcDate = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC", day: "2-digit", month: "short", year: "numeric",
-});
-
 function WorkspaceDate() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const interval = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(interval);
   }, []);
-  return <time className="workspace-date" dateTime={now.toISOString().slice(0, 10)}>
-    <Icon name="clock" size={14} /><span>{utcDate.format(now)} · UTC</span>
-  </time>;
+  return <div className="workspace-date">
+    <Icon name="clock" size={14} /><Timestamp value={now} format="header" />
+  </div>;
 }
 
 export function Shell({ page, justSignedIn, account, children, collapsed, toggleCollapse, mobile, setMobile, effects, toggleEffects, refresh, loading, onSignOut, signingOut }) {
@@ -68,10 +66,12 @@ export function Shell({ page, justSignedIn, account, children, collapsed, toggle
         <div className="top-left"><IconButton className="mobile-toggle" label="Open navigation" icon="menu" onClick={() => setMobile(true)} />
           <span className="crumb-root">Workspace</span><Icon name="right" size={13} /><strong>{info.title}</strong></div>
         <div className="top-actions">
-          <WorkspaceDate />
+          <div className="time-controls"><WorkspaceDate /><TimezoneSelector /></div>
+          <div className="action-controls">
           <IconButton icon="spark" label="Enhanced cursor effects" aria-pressed={effects} className={"effects-button" + (effects ? " selected" : "")} onClick={toggleEffects} />
-          <button className="button refresh-button" aria-label="Refresh" disabled={loading} onClick={refresh}><Icon name="refresh" size={16} className={loading ? "spinning" : ""} /><span>Refresh</span></button>
+          <button className="button refresh-button" aria-label="Refresh" aria-busy={loading} disabled={loading} onClick={refresh}><Icon name="refresh" size={16} className={loading ? "spinning" : ""} /><span>{loading ? "Refreshing…" : "Refresh"}</span></button>
           <IconButton icon="logout" label="Sign out" data-sign-out disabled={signingOut} onClick={onSignOut} />
+          </div>
         </div>
       </header>
       <main id="main-content" className="content" tabIndex={-1}>
