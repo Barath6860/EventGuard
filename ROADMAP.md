@@ -365,3 +365,11 @@ Confusion matrices in [[TN, FP], [FN, TP]] order were [[149, 43], [48, 144]], [[
 - The paired Docker comparison measured 40 versus 11 attempts, 32 versus three failures, and eight deliveries in both arms. The gated batch finished 11.29 seconds later. The frozen ML model and the five metrics continue to use observed delivery attempts.
 - Native and original Docker databases were upgraded additively to `0008_destination_circuits`. Existing records, secrets and named volumes were preserved. The original stack on port 8080 runs the default settings and the receiver is normal. Milestone 17D awaits explicit commit approval. Milestone 18 has not started.
 - [Architecture, startup, comparison, and SQL evidence](docs/milestone-17d-circuit-breaker.md) · [Interview demo 14](docs/interview-demos/14_circuit_breaker.md).
+
+## Milestone 19 — Northflank implementation verified locally
+
+- Added a cloud-only two-service deployment path and separate read-only recruiter routes. Existing native and local Compose workflows remain available.
+- Verified 201 backend tests, 16 frontend tests, both cloud Docker builds and the local Chrome recruiter flow. The capped TLS PostgreSQL preview proved seeded anomaly evidence and preserved event IDs after Docker restarted the supervised core.
+- Northflank account-level cost and application plan verification, release approval, and external HTTPS verification are pending. [Deployment guide and local evidence](docs/milestone-19-cloud-deployment.md).
+- The extended capped rehearsal returned HTTP 200 for 587 concurrent-client recruiter reads, rejected invalid PostgreSQL TLS identity, and preserved 16 event IDs across restart. [Extended local evidence](docs/milestone-19-extended-check.json).
+- A repeat rehearsal at 0.1 vCPU and 256 MiB for the web service passed 490 recruiter reads. Its peak memory was 7.80 MiB. No hard zero-charge Sandbox policy was verified from public documentation, so provisioning remains blocked pending billing confirmation and explicit release approval. [Smaller web plan evidence](docs/milestone-19-small-web-check.json).

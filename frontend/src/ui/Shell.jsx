@@ -12,8 +12,8 @@ export const pages = {
   lab: { title: "Testing Lab", heading: "Testing Lab", icon: "flask", summary: "Run controlled payment demonstrations and inspect live evidence." },
 };
 
-function Links({ page, onAction }) {
-  const order = Object.entries(pages);
+function Links({ page, onAction, readOnly }) {
+  const order = Object.entries(pages).filter(([key]) => !readOnly || key !== "lab");
   const index = order.findIndex(([key]) => key === page);
   return <nav className="nav-links" aria-label="Monitoring pages" style={{ "--active-index": index }}>
     <div className="active-track" aria-hidden="true" />
@@ -23,14 +23,14 @@ function Links({ page, onAction }) {
   </nav>;
 }
 
-function SidebarContent({ page, onAction, collapsed, toggle, account }) {
+function SidebarContent({ page, onAction, collapsed, toggle, account, readOnly }) {
   return <>
     <a className="brand-link" href="#overview" onClick={onAction} aria-label="EventGuard overview"><Brand /></a>
-    <div className="side-nav"><span className="side-label">MONITORING</span><Links page={page} onAction={onAction} /></div>
+    <div className="side-nav"><span className="side-label">MONITORING</span><Links readOnly={readOnly} page={page} onAction={onAction} /></div>
     <div className="side-bottom">
       <div className="account-card" tabIndex={collapsed ? 0 : undefined}>
         <span className="account-icon"><Icon name="person" size={18} /></span>
-        <div className="account-copy"><strong>Admin</strong><small>{account.display_name}</small></div>
+        <div className="account-copy"><strong>{readOnly ? "Recruiter demo" : "Admin"}</strong><small>{account.display_name}</small></div>
       </div>
       {toggle && <button className="collapse-button" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         onClick={toggle} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}><Icon name="panel" size={17} /><span>Collapse sidebar</span></button>}
@@ -49,16 +49,16 @@ function WorkspaceDate() {
   </div>;
 }
 
-export function Shell({ page, justSignedIn, account, children, collapsed, toggleCollapse, mobile, setMobile, effects, toggleEffects, refresh, loading, onSignOut, signingOut }) {
+export function Shell({ readOnly, page, justSignedIn, account, children, collapsed, toggleCollapse, mobile, setMobile, effects, toggleEffects, refresh, loading, onSignOut, signingOut }) {
   const info = pages[page];
   return <div className={"shell" + (collapsed ? " collapsed" : "") + (justSignedIn ? " signed-in" : "")}>
     <a className="skip-link" href="#main-content" onClick={event => {
       event.preventDefault();
       document.getElementById("main-content").focus();
     }}>Skip to content</a>
-    <aside className="sidebar"><SidebarContent page={page} collapsed={collapsed} toggle={toggleCollapse} account={account} /></aside>
+    <aside className="sidebar"><SidebarContent readOnly={readOnly} page={page} collapsed={collapsed} toggle={toggleCollapse} account={account} /></aside>
     {mobile && <Dialog title="Navigation" variant="mobile-nav" onClose={() => setMobile(false)}>
-      <SidebarContent page={page} onAction={() => setMobile(false)} account={account} />
+      <SidebarContent readOnly={readOnly} page={page} onAction={() => setMobile(false)} account={account} />
     </Dialog>}
     <div className="workspace">
       <NetworkBackdrop animated={effects} />
@@ -70,7 +70,7 @@ export function Shell({ page, justSignedIn, account, children, collapsed, toggle
           <div className="action-controls">
           <IconButton icon="spark" label="Enhanced cursor effects" aria-pressed={effects} className={"effects-button" + (effects ? " selected" : "")} onClick={toggleEffects} />
           <button className="button refresh-button" aria-label="Refresh" aria-busy={loading} disabled={loading} onClick={refresh}><Icon name="refresh" size={16} className={loading ? "spinning" : ""} /><span>{loading ? "Refreshing…" : "Refresh"}</span></button>
-          <IconButton icon="logout" label="Sign out" data-sign-out disabled={signingOut} onClick={onSignOut} />
+          {!readOnly && <IconButton icon="logout" label="Sign out" data-sign-out disabled={signingOut} onClick={onSignOut} />}
           </div>
         </div>
       </header>

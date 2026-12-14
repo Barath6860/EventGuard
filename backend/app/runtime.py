@@ -2,6 +2,10 @@ import os
 from pathlib import Path
 
 
+def in_cloud() -> bool:
+    return os.getenv("EVENTGUARD_CLOUD_MODE") == "1"
+
+
 def in_container() -> bool:
     return os.getenv("EVENTGUARD_CONTAINER_MODE") == "1"
 

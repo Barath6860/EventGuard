@@ -27,5 +27,7 @@ frontend/test
 **/local-login.json*
 **/postgres-password*
 **/proxy-token*
+**/demo-proxy-token*
+**/demo_proxy_token*
 **/lab-token*
 **/webhook-signing-key*

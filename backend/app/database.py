@@ -1,9 +1,10 @@
+import os
 from collections.abc import Iterator
 
-from sqlalchemy import URL, Engine, create_engine
+from sqlalchemy import URL, Engine, create_engine, make_url
 from sqlalchemy.orm import Session
 
-from backend.app.runtime import container_db_password, in_container
+from backend.app.runtime import container_db_password, in_cloud, in_container
 
 
 DEVELOPMENT_DATABASE = "eventguard_dev"
@@ -11,7 +12,22 @@ TEST_DATABASE = "eventguard_test"
 CONTAINER_DATABASE = "eventguard_docker"
 
 
+def cloud_database_url() -> URL:
+    try:
+        url = make_url(os.environ["EVENTGUARD_CLOUD_DB_URI"])
+        if url.drivername not in ("postgresql", "postgres", "postgresql+psycopg"):
+            raise ValueError()
+        if not (url.host and url.database and url.username and url.password):
+            raise ValueError()
+    except Exception:
+        # A malformed URI may contain credentials. Never include it in the error.
+        raise ValueError("Configure the private cloud PostgreSQL connection URI.") from None
+    return url.set(drivername="postgresql+psycopg", query={})
+
+
 def database_choices() -> tuple[str, ...]:
+    if in_cloud():
+        return (cloud_database_url().database,)
     return (CONTAINER_DATABASE,) if in_container() else (DEVELOPMENT_DATABASE, TEST_DATABASE)
 
 
@@ -26,6 +42,17 @@ def create_database_engine(database: str | None = None) -> Engine:
             raise ValueError("Choose eventguard_docker in container mode.")
         raise ValueError("Choose eventguard_dev or eventguard_test.")
 
+    if in_cloud():
+        return create_engine(
+            cloud_database_url(),
+            pool_size=2, max_overflow=0, pool_timeout=3, pool_pre_ping=True,
+            isolation_level="READ COMMITTED",
+            connect_args={
+                "connect_timeout": 5, "options": "-c timezone=UTC",
+                "sslmode": "verify-full",
+                "sslrootcert": os.getenv("EVENTGUARD_CLOUD_DB_CA", "/etc/ssl/certs/ca-certificates.crt"),
+            },
+        )
     if in_container():
         url = URL.create(
             "postgresql+psycopg",

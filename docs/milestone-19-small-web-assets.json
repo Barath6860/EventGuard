@@ -1,0 +1,20 @@
+{
+  "profile": "nf-compute-10 local approximation",
+  "clients": [
+    {
+      "requests": 4,
+      "decoded_bytes": 353764,
+      "elapsed_ms": 510.23
+    },
+    {
+      "requests": 4,
+      "decoded_bytes": 353764,
+      "elapsed_ms": 604.53
+    },
+    {
+      "requests": 4,
+      "decoded_bytes": 353764,
+      "elapsed_ms": 607.6
+    }
+  ]
+}

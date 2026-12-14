@@ -15,23 +15,24 @@ const initialEvents = { status: "", source: "", event_type: "", limit: 10, offse
 const initialAlerts = { active: "", model_version: "", limit: 20, offset: 0 };
 const waiting = status => ["PENDING", "RETRY_SCHEDULED", "IN_PROGRESS"].includes(status);
 
-async function latestWindows(signal) {
+async function latestWindows(signal, readOnly) {
+  if (readOnly) return (await getMetrics({ limit: 60 }, signal)).items;
   const end = Math.floor(Date.now() / 60_000) * 60_000;
   const start = end - 60 * 60_000;
   const page = await getMetrics({ start_at: new Date(start).toISOString(), end_at: new Date(end).toISOString() }, signal);
   return page.items;
 }
-function selectedPage() {
+function selectedPage(readOnly) {
   const hash = location.hash.slice(1);
-  return Object.hasOwn(pages, hash) ? hash : "overview";
+  return Object.hasOwn(pages, hash) && !(readOnly && hash === "lab") ? hash : "overview";
 }
 function preference(key, fallback) {
   try { return localStorage.getItem(key) === null ? fallback : localStorage.getItem(key) === "true"; }
   catch { return fallback; }
 }
 
-export default function App({ onSignOut, justSignedIn, account }) {
-  const [page, setPage] = useState(selectedPage);
+export default function App({ onSignOut, justSignedIn, account, readOnly = false }) {
+  const [page, setPage] = useState(() => selectedPage(readOnly));
   const [eventQuery, setEventQuery] = useState(initialEvents);
   const [alertQuery, setAlertQuery] = useState(initialAlerts);
   const [signingOut, setSigningOut] = useState(false);
@@ -58,21 +59,21 @@ export default function App({ onSignOut, justSignedIn, account }) {
   const read = useCallback(async signal => {
     if (page === "events") return getEvents(eventQuery.limit, eventQuery.offset, eventQuery, signal);
     if (page === "alerts") return getAlerts(alertQuery, signal);
-    if (page === "metrics") return latestWindows(signal);
+    if (page === "metrics") return latestWindows(signal, readOnly);
     if (page === "lab") return getLab(signal);
 
     const [summary, events, alerts, windows, circuits] = await Promise.all([
-      getSummary(signal), getEvents(5, 0, {}, signal), getAlerts({ limit: 3, active: true }, signal), latestWindows(signal), getCircuits(signal),
+      getSummary(signal), getEvents(5, 0, {}, signal), getAlerts({ limit: 3, active: true }, signal), latestWindows(signal, readOnly), getCircuits(signal),
     ]);
     return { summary, events: events.items, alerts: alerts.items, windows, circuits };
-  }, [page, eventQuery, alertQuery]);
+  }, [page, eventQuery, alertQuery, readOnly]);
 
   const queryKey = page + JSON.stringify(page === "events" ? eventQuery : page === "alerts" ? alertQuery : {});
-  const live = usePolling(queryKey, read, page === "lab" ? 0 : 5000);
+  const live = usePolling(queryKey, read, page === "lab" || readOnly ? 0 : 5000);
   const readDetail = useCallback(signal => getEvent(eventId, signal), [eventId]);
   const previousDetail = lastEvent.current;
   const interval = !previousDetail || previousDetail.id !== eventId || waiting(previousDetail.status) ? 1000 : 5000;
-  const details = usePolling(eventId, readDetail, interval);
+  const details = usePolling(eventId, readDetail, readOnly ? 0 : interval);
 
   useEffect(() => {
     const event = details.data;
@@ -87,7 +88,7 @@ export default function App({ onSignOut, justSignedIn, account }) {
   useEffect(() => {
     const onNavigate = () => {
       if (location.hash === "#main-content") return;
-      setPage(selectedPage());
+      setPage(selectedPage(readOnly));
       setEventId(null); setOpenAlert(null); setMobile(false);
       lastEvent.current = null;
     };
@@ -129,11 +130,13 @@ export default function App({ onSignOut, justSignedIn, account }) {
   }
 
   const data = live.data;
+  const windows = page === "metrics" ? data : data?.windows;
+  const chartDate = readOnly && windows?.length ? Date.parse(windows[0].window_end) : live.at;
   const alert = openAlert && (page === "alerts" ? data?.items : data?.alerts)?.find(row => row.id === openAlert.id) || openAlert;
   const pageView = {
-    overview: data && <Overview data={data} asOf={live.at} onSelect={selectEvent} onAlert={setOpenAlert} notify={notify} />,
+    overview: data && <Overview data={data} asOf={chartDate} onSelect={selectEvent} onAlert={setOpenAlert} notify={notify} />,
     events: <Events result={data} filters={eventQuery} setFilters={setEventQuery} initial={initialEvents} error={live.error} refresh={live.refresh} notify={notify} onSelect={selectEvent} />,
-    metrics: data && <Metrics windows={data} asOf={live.at} />,
+    metrics: data && <Metrics windows={data} asOf={chartDate} />,
     lab: <TestingLab onSelect={selectEvent} availability={data} availabilityError={live.error} availabilityAt={live.at} onEvents={source => setEventQuery({ ...initialEvents, source: source || "" })} />,
     alerts: <Alerts result={data} filters={alertQuery} setFilters={setAlertQuery} error={live.error} refresh={live.refresh} onSelect={setOpenAlert} />,
   }[page];
@@ -147,7 +150,7 @@ export default function App({ onSignOut, justSignedIn, account }) {
   }
 
   return <>
-    <Shell page={page} justSignedIn={justSignedIn} account={account} collapsed={collapsed} toggleCollapse={() => setCollapsed(value => !value)} mobile={mobile}
+    <Shell readOnly={readOnly} page={page} justSignedIn={justSignedIn} account={account} collapsed={collapsed} toggleCollapse={() => setCollapsed(value => !value)} mobile={mobile}
       setMobile={setMobile} effects={effects} toggleEffects={() => setEffects(value => !value)} refresh={refresh} loading={live.loading} onSignOut={signOut} signingOut={signingOut}>
       {page !== "lab" && live.at && <div className={"data-freshness" + (live.error ? " stale" : "")} role={live.error ? "status" : undefined}>
         {live.error ? "Stale data. " + live.error + " " : ""}Last updated <Timestamp value={live.at} format="compact" />
@@ -157,7 +160,7 @@ export default function App({ onSignOut, justSignedIn, account }) {
         <Skeleton showTitle={page !== "overview"} /> : pageView}
     </Shell>
     {eventId && (details.data ?
-      <EventDetail key={eventId} event={details.data} error={details.error} onClose={() => setEventId(null)} onRetry={retry} notify={notify} /> :
+      <EventDetail readOnly={readOnly} key={eventId} event={details.data} error={details.error} onClose={() => setEventId(null)} onRetry={retry} notify={notify} /> :
       <Dialog title="Event details" onClose={() => setEventId(null)}>
         <Empty title={details.error ? "Event details unavailable" : "Loading delivery history"}
           message={details.error || "Reading the event and its attempts."}

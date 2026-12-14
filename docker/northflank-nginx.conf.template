@@ -1,0 +1,70 @@
+worker_processes 1;
+pid /tmp/eventguard-nginx.pid;
+error_log /dev/stderr warn;
+
+events { worker_connections 128; }
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log off;
+    client_body_temp_path /tmp/eventguard-client;
+    proxy_temp_path /tmp/eventguard-proxy;
+    fastcgi_temp_path /tmp/eventguard-fastcgi;
+    uwsgi_temp_path /tmp/eventguard-uwsgi;
+    scgi_temp_path /tmp/eventguard-scgi;
+    client_max_body_size 64k;
+    limit_req_zone $server_name zone=recruiter:1m rate=20r/s;
+    limit_req_status 429;
+
+    upstream core { server eventguard-core:8000; }
+
+    server {
+        listen 8080;
+        server_name recruiter;
+        root /usr/share/nginx/html;
+        location = /frontend-health { return 200 "ok"; }
+        location = /eventguard-mode.js {
+            default_type application/javascript;
+            add_header Cache-Control no-store;
+            return 200 "window.EVENTGUARD_RECRUITER = true;";
+        }
+
+        location ~ "^/api/(dashboard/(summary|circuits)|events(/[0-9a-fA-F-]{36})?|metrics|alerts)$" {
+            if ($request_method != GET) { return 405; }
+            limit_req zone=recruiter burst=30 nodelay;
+            proxy_set_header Host eventguard-core;
+            proxy_set_header Authorization "";
+            proxy_set_header Cookie "";
+            proxy_set_header X-EventGuard-Local-Proxy "";
+            proxy_set_header X-EventGuard-Demo-Proxy ${EVENTGUARD_DEMO_PROXY_TOKEN};
+            proxy_pass_request_body off;
+            proxy_set_header Content-Length "";
+            rewrite ^/api/(.*)$ /_recruiter/$1 break;
+            proxy_pass http://core;
+        }
+        location /api/ { return 404; }
+        location / { try_files $uri $uri/ /index.html; }
+    }
+
+    # This listener is exposed only as a private port. Use authenticated CLI forwarding.
+    server {
+        listen 8081;
+        server_name localhost 127.0.0.1;
+        if ($host !~ "^(localhost|127[.]0[.]0[.]1)$") { return 421; }
+        root /usr/share/nginx/html;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-EventGuard-Local-Proxy ${EVENTGUARD_PROXY_TOKEN};
+        proxy_set_header X-EventGuard-Demo-Proxy "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Forwarded-Proto "";
+        proxy_set_header Forwarded "";
+        location /api/auth/ { proxy_pass http://core; }
+        location ~ ^/api/(events|metrics|alerts|dashboard|health|lab)(/|$) {
+            rewrite ^/api/(.*)$ /$1 break;
+            proxy_pass http://core;
+        }
+        location /api/ { return 404; }
+        location / { try_files $uri $uri/ /index.html; }
+    }
+}

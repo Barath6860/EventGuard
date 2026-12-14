@@ -1,0 +1,49 @@
+{
+  "profile": {
+    "vcpu": 0.2,
+    "memory_mib": 512
+  },
+  "core_cold": {
+    "peak_mib": 280.67,
+    "cpu": "usage_usec 15111518\nuser_usec 11792274\nsystem_usec 3319243\nnr_periods 799\nnr_throttled 745\nthrottled_usec 175418961\nnr_bursts 0\nburst_usec 0",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+  },
+  "seeded": "Seed source cloud-demo-726a8c9d-e6fe-4add-a9ed-9c2d9cc61f42: 15 delivered, 1 failed.\nObserved windows: [(6, 2082, True), (13, 2101, True)]",
+  "resources": {
+    "core": {
+      "peak_mib": 331.34,
+      "cpu": "usage_usec 29965776\nuser_usec 24150519\nsystem_usec 5815257\nnr_periods 2239\nnr_throttled 1169\nthrottled_usec 221663097\nnr_bursts 0\nburst_usec 0",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    "postgres": {
+      "peak_mib": 96.55,
+      "cpu": "usage_usec 7223839\nuser_usec 3795235\nsystem_usec 3428604\nnr_periods 1535\nnr_throttled 247\nthrottled_usec 34527754\nnr_bursts 0\nburst_usec 0",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    "web": {
+      "peak_mib": 7.3,
+      "cpu": "usage_usec 817919\nuser_usec 279100\nsystem_usec 538819\nnr_periods 635\nnr_throttled 10\nthrottled_usec 896361\nnr_bursts 0\nburst_usec 0",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    }
+  },
+  "tls_verified": true,
+  "tls_negative_checks": {
+    "wrong_hostname": "rejected",
+    "untrusted_certificate": "rejected"
+  },
+  "concurrent_reads": {
+    "visitors": 3,
+    "requests": 587,
+    "statuses": {
+      "200": 587
+    },
+    "duration_s": 130.0,
+    "p95_ms": 386.12,
+    "max_ms": 986.19
+  },
+  "private_lab_access": true,
+  "public_write_rejected": true,
+  "public_alerts_verified": true,
+  "persisted_events_after_worker_restart": 16,
+  "retained_test_volume": "eventguard-nf-check-999b56c0-data"
+}

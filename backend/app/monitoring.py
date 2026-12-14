@@ -141,6 +141,8 @@ def list_metrics(
     )
     if destination is not None:
         query = query.where(MetricWindow.destination == destination)
+    if session.info.get("recruiter"):
+        query = query.where(MetricWindow.attempt_count > 0)
     if start_at is not None:
         query = query.where(MetricWindow.window_start >= start_at)
     if end_at is not None:

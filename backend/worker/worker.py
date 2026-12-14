@@ -1,11 +1,15 @@
 import argparse
 import logging
+import os
+import signal
+from pathlib import Path
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
+from backend.app.runtime import in_cloud
 from backend.app.database import create_database_engine, database_choices, default_database
 from backend.ml.aggregation import aggregate_closed_windows
 from backend.ml.scoring import score_completed_windows
@@ -68,6 +72,10 @@ def report_database_error(operation: str, error: SQLAlchemyError, database: str)
     return False
 
 
+def stop_worker(_signum, _frame):
+    raise KeyboardInterrupt
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Poll the EventGuard queue and deliver due events.")
     parser.add_argument("--receiver-port", type=int, default=8001)
@@ -89,6 +97,8 @@ def main() -> int:
     model = None
     next_metrics_tick = time.monotonic() + METRICS_INTERVAL_SECONDS
     delivery_session = DeliverySession()
+    if in_cloud():
+        signal.signal(signal.SIGTERM, stop_worker)
     try:
         while True:
             try:
@@ -109,6 +119,8 @@ def main() -> int:
                     try:
                         model = model_future.result()
                         logger.info("Anomaly model ready version=%s", model.version)
+                        if ready_file := os.getenv("EVENTGUARD_MODEL_READY_FILE"):
+                            Path(ready_file).write_text(model.version, encoding="ascii")
                     except Exception:
                         model = None
                         logger.warning("Anomaly model unavailable. Delivery and aggregation will continue.")

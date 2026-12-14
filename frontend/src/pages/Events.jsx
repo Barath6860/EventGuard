@@ -181,7 +181,7 @@ export default function Events({ result, filters, setFilters, initial, notify, o
   </section>;
 }
 
-export function EventDetail({ event, error, onClose, onRetry, notify }) {
+export function EventDetail({ event, error, onClose, onRetry, notify, readOnly = false }) {
   const { zone } = useTimezone();
   const [confirm, setConfirm] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -256,7 +256,7 @@ export function EventDetail({ event, error, onClose, onRetry, notify }) {
             <div><dt>Automatic attempts</dt><dd>{event.attempts.filter(attempt => !attempt.is_manual).length}</dd></div>
             <div><dt>Manual attempts</dt><dd>{event.attempts.filter(attempt => attempt.is_manual).length}</dd></div>
           </dl>
-          <section className="retry-box">
+          {!readOnly && <section className="retry-box">
             <div>
               <strong>Manual retry</strong>
               <p>
@@ -288,7 +288,7 @@ export function EventDetail({ event, error, onClose, onRetry, notify }) {
                 {feedback.message}
               </p>
             )}
-          </section>
+          </section>}
           <div className="timeline-head">
             <h3>Delivery timeline</h3>
             <span>{event.attempt_count} {event.attempt_count === 1 ? "attempt" : "attempts"}</span>
