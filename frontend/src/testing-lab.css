@@ -26,6 +26,7 @@
 .lab-objective { padding: 12px 14px; border-left: 2px solid #62cba9; background: #4a8a7317; }
 .lab small, .lab dt { color: #afc3b9; }
 .lab-message { margin: 0; padding: 12px; background: #403625; border-radius: 8px; color: #f4dfb9; }
+.lab-session-note { margin: 0; padding: 10px 12px; border: 1px solid #2b4e47; border-radius: 8px; background: #122823; color: #b4edd8; font-size: .88rem; }
 .lab-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); gap: 12px; }
 .lab-stats div { min-width: 0; display: grid; align-content: start; gap: 4px; }
 .lab-stats dd, .lab-progress dd, .lab-observed dd { margin: 0; }

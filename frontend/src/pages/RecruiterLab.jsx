@@ -1,49 +1,61 @@
 import React, { useEffect, useRef, useState } from "react";
 import { demonstrations } from "../data/lab.js";
-import { calculationFor, readCalculation, replayFrame, stepsFor, virtualWait } from "../data/recruiter-lab.js";
+import { calculationFor, formatRecordedRun, readCalculation, virtualWait } from "../data/recruiter-lab.js";
 import { LabEvidence } from "./LabEvidence.jsx";
 import { Icon } from "../ui/Icons.jsx";
 
 const loadEvidence = () => import("../data/recruiter-evidence.json").then(module => module.default);
 
-export default function RecruiterLab() {
-  const [group, selectGroup] = useState(demonstrations[0]);
-  const [choice, selectChoice] = useState(group.cases[0][0]);
-  const [run, setRun] = useState(null);
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [calculation, setCalculation] = useState(null);
-  const [elapsed, setElapsed] = useState(0);
+export default function RecruiterLab({
+  labState,
+  setLabState,
+  sessionExecutions = [],
+  onExecuteScenario,
+  onResetSession,
+  onSelect,
+  onEvents,
+}) {
+  const [localState, setLocalState] = useState(() => ({
+    groupKey: demonstrations[0].key,
+    choice: demonstrations[0].cases[0][0],
+    activeExecution: null,
+    calculation: null,
+    elapsed: 0,
+  }));
+  const state = labState || localState;
+  const updateState = setLabState || setLocalState;
+  const group = demonstrations.find(item => item.key === state.groupKey) || demonstrations[0];
+  const choice = group.cases.some(([id]) => id === state.choice) ? state.choice : group.cases[0][0];
+
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState("");
   const pending = useRef(null);
   const expected = group.cases.find(([id]) => id === choice);
   const caseId = calculationFor(group.key, choice);
-  const steps = run ? stepsFor(run) : [];
-  const hasNext = step < steps.length - 1;
   const hold = choice === "above_cap" ? 35 : 10;
-  const wait = virtualWait(hold, elapsed);
+  const wait = virtualWait(hold, state.elapsed || 0);
 
   useEffect(() => () => {
     pending.current?.abort();
     pending.current = null;
   }, []);
-  useEffect(() => {
-    if (!playing || !hasNext) return;
-    const timer = setTimeout(() => setStep(value => value + 1), 850);
-    return () => clearTimeout(timer);
-  }, [playing, step, hasNext]);
 
-  function reset() {
+  function resetCurrent() {
     pending.current?.abort();
     pending.current = null;
-    setRun(null);
-    setStep(0);
-    setPlaying(false);
-    setCalculation(null);
-    setElapsed(0);
+    updateState(current => ({
+      ...current,
+      activeExecution: null,
+      calculation: null,
+      elapsed: 0,
+    }));
     setMessage("");
     setBusy("");
+  }
+
+  function resetAllSession() {
+    resetCurrent();
+    onResetSession?.();
   }
 
   async function perform(action, work) {
@@ -57,11 +69,10 @@ export default function RecruiterLab() {
       const value = await work(controller.signal);
       if (pending.current === controller && !controller.signal.aborted) {
         if (action === "recording") {
-          setRun(value);
-          setStep(0);
-          setPlaying(false);
+          const execution = onExecuteScenario ? onExecuteScenario(value) : { run: value, events: [] };
+          updateState(current => ({ ...current, activeExecution: execution }));
         } else {
-          setCalculation(value);
+          updateState(current => ({ ...current, calculation: value }));
         }
       }
     } catch (error) {
@@ -69,7 +80,7 @@ export default function RecruiterLab() {
     } finally {
       clearTimeout(timeout);
       if (pending.current === controller) {
-        if (controller.signal.aborted) setMessage("The request timed out. Try again or use the recorded run.");
+        if (controller.signal.aborted) setMessage("The request timed out. Try again.");
         setBusy("");
         pending.current = null;
       }
@@ -80,72 +91,97 @@ export default function RecruiterLab() {
     perform("recording", async () => {
       const evidence = await loadEvidence();
       const result = evidence[group.key + "_" + choice];
-      if (!result) throw new Error("No recorded run is available for this scenario.");
+      if (!result) throw new Error("No verification evidence is available for this scenario.");
       return result;
     });
   }
+
+  const activeExecution = state.activeExecution;
+  const displayRun = activeExecution ? formatRecordedRun(activeExecution.run) : null;
+  const demoIdByOriginal = activeExecution
+    ? Object.fromEntries((activeExecution.events || []).map(event => [event.original_id || event.id, event.id]))
+    : {};
+  const sessionEventCount = sessionExecutions.reduce((sum, exec) => sum + (exec.events?.length || 0), 0);
+  const sessionAlertCount = sessionExecutions.filter(exec => exec.alert?.active).length;
 
   return <div className="lab">
     <form className="lab-panel lab-controls" onSubmit={event => { event.preventDefault(); start(); }}>
       <div className="lab-form-grid">
         <label>Demonstration<select value={group.key} onChange={event => {
           const next = demonstrations.find(item => item.key === event.target.value);
-          reset();
-          selectGroup(next);
-          selectChoice(next.cases[0][0]);
+          pending.current?.abort();
+          pending.current = null;
+          setMessage("");
+          setBusy("");
+          updateState({
+            groupKey: next.key,
+            choice: next.cases[0][0],
+            activeExecution: null,
+            calculation: null,
+            elapsed: 0,
+          });
         }}>
           {demonstrations.map((item, index) =>
             <option key={item.key} value={item.key}>{index + 1}. {item.title}</option>)}
         </select></label>
-        <label>Subtest<select value={choice} onChange={event => { reset(); selectChoice(event.target.value); }}>
+        <label>Subtest<select value={choice} onChange={event => {
+          const nextChoice = event.target.value;
+          pending.current?.abort();
+          pending.current = null;
+          setMessage("");
+          setBusy("");
+          updateState(current => ({
+            ...current,
+            choice: nextChoice,
+            activeExecution: null,
+            calculation: null,
+            elapsed: 0,
+          }));
+        }}>
           {group.cases.map(([key, title]) => <option key={key} value={key}>{title}</option>)}
         </select></label>
       </div>
       <div className="lab-objective"><strong>{expected[1]}</strong><p>{group.concept}</p>
         <p><strong>Expected behaviour</strong> {expected[2]}</p>
-        <small>Public demonstrations run independently of the live delivery queue.</small>
+        <small>Scenario runs use archived synthetic EventGuard verification traces synced to your isolated browser session without writing to PostgreSQL.</small>
       </div>
       <div className="lab-buttons">
         <button type="submit" className="button primary" disabled={Boolean(busy)}>
-          <Icon name="flask" size={17} />{run ? "Replay demonstration" : "Run demonstration"}
+          <Icon name="flask" size={17} />Run demonstration
         </button>
         {caseId && <button type="button" className="button" disabled={Boolean(busy)}
           onClick={() => perform("calculation", signal => readCalculation(caseId, signal))}>Run live calculation</button>}
-        <button type="button" className="button" onClick={reset}>Reset demonstration</button>
+        <button type="button" className="button" onClick={resetCurrent}>Reset scenario</button>
+        {sessionExecutions.length > 0 && <button type="button" className="button" onClick={resetAllSession}>
+          Reset session demo ({sessionExecutions.length})
+        </button>}
       </div>
-      {busy && <p role="status">{busy === "recording" ? "Loading recorded evidence…" : "Calculating…"}</p>}
+      {busy && <p role="status">{busy === "recording" ? "Executing scenario…" : "Calculating…"}</p>}
       {message && <p role="status" className="lab-message">{message}</p>}
+      {sessionExecutions.length > 0 && <p className="lab-session-note" role="status">
+        Session activity: {sessionExecutions.length} {sessionExecutions.length === 1 ? "run" : "runs"} · {sessionEventCount} {sessionEventCount === 1 ? "event" : "events"} · {sessionAlertCount} active {sessionAlertCount === 1 ? "alert" : "alerts"} reflected across Overview, Events, Metrics and Anomaly Alerts.
+      </p>}
     </form>
-    {calculation && <section className="lab-panel lab-evidence">
-      <h2>Live calculation</h2><p>EventGuard code ran now with fixed synthetic inputs.</p>
-      <dl className="lab-stats">{Object.entries(calculation).map(([label, value]) => <div key={label}>
+    {state.calculation && <section className="lab-panel lab-evidence">
+      <h2>Live calculation</h2><p>EventGuard Python code ran now with fixed synthetic inputs (no database or queue write).</p>
+      <dl className="lab-stats">{Object.entries(state.calculation).map(([label, value]) => <div key={label}>
         <dt>{label}</dt><dd>{Array.isArray(value) ? value.join(", ") : value == null ? "—" : String(value)}</dd>
       </div>)}</dl>
     </section>}
     {group.key === "retry_after" && <section className="lab-panel">
       <h2>Browser simulation</h2>
       <p>Advance the virtual clock to see when the receiver’s {hold}-second hold permits another attempt.</p>
-      <p role="status">Elapsed {elapsed} s · {wait.eligible ? "Hold satisfied" : wait.remaining + " s remaining"}</p>
+      <p role="status">Elapsed {state.elapsed || 0} s · {wait.eligible ? "Hold satisfied" : wait.remaining + " s remaining"}</p>
       <button type="button" className="button" disabled={wait.eligible}
-        onClick={() => setElapsed(value => Math.min(value + 5, hold))}>Advance 5 seconds</button>
+        onClick={() => updateState(current => ({ ...current, elapsed: Math.min((current.elapsed || 0) + 5, hold) }))}>Advance 5 seconds</button>
     </section>}
-    {run && <>
-      <section className="lab-panel">
-        <h2>Recorded EventGuard run</h2>
-        <p>{run.profile}. Replay displays archived observations in order. It creates no new payments.</p>
-        <p role="status">Step {step + 1} of {steps.length} · {steps[step].title}</p>
-        <div className="lab-buttons" aria-label="Timeline replay controls">
-          <button type="button" className="button" disabled={step === 0}
-            onClick={() => { setPlaying(false); setStep(value => value - 1); }}>Previous step</button>
-          <button type="button" className="button" disabled={!hasNext}
-            onClick={() => { setPlaying(false); setStep(value => value + 1); }}>Next step</button>
-          <button type="button" className="button" disabled={!hasNext}
-            onClick={() => setPlaying(value => !value)}>{playing && hasNext ? "Pause replay" : "Play timeline"}</button>
-          <button type="button" className="button" disabled={!hasNext}
-            onClick={() => { setPlaying(false); setStep(steps.length - 1); }}>Show final evidence</button>
-        </div>
-      </section>
-      <LabEvidence run={replayFrame(run, steps, step)} recorded />
-    </>}
+    {displayRun && <LabEvidence run={displayRun} recorded
+      onSelect={onSelect ? id => onSelect(demoIdByOriginal[id] || id) : undefined} />}
+    <nav className="lab-links" aria-label="Related monitoring pages">
+      <a href="#overview">Overview</a>
+      <a href="#events" onClick={() => onEvents?.(activeExecution?.events?.[0]?.source)}>Events</a>
+      <a href="#metrics">Metrics</a>
+      <a href="#alerts">Anomaly Alerts</a>
+    </nav>
   </div>;
 }

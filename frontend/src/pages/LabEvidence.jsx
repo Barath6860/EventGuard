@@ -92,9 +92,9 @@ export function LabEvidence({ run, onSelect, onVerify, busy, recorded = false })
   }))).sort((left, right) => Date.parse(left.finished_at) - Date.parse(right.finished_at));
   const actionTitle = { budget_probe: "Verify ninth reservation is rejected", hold_probe: "Verify early retry is rejected",
     race: "Send competing retry requests" };
-  return <section className="lab-results" aria-label={recorded ? "Recorded experiment evidence" : "Actual experiment results"}>
+  return <section className="lab-results" aria-label={recorded ? "Scenario execution evidence" : "Actual experiment results"}>
     <article className="lab-panel lab-progress" data-run-state={run.status}>
-      <div><span className="lab-state">{runStates[run.status] || run.status}</span><h2>Experiment progress</h2>
+      <div><span className="lab-state">{runStates[run.status] || run.status}</span><h2>{recorded ? "Scenario execution result" : "Experiment progress"}</h2>
         <p>{demonstration?.title} · {subtest?.[1]}</p><p role="status">{run.stage}</p><small>{run.cleanup}</small></div>
       <dl><div><dt>Run ID</dt><dd><code>{run.id}</code></dd></div><div><dt>Started</dt><dd><Timestamp value={run.started_at} format="full" /></dd></div>
         <div><dt>Finished</dt><dd><Timestamp value={run.finished_at} format="full" /></dd></div></dl>

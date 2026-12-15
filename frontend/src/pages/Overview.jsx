@@ -21,6 +21,7 @@ function CircuitCard({ circuit }) {
       <div><dt>Next probe allowed</dt><dd><Timestamp value={circuit.next_probe_at} /></dd></div>
       <div><dt>Last transition</dt><dd><Timestamp value={circuit.transitioned_at} /></dd></div>
       <div><dt>Eligible events deferred</dt><dd>{circuit.deferred_events}</dd></div>
+      {circuit.session_probes > 0 && <div><dt>Session demo probes</dt><dd>{circuit.session_probes} ({circuit.session_probe_successes} ok / {circuit.session_probe_failures} failed)</dd></div>}
     </dl>
   </section>;
 }
@@ -56,7 +57,11 @@ export default function Overview({ data, asOf, onSelect, onAlert, notify }) {
     <div className="operating-strip panel">
       <div><Icon name="trend" /><span>Delivery success rate</span><strong>{rate == null ? "—" : <Counter value={rate} decimals={1} suffix="%" />}</strong></div>
       <div><Icon name="clock" /><span>Pending &amp; processing</span><strong><Counter value={totals.PENDING + totals.IN_PROGRESS} /></strong></div>
-      <div><Icon name="refresh" /><span>Scheduled retries</span><strong><Counter value={totals.RETRY_SCHEDULED} /></strong></div>
+      <div><Icon name="refresh" /><span>Scheduled retries</span><strong><Counter value={totals.RETRY_SCHEDULED} /></strong>
+        {data.summary.demo_retry_stats?.totalRetries > 0 && (
+          <small className="strip-sub">+{data.summary.demo_retry_stats.totalRetries} demo executed ({data.summary.demo_retry_stats.retriedEvents} events)</small>
+        )}
+      </div>
     </div>
     {data.circuits?.map(circuit => <CircuitCard key={circuit.destination_id} circuit={circuit} />)}
     <div className="overview-grid">

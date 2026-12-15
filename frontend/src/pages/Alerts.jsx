@@ -10,7 +10,7 @@ const featureValue = (key, value) => value == null ? "—" : METRICS[key].unit =
 export function AlertPreview({ alert, onSelect }) {
   return <button type="button" className="alert-preview" aria-label={"View details for alert " + alert.id} aria-haspopup="dialog" onClick={() => onSelect(alert)}>
     <span className={"alert-symbol " + (alert.active ? "red" : "neutral")}><Icon name="alerts" size={16} /></span>
-    <span><strong>{alert.active ? "Anomalous metric window" : "Historical anomaly"}</strong><small><Timestamp value={alert.window_start} format="compactMinute" /> · Score {decimal(alert.score)}</small></span>
+    <span><strong>{alert.active ? "Anomalous metric window" : "Historical anomaly"}{alert.is_demo ? " · Demo" : ""}</strong><small><Timestamp value={alert.window_start} format="compactMinute" /> · Score {decimal(alert.score)}</small></span>
     <Icon name="right" size={15} />
   </button>;
 }
@@ -62,7 +62,10 @@ export default function Alerts({ result, filters, setFilters, onSelect, error, r
         <span className="alert-record-head"><span className={"alert-symbol " + (alert.active ? "red" : "neutral")}><Icon name="alerts" /></span>
           <span className="alert-record-summary"><strong>Anomalous metric window</strong>
             <small className="mono" title={alert.id}>{shortId(alert.id)} · <Timestamp value={alert.window_start} format="compactMinute" /></small></span>
-          <Badge tone={alert.active ? "red" : "neutral"}>{alert.active ? "Active" : "Inactive"}</Badge>
+          <span className="status-cell alert-badges">
+            {alert.is_demo && <Badge tone="blue">Demo</Badge>}
+            <Badge tone={alert.active ? "red" : "neutral"}>{alert.active ? "Active" : "Inactive"}</Badge>
+          </span>
         </span>
         <span className="alert-values">
           <span className="alert-value"><span>Detected {zone}</span><strong><Timestamp value={alert.first_detected_at} format="compactMinute" showZone={false} /></strong></span>
@@ -120,11 +123,14 @@ function DecisionScale({ score, threshold }) {
   </section>;
 }
 
-export function AlertDetail({ alert, onClose, notify }) {
+export function AlertDetail({ alert, onClose, notify, onSelectEvent }) {
   return <Dialog title="Anomaly evidence" onClose={onClose}>
     <div className="details-body">
+      {alert.is_demo && <p className="demo-detail-note" role="status">
+        Session demonstration alert ({alert.scenario_title}) · Evaluated by Isolation Forest ({alert.model_version}) from archived verification evidence ({alert.demo_profile}).
+      </p>}
       <div className="detail-title"><div><span className="muted">Metric window</span><h3><Timestamp value={alert.window_start} format="minute" showZone={false} />–<Timestamp value={alert.window_end} format="minute" /></h3></div>
-        <Badge tone={alert.active ? "red" : "neutral"}>{alert.active ? "Active" : "Inactive"}</Badge></div>
+        <span className="status-cell">{alert.is_demo && <Badge tone="blue">Session demo</Badge>}<Badge tone={alert.active ? "red" : "neutral"}>{alert.active ? "Active" : "Inactive"}</Badge></span></div>
       <dl className="detail-grid alert-detail-grid">
         <div className="wide"><dt>Alert ID</dt><dd className="mono break" data-alert-detail-id>{alert.id}<Copy value={alert.id} notify={notify} /></dd></div>
         <div className="wide"><dt>Model version</dt><dd className="mono break">{alert.model_version}</dd></div>
@@ -141,6 +147,14 @@ export function AlertDetail({ alert, onClose, notify }) {
           <strong className="mono">{featureValue(key, alert.evidence[key])}</strong></div>)}
         {alert.destination && <p className="footnote break">Destination: <span className="mono">{alert.destination}</span></p>}
       </section>
+      {alert.associated_events?.length > 0 && <section className="evidence"><h3>Associated execution evidence</h3>
+        {alert.associated_events.map(item => <div key={item.id}>
+          <span className="mono">{item.event_key} ({item.http_statuses.join(" → ")})</span>
+          {onSelectEvent ? <button type="button" className="text-button mono" onClick={() => onSelectEvent(item.id)}>
+            Inspect ({item.status})
+          </button> : <strong className="mono">{item.status}</strong>}
+        </div>)}
+      </section>}
       <p className="footnote">The score reflects how unusual the observations were. Use the delivery history to investigate the cause.</p>
     </div>
   </Dialog>;

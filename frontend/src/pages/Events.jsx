@@ -1,5 +1,7 @@
 import React, { useEffect, useId, useState } from "react";
 import { STATUS, retryReason } from "../data/monitoring.js";
+import { receiverDestination } from "../data/api.js";
+import { deriveFailureReason } from "../data/demo-session.js";
 import { Icon } from "../ui/Icons.jsx";
 import { Timestamp, useTimezone } from "../ui/Timezone.jsx";
 import {
@@ -71,6 +73,7 @@ export function EventsTable({ events, onSelect, notify, compact = false }) {
             <th>Source</th>
             {!compact && <th>Event type</th>}
             <th>Status</th>
+            {!compact && <th>HTTP</th>}
             <th>Attempts</th>
             <th>
               Created <span>{zone}</span>
@@ -119,8 +122,18 @@ export function EventsTable({ events, onSelect, notify, compact = false }) {
               </td>
               {!compact && <td>{event.event_type}</td>}
               <td>
-                <Status value={event.status} />
+                <span className="status-cell">
+                  <Status value={event.status} />
+                  {event.is_demo && <Badge tone="blue">Demo</Badge>}
+                </span>
               </td>
+              {!compact && (
+                <td className="mono">{(() => {
+                  const last = event.attempts?.at(-1);
+                  if (!last) return "—";
+                  return last.http_status != null ? "HTTP " + last.http_status : (last.error_type || last.outcome);
+                })()}</td>
+              )}
               <td className="mono">{event.attempt_count}</td>
               <td className="mono">
                 <Timestamp value={event.created_at} format={compact ? "clock" : "compact"} showZone={false} />
@@ -188,6 +201,8 @@ export function EventDetail({ event, error, onClose, onRetry, notify, readOnly =
   const [feedback, setFeedback] = useState(null);
   const reason = retryReason(event);
   const retryReasonId = useId();
+  const lastAttempt = event.attempts?.at(-1);
+  const failureReason = event.failure_reason || deriveFailureReason(event);
   async function submit() {
     if (busy) return;
     setBusy(true);
@@ -213,12 +228,18 @@ export function EventDetail({ event, error, onClose, onRetry, notify, readOnly =
       <Dialog title="Event details" onClose={onClose}>
         <div className="details-body">
           {error && <p className="data-freshness stale" role="status">Stale event details. {error}</p>}
+          {event.is_demo && <p className="demo-detail-note" role="status">
+            Session demonstration event ({event.scenario_title}) · Derived from archived verification evidence ({event.demo_profile}). Isolated to this browser session; not persisted to PostgreSQL.
+          </p>}
           <div className="detail-title">
             <div>
               <span className="muted">{event.event_type}</span>
               <h3 className="mono">{event.event_key}</h3>
             </div>
-            <Status value={event.status} />
+            <span className="status-cell">
+              {event.is_demo && <Badge tone="blue">Session demo</Badge>}
+              <Status value={event.status} />
+            </span>
           </div>
           <dl className="detail-grid">
             <div className="wide">
@@ -230,12 +251,27 @@ export function EventDetail({ event, error, onClose, onRetry, notify, readOnly =
             </div>
             <div>
               <dt>Source</dt>
-              <dd>{event.source}</dd>
+              <dd className="break">{event.source}</dd>
+            </div>
+            <div>
+              <dt>Destination</dt>
+              <dd className="mono break">{event.destination || event.destination_id || receiverDestination}</dd>
             </div>
             <div>
               <dt>Created {zone}</dt>
               <dd className="mono"><Timestamp value={event.created_at} format="compact" showZone={false} /></dd>
             </div>
+            <div>
+              <dt>Latest HTTP / latency</dt>
+              <dd className="mono">{lastAttempt
+                ? (lastAttempt.http_status != null ? "HTTP " + lastAttempt.http_status : (lastAttempt.error_type || lastAttempt.outcome)) +
+                  (lastAttempt.duration_ms != null ? " · " + lastAttempt.duration_ms + " ms" : "")
+                : "—"}</dd>
+            </div>
+            {failureReason && <div className="wide">
+              <dt>Failure reason</dt>
+              <dd className="red-text">{failureReason}</dd>
+            </div>}
             <div>
               <dt>Next retry {zone}</dt>
               <dd className="mono"><RetryTiming event={event} /></dd>
@@ -256,6 +292,13 @@ export function EventDetail({ event, error, onClose, onRetry, notify, readOnly =
             <div><dt>Automatic attempts</dt><dd>{event.attempts.filter(attempt => !attempt.is_manual).length}</dd></div>
             <div><dt>Manual attempts</dt><dd>{event.attempts.filter(attempt => attempt.is_manual).length}</dd></div>
           </dl>
+          {event.is_demo && <section className="evidence"><h3>Technical evidence</h3>
+            <div><span>Scenario</span><strong className="mono">{event.scenario_id}</strong></div>
+            <div><span>Order ID</span><strong className="mono">{event.order_id || "—"}</strong></div>
+            <div><span>Idempotency key</span><strong className="mono">{event.idempotency_key || "—"}</strong></div>
+            <div><span>Confirmed orders / receipts</span><strong className="mono">{(event.confirmed_orders ?? 0) + " / " + (event.receipt ? 1 : 0)}</strong></div>
+            {event.receipt?.processed_at && <div><span>Receipt committed</span><strong className="mono"><Timestamp value={event.receipt.processed_at} format="compact" /></strong></div>}
+          </section>}
           {!readOnly && <section className="retry-box">
             <div>
               <strong>Manual retry</strong>
