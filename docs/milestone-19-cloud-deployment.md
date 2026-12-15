@@ -2,7 +2,7 @@
 
 **Project:** EventGuard — A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection
 
-**Status:** Cloud configuration prepared. Northflank service plan, full payable amount, and an external HTTPS deployment still require verification. The repository's local Compose and native database paths remain available.
+**Status:** The operator reported the base Northflank recruiter dashboard live on 15 Dec 2026. The public Testing Lab enhancement has a separate local verification and release checkpoint below. No hosted enhancement rollout or current account charges were verified here.
 
 ## Architecture
 
@@ -49,6 +49,31 @@ Use the existing London project and the exact verified release commit on GitHub.
 | Web | Only `/run/secrets/proxy_token` and `/run/secrets/demo_proxy_token`. Match the corresponding core files. |
 | Migration | Private database URI and its CA when necessary. |
 
+### First hosted migration failure and recovery
+
+On 14 Dec 2026 at 22:49 IST, `eventguard-migrate` failed on release `e4e3827`, build `immense-branch-5685`, after 14 seconds. The runtime traceback reached `0002_receiver_orders.py` and PostgreSQL returned `psycopg.errors.InsufficientPrivilege: permission denied for database eventguard_cloud` at `CREATE SCHEMA receiver`. This confirms the command ran, the runtime URI was accepted, and the connection authenticated with `verify-full`. The role could connect but lacked the database-level `CREATE` privilege required to create a schema. The migration files, Docker image, and local development paths require no changes. [PostgreSQL CREATE SCHEMA](https://www.postgresql.org/docs/18/sql-createschema.html)
+
+1. In the addon's **Network → Connection details**, identify the PostgreSQL role in the private URI currently linked to `EVENTGUARD_CLOUD_DB_URI`. In the addon's **Overview → Local access**, use the authenticated Northflank CLI addon-forwarding command. For an unprivileged tunnel, append `--skipHostnames`. Keep the PostgreSQL addon private. [Northflank forwarding](https://northflank.com/docs/v1/api/forwarding)
+2. Connect to `eventguard_cloud` using the existing database owner or an administrator with the grant option. With `--skipHostnames`, use the tunnel address and port for transport and the addon's original private DNS name for TLS validation. In `psql`, use `-W` to enter the password interactively. Obtain the trusted issuer CA bundle outside the repository. [PostgreSQL connection parameters](https://www.postgresql.org/docs/18/libpq-connect.html)
+
+   ```powershell
+   psql -X -W 'host=<private-addon-DNS> hostaddr=<forwarded-address> port=<forwarded-port> dbname=eventguard_cloud user=<database-owner-role> sslmode=verify-full sslrootcert=''C:/path/to/trusted-ca.pem'''
+   ```
+
+3. Check `SELECT current_database();` before running the SQL below. Replace `actual_migration_role` with the existing job role, keeping the SQL quotes. Confirm the first query returns `false`, run the grant, and rerun the query to confirm `true`. This grant applies to one database and keeps the job role as owner of the objects it creates.
+
+   ```sql
+   SELECT has_database_privilege('actual_migration_role', 'eventguard_cloud', 'CREATE');
+   GRANT CREATE ON DATABASE eventguard_cloud TO "actual_migration_role";
+   ```
+
+4. In **eventguard-migrate → Runs**, use the existing selected build and command `python -m alembic upgrade head`. Keep CI/CD off, retain the included `nf-compute-20` configuration, and use **Run** once after confirming ₹0 payable for the job. Alembic uses transactional PostgreSQL DDL. The failed upgrade does not call for manual schema creation, stamping, or database resets.
+5. Confirm the run succeeded and verify `SELECT version_num FROM public.alembic_version;` returns `0008_destination_circuits`. Check that `to_regclass('receiver.processed_events')` and `to_regclass('receiver.orders')` resolve. If the `CREATE` grant was added for this incident, revoke it with `REVOKE CREATE ON DATABASE eventguard_cloud FROM "actual_migration_role";`. Revoking database-level `CREATE` leaves ownership of the existing schema and tables with the role that created them.
+
+**Verification status:** The hosted traceback and migration source confirm the permission failure. The cloud grant and successful rerun are pending operator verification. No new build, migration run, or database change was made during diagnosis.
+
+**Interview point:** Authentication proves who connected. Authorization controls what that role can do after connecting. Here TLS and login succeeded, and PostgreSQL refused one schema-changing SQL statement.
+
 ### Generate the runtime files on Windows
 
 ```powershell
@@ -71,7 +96,7 @@ northflank forward service --projectId <london-project-id> --serviceId eventguar
 
 Open the loopback URL printed for **port 8081**. Keep the CLI tunnel open while using the admin dashboard. Put the managed HTTPS URL for **port 8080** on the resume only after external verification. The recruiter page does not issue an operator cookie.
 
-Verify the public certificate and DNS from a separate network, browse events, attempt details, metrics, alerts and circuit state, and verify public requests to login, retry, sign, or run the Lab fail. Record Northflank resource graphs during cold start and seed activity. Verify an actual core restart, stored records after restart, and the account's payable amount. Check logs and storage growth through project monitoring. Use bounded retention options only if included. Keep both services on the previous known-good build during investigation of a failed upgrade.
+Verify the public certificate and DNS from a separate network, browse events, attempt details, metrics, alerts and circuit state, and verify public requests to login, retry, sign, or run the operator Lab fail. Record Northflank resource graphs during cold start and seed activity. Verify an actual core restart, stored records after restart, and the account's payable amount. Check logs and storage growth through project monitoring. Use bounded retention options only if included. Keep both services on the previous known-good build during investigation of a failed upgrade.
 
 For updates, review the Git diff and cost impact, build the approved ref, apply Alembic via the manual job, and deploy the matching image. Verify readiness and records before exposing the release. Never reset the addon or delete its storage as a rollback step.
 
@@ -111,7 +136,7 @@ The smoke runner uses a separate test network, new test credentials, and a new n
 
 One normal synthetic window was also flagged during this audit. It had six observed attempts and a 917 ms P95. The intentional fault window had 13 attempts and a 2,097 ms P95 and was flagged too. This local run preserves the normal-window false positive. CPU throttling was observed, but the run did not isolate a cause for the classification. No model or threshold change was made.
 
-The local measurements support the combined Python core for the first Northflank deployment. Actual Northflank billing, external HTTPS, Northflank private forwarding, and hosted runtime resource use remain unverified. There is no public URL yet. [Raw capped preview results](milestone-19-local-check.json).
+At the time of the first local rehearsal, Northflank billing, external HTTPS, private forwarding, and hosted resource use were pending. These measurements apply to the isolated local stack. [Raw capped preview results](milestone-19-local-check.json).
 
 ## Extended Sandbox audit
 
@@ -131,6 +156,48 @@ An offline check found no broken Python package requirements. The Linux AMD64 im
 - The Sandbox plan selection is confirmed. Actual billable build, job and variable usage and the final team payable amount still require verification before provisioning. The preview remains unsubmitted.
 
 [Extended local audit data](milestone-19-extended-check.json).
+
+## Public Recruiter Testing Lab
+
+The operator reported the existing Northflank public dashboard working. This enhancement has a separate release and verification checkpoint. Recruiters can open **Explore Demo → Testing Lab**, or use the existing public hostname with `/#lab`. It requires no account or local software.
+
+- **Recorded EventGuard run.** All 49 cases in the 14 operator groups have interactive replay from previously captured synthetic operator runs. Play or pause, move one checkpoint at a time, or jump to the final evidence. The run profile distinguishes default breaker and isolated higher-threshold or telemetry rehearsals. The exporter retains observations and stored scores, aliases record identities and stable keys, and removes request/response bodies and internal addresses. The documentation still holds the original source evidence.
+- **Live calculation.** Selected cases call the existing Python retry-policy, metric aggregation or HMAC code with fixed examples. The calculator draws no operational data, does not launch a receiver or worker, and uses a fresh throwaway HMAC key. Metric eligibility here does not perform Isolation Forest inference. Actual model scores and warnings are available in recorded eligible windows.
+- **Browser simulation.** Retry-After cases expose an independent virtual clock. Advancing it changes only React state. Replay, reset and navigation affect the current tab; reload discards transient state.
+
+The public Nginx listener forwards a separate exact-shaped GET path, `/api/lab-calculation/<case>`, strips operator credentials and supplies the existing dedicated recruiter proxy proof. The recruiter sub-app accepts only known fixed case IDs and rejects query parameters. Nginx allows two requests per second globally with burst four; the backend accepts at most two simultaneous calculations and rejects excess work. No database session, outgoing call or background task is created. The bounded request releases its slot on completion, including errors. Nginx logs rate-limit notices below the configured warning level to avoid one log entry for every rejected request. The shared limiter is global and does not depend on a client-supplied forwarding header. Heavy concurrent use can briefly return HTTP 429. The browser still offers the recordings in that case.
+
+### Reproduce on Windows
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.export_recruiter_lab
+.\.venv\Scripts\python.exe -m pytest -q
+npm --prefix frontend test
+npm --prefix frontend run build
+docker build -f docker/northflank-core.Dockerfile -t eventguard-northflank-core:recruiter-lab .
+docker build -f docker/northflank-web.Dockerfile -t eventguard-northflank-web:recruiter-lab .
+$env:EVENTGUARD_PLAYWRIGHT = '<absolute path to the existing playwright/index.mjs>'
+.\.venv\Scripts\python.exe -m scripts.verify_northflank_local --recruiter-lab --extended --openssl 'C:\Program Files\Git\usr\bin\openssl.exe' --output "$env:TEMP\eventguard-recruiter-lab-audit.json"
+```
+
+### Redeploy the enhancement after release approval
+
+1. Confirm the existing project's build and usage allowance remains ₹0 payable. After explicit Git approval, commit and push the reviewed changes; use that exact commit in both existing service builds. Keep CI/CD off and select only the existing included builder and single replica per service.
+2. On **eventguard-core → Environment**, preserve the existing runtime secrets and TLS settings. Add the non-secret runtime variable `EVENTGUARD_RECRUITER_CALCULATIONS=1` to enable the calculator. Under **Build options**, use `/docker/northflank-core.Dockerfile` with context `/`. Build and select the release, then verify existing readiness checks on private port 8000. There is no new migration and no database addon change.
+3. On **eventguard-web → Build options**, use `/docker/northflank-web.Dockerfile` with context `/`. Build and select the matching release. Keep public HTTPS port 8080, private port 8081, and `/frontend-health`. Keep core on `nf-compute-20` and web on `nf-compute-10`.
+4. From a separate browser or network, open the existing public HTTPS URL and verify the Lab link, a recording, a browser simulation and a live calculation. Confirm `/api/lab`, `/api/auth/session`, and protected writes remain blocked publicly. Through the existing authenticated CLI forwarding path, verify the operator Lab still opens and the receiver is normal. Check hosted resource graphs and **Billing → Usage** before recording the live rollout as verified.
+5. To disable only live calculations, remove `EVENTGUARD_RECRUITER_CALCULATIONS` or set it to `0` in the core. Interactive replays and the virtual clock remain available. To roll back the full feature, reselect the previous web build and previous core build. The schema and seed data need no rollback.
+
+### Verified local results for the public Lab
+
+- Backend **204 passing tests** with the existing Starlette TestClient deprecation warning. Frontend **20 passing tests**. Vite, both cloud Docker builds, local Compose configuration validation, and Git whitespace checks passed.
+- Chrome replayed all **49 scenarios in 14 groups**. It exercised desktop navigation, the mobile drawer and direct hash link, single-step playback, automatic playback, replay, reset on refresh, a live calculation and a separate tab with independent state.
+- The capped gateway returned **4 HTTP 200** and **20 HTTP 429** in a 24-request burst. It accepted a new request after the limiter recovered. Largest successful calculation response was **247 bytes** and the slowest burst request was **50.97 ms**. A separate test of the final web image returned **5 HTTP 200** and **15 HTTP 429** from 20 requests and emitted no per-request rejection notices.
+- Before and after the public tests, event, attempt, order and receipt counts, circuit state and generation, and receiver fault state were unchanged. The private Lab responded after operator login, and public operator endpoints remained blocked.
+- Core peak **326.62 MiB / 512 MiB**, web peak **7.88 MiB / 256 MiB**, and PostgreSQL peak **113.65 MiB / 512 MiB** with zero OOM kills. The capped core was throttled in **1891 of 2955 cgroup scheduling periods**. During the signed seed, **530 public monitoring reads** returned HTTP 200 with **561.92 ms P95**. Local startup and timing vary with CPU contention.
+- The disposable TLS database rejected an untrusted CA and a wrong hostname. The worker-triggered restart preserved **16 synthetic event IDs**. Capped local measurements do not establish hosted latency or the current payable amount.
+
+The enhancement has not been rolled out to Northflank. [Capped local audit](milestone-19-recruiter-lab-check.json).
 
 ## Pre-deployment billing review
 
@@ -158,7 +225,7 @@ A notification or invoice threshold is insufficient evidence. Leave provisioning
 
 The isolated rehearsal kept the core and database at 0.2 vCPU / 512 MiB each and limited Nginx to **0.1 vCPU / 256 MiB**. Nginx peaked at **7.80 MiB**, and the core peaked at **326.32 MiB**. No container recorded an out-of-memory kill. Three concurrent recruiter clients made **490** successful API reads while the signed seed ran. P95 was **705.78 ms**. Three independent cold asset loads each fetched the HTML, mode script, JavaScript and CSS. The slowest complete asset load took **607.60 ms**. The database rejected incorrect TLS identities and the same 16 synthetic event IDs survived the worker-triggered restart.
 
-The earlier 512 MiB web profile measured 386.12 ms API P95, compared with 705.78 ms here. These end-to-end samples took place in separate runs with concurrent seeding, so they do not isolate the effect of changing the web plan. This supports selecting the smaller web plan for the tested audience. Its availability in the Northflank preview and the enforced ₹0 cap remain release gates. No resource has been provisioned and no cloud price or performance claim is inferred from the local run.
+The earlier 512 MiB web profile measured 386.12 ms API P95, compared with 705.78 ms here. These end-to-end samples took place in separate runs with concurrent seeding, so they do not isolate the effect of changing the web plan. This supports selecting the smaller web plan for the tested audience. Its availability in the Northflank preview and the enforced ₹0 cap remain release gates. No resource had been provisioned at the time of this rehearsal. The measurements apply to the local run.
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.verify_northflank_local --extended --small-web --openssl openssl --output docs/milestone-19-small-web-check.json

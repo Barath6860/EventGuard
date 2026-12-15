@@ -373,3 +373,10 @@ Confusion matrices in [[TN, FP], [FN, TP]] order were [[149, 43], [48, 144]], [[
 - Northflank account-level cost and application plan verification, release approval, and external HTTPS verification are pending. [Deployment guide and local evidence](docs/milestone-19-cloud-deployment.md).
 - The extended capped rehearsal returned HTTP 200 for 587 concurrent-client recruiter reads, rejected invalid PostgreSQL TLS identity, and preserved 16 event IDs across restart. [Extended local evidence](docs/milestone-19-extended-check.json).
 - A repeat rehearsal at 0.1 vCPU and 256 MiB for the web service passed 490 recruiter reads. Its peak memory was 7.80 MiB. No hard zero-charge Sandbox policy was verified from public documentation, so provisioning remains blocked pending billing confirmation and explicit release approval. [Smaller web plan evidence](docs/milestone-19-small-web-check.json).
+
+## Milestone 19 — Public Recruiter Testing Lab verified locally
+
+- Added no-login Lab navigation and all 14 groups with 49 recorded scenarios. Recruiter calculations reuse retry, metrics and HMAC code with fixed examples. Virtual retry timing stays in the browser. The shared operator Lab remains authenticated.
+- Verified 204 backend tests, 20 frontend tests, both cloud Docker builds, Vite, and Chrome desktop and mobile. The capped public gateway rejected excess traffic and protected writes. Public scenarios left the audit database and receiver state unchanged. Private operator Lab access passed.
+- Across the capped rehearsal, core peaked at 326.62 MiB and web at 7.88 MiB with zero OOM kills. Docker restarted the supervised core and all 16 signed synthetic event IDs remained. The live enhancement awaits release approval and hosted verification.
+- [Deployment guide and exact release steps](docs/milestone-19-cloud-deployment.md#public-recruiter-testing-lab) · [Raw audit measurements](docs/milestone-19-recruiter-lab-check.json).

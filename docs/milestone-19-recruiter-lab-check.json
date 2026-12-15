@@ -1,0 +1,81 @@
+{
+  "profile": {
+    "vcpu": 0.2,
+    "memory_mib": 512
+  },
+  "web_profile": {
+    "vcpu": 0.1,
+    "memory_mib": 256
+  },
+  "core_cold": {
+    "peak_mib": 280.77,
+    "cpu": "usage_usec 27486847\nuser_usec 18789249\nsystem_usec 8697598\nnr_periods 1396\nnr_throttled 1368\nthrottled_usec 354081254\nnr_bursts 0\nburst_usec 0",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+  },
+  "seeded": "Seed source cloud-demo-171ff7dd-c6fb-43de-8c7e-bd5b8a73b253: 15 delivered, 1 failed.\nObserved windows: [(7, 7990, True), (13, 2096, True)]",
+  "resources": {
+    "core": {
+      "peak_mib": 326.62,
+      "cpu": "usage_usec 43075313\nuser_usec 31510244\nsystem_usec 11565069\nnr_periods 2955\nnr_throttled 1891\nthrottled_usec 421612101\nnr_bursts 0\nburst_usec 0",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    "postgres": {
+      "peak_mib": 113.65,
+      "cpu": "usage_usec 10123419\nuser_usec 4856926\nsystem_usec 5266493\nnr_periods 1892\nnr_throttled 346\nthrottled_usec 42355890\nnr_bursts 0\nburst_usec 0",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    "web": {
+      "peak_mib": 7.88,
+      "cpu": "usage_usec 1257245\nuser_usec 283589\nsystem_usec 973656\nnr_periods 651\nnr_throttled 57\nthrottled_usec 4328983\nnr_bursts 0\nburst_usec 0",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    }
+  },
+  "tls_verified": true,
+  "tls_negative_checks": {
+    "wrong_hostname": "rejected",
+    "untrusted_certificate": "rejected"
+  },
+  "concurrent_reads": {
+    "visitors": 3,
+    "requests": 530,
+    "statuses": {
+      "200": 530
+    },
+    "duration_s": 117.91,
+    "p95_ms": 561.92,
+    "max_ms": 1570.2
+  },
+  "private_lab_access": true,
+  "public_write_rejected": true,
+  "public_alerts_verified": true,
+  "persisted_events_after_worker_restart": 16,
+  "retained_test_volume": "eventguard-nf-check-28ff43c2-data",
+  "recruiter_lab": {
+    "burst_statuses": {
+      "200": 4,
+      "429": 20
+    },
+    "largest_calculation_bytes": 247,
+    "maximum_request_ms": 50.97,
+    "rate_limit_recovery": true,
+    "database_and_receiver_unchanged": true,
+    "chrome": {
+      "groups": 14,
+      "scenarios": 49,
+      "desktop": true,
+      "mobile": true,
+      "virtual_clock": true,
+      "live_calculation": true,
+      "tab_isolation": true,
+      "reload_reset": true
+    }
+  },
+  "final_gateway_log_check": {
+    "statuses": {
+      "200": 5,
+      "429": 15
+    },
+    "repeated_rejection_notices": false,
+    "peak_mib": 8.11
+  }
+}

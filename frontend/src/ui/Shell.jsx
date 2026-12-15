@@ -12,8 +12,8 @@ export const pages = {
   lab: { title: "Testing Lab", heading: "Testing Lab", icon: "flask", summary: "Run controlled payment demonstrations and inspect live evidence." },
 };
 
-function Links({ page, onAction, readOnly }) {
-  const order = Object.entries(pages).filter(([key]) => !readOnly || key !== "lab");
+function Links({ page, onAction }) {
+  const order = Object.entries(pages);
   const index = order.findIndex(([key]) => key === page);
   return <nav className="nav-links" aria-label="Monitoring pages" style={{ "--active-index": index }}>
     <div className="active-track" aria-hidden="true" />
@@ -26,7 +26,7 @@ function Links({ page, onAction, readOnly }) {
 function SidebarContent({ page, onAction, collapsed, toggle, account, readOnly }) {
   return <>
     <a className="brand-link" href="#overview" onClick={onAction} aria-label="EventGuard overview"><Brand /></a>
-    <div className="side-nav"><span className="side-label">MONITORING</span><Links readOnly={readOnly} page={page} onAction={onAction} /></div>
+    <div className="side-nav"><span className="side-label">MONITORING</span><Links page={page} onAction={onAction} /></div>
     <div className="side-bottom">
       <div className="account-card" tabIndex={collapsed ? 0 : undefined}>
         <span className="account-icon"><Icon name="person" size={18} /></span>

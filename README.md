@@ -240,6 +240,8 @@ The explicitly enabled local Testing Lab executes signed synthetic webhook submi
 | 13 | HMAC webhook authentication and tamper rejection |
 | 14 | Durable circuit breaker and coordinated recovery probes |
 
+**Recruiter Testing Lab.** This release adds **Explore Demo → Testing Lab** to the Northflank recruiter dashboard with interactive playback for all 14 groups and 49 recorded scenarios. Results identify captured EventGuard runs, live calculations on fixed examples, or browser simulations. The operator Lab continues to run the full authenticated workflow. In the capped local verification, Chrome replayed all 49 public scenarios and the public runs left shared delivery and receiver state unchanged. [Public Lab architecture and verification](docs/milestone-19-cloud-deployment.md#public-recruiter-testing-lab)
+
 [Complete practical demonstration guides →](docs/interview-demos/00_README.md)
 
 ## 🧰 Technology Stack

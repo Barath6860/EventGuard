@@ -35,6 +35,7 @@ function Attempts({ event }) {
       return <li key={attempt.attempt_no}>
         <strong>Attempt {attempt.attempt_no} · {attempt.is_manual ? "Manual" : "Automatic"}</strong>
         <span>{attempt.http_status ? "HTTP " + attempt.http_status : "HTTP —"} · {attempt.outcome}
+          {attempt.is_circuit_probe ? " · Circuit probe" : ""}
           {attempt.error_type ? " · " + attempt.error_type : ""} · {attempt.duration_ms == null ? "—" : attempt.duration_ms + " ms"}
           {attempt.retryable == null || attempt.outcome === "DELIVERED" ? "" : attempt.retryable ? " · Retryable" : " · Terminal policy"}</span>
         <small>Started <Timestamp value={attempt.started_at} format="full" /> · Finished <Timestamp value={attempt.finished_at} format="full" /></small>
@@ -83,7 +84,7 @@ function readableValue(value, key, depth = 0) {
   return key === "http status" ? "HTTP " + value : typeof value === "object" ? "Open delivery details" : String(value);
 }
 
-export function LabEvidence({ run, onSelect, onVerify, busy }) {
+export function LabEvidence({ run, onSelect, onVerify, busy, recorded = false }) {
   const demonstration = demonstrations.find(item => item.key === run.options.group);
   const subtest = demonstration?.cases.find(item => item[0] === run.options.case);
   const combined = run.events.flatMap(event => event.attempts.filter(a => a.finished_at).map(attempt => ({
@@ -91,7 +92,7 @@ export function LabEvidence({ run, onSelect, onVerify, busy }) {
   }))).sort((left, right) => Date.parse(left.finished_at) - Date.parse(right.finished_at));
   const actionTitle = { budget_probe: "Verify ninth reservation is rejected", hold_probe: "Verify early retry is rejected",
     race: "Send competing retry requests" };
-  return <section className="lab-results" aria-label="Actual experiment results">
+  return <section className="lab-results" aria-label={recorded ? "Recorded experiment evidence" : "Actual experiment results"}>
     <article className="lab-panel lab-progress" data-run-state={run.status}>
       <div><span className="lab-state">{runStates[run.status] || run.status}</span><h2>Experiment progress</h2>
         <p>{demonstration?.title} · {subtest?.[1]}</p><p role="status">{run.stage}</p><small>{run.cleanup}</small></div>
@@ -112,18 +113,18 @@ export function LabEvidence({ run, onSelect, onVerify, busy }) {
             <h4>{event.event_key}</h4>
             <Status value={event.status} />
           </div>
-          <button className="button lab-event-action" type="button" aria-label={"Open event details for " + event.event_key}
+          {onSelect && <button className="button lab-event-action" type="button" aria-label={"Open event details for " + event.event_key}
             onClick={() => onSelect(event.id)}>
             Open event details <Icon name="right" size={15} />
-          </button>
+          </button>}
         </div>
         <dl className="lab-event-facts">
           <div><dt>Created</dt><dd><Timestamp value={event.created_at} format="full" /></dd></div>
           <div><dt>Attempts</dt><dd>{event.attempt_count}</dd></div>
-          <div><dt>Manual slots left</dt><dd>{2 - event.manual_retry_count}</dd></div>
-          <div><dt>Orders / receipts</dt><dd>{event.confirmed_orders} / {event.receipt ? 1 : 0}</dd></div>
-          {event.next_attempt_at && <div><dt>Next retry</dt><dd><Countdown value={event.next_attempt_at} pending /></dd></div>}
-          {event.retry_not_before && <div><dt>Retry-After hold</dt><dd><Countdown value={event.retry_not_before} pending={event.status === "FAILED"} /></dd></div>}
+          <div><dt>Manual slots left</dt><dd>{event.manual_retry_count == null ? "—" : 2 - event.manual_retry_count}</dd></div>
+          <div><dt>Orders / receipts</dt><dd>{event.confirmed_orders == null ? "—" : event.confirmed_orders + " / " + (event.receipt ? 1 : 0)}</dd></div>
+          {event.next_attempt_at && <div><dt>Next retry</dt><dd><Countdown value={event.next_attempt_at} pending={!recorded} /></dd></div>}
+          {event.retry_not_before && <div><dt>Retry-After hold</dt><dd><Countdown value={event.retry_not_before} pending={!recorded && event.status === "FAILED"} /></dd></div>}
           {event.lease_until && <div><dt>Lease deadline</dt><dd><Timestamp value={event.lease_until} format="full" /></dd></div>}
           {event.receipt && <div><dt>Receipt committed</dt><dd><Timestamp value={event.receipt.processed_at} format="full" /></dd></div>}
         </dl>
@@ -156,7 +157,8 @@ export function LabEvidence({ run, onSelect, onVerify, busy }) {
     {(run.submissions.length > 0 || run.probe.length > 0) && <section className="lab-panel"><h3>HTTP evidence</h3>
       {[...run.submissions, ...run.probe].map((entry, index) => <details className="lab-check" key={index}>
         <summary>{entry.label || "Payment intake"} · HTTP {entry.status}</summary>
-        <pre>{JSON.stringify({ request: entry.request, response: entry.response }, null, 2)}</pre>
+        {recorded ? <p>Recorded HTTP status. Request and response bodies are omitted in the public archive.</p> :
+          <pre>{JSON.stringify({ request: entry.request, response: entry.response }, null, 2)}</pre>}
         {entry.response?.next_attempt_at && <p>Scheduled <Timestamp value={entry.response.next_attempt_at} format="full" /></p>}
       </details>)}
     </section>}

@@ -15,6 +15,7 @@ http {
     scgi_temp_path /tmp/eventguard-scgi;
     client_max_body_size 64k;
     limit_req_zone $server_name zone=recruiter:1m rate=20r/s;
+    limit_req_zone $server_name zone=recruiter_lab:1m rate=2r/s;
     limit_req_status 429;
 
     upstream core { server eventguard-core:8000; }
@@ -28,6 +29,25 @@ http {
             default_type application/javascript;
             add_header Cache-Control no-store;
             return 200 "window.EVENTGUARD_RECRUITER = true;";
+        }
+
+        location ~ "^/api/lab-calculation/[a-z-]{1,32}$" {
+            if ($request_method != GET) { return 405; }
+            if ($is_args) { return 400; }
+            limit_req zone=recruiter_lab burst=4 nodelay;
+            limit_req_log_level notice;
+            proxy_set_header Host eventguard-core;
+            proxy_set_header Authorization "";
+            proxy_set_header Cookie "";
+            proxy_set_header X-EventGuard-Local-Proxy "";
+            proxy_set_header X-EventGuard-Demo-Proxy ${EVENTGUARD_DEMO_PROXY_TOKEN};
+            proxy_pass_request_body off;
+            proxy_set_header Content-Length "";
+            proxy_connect_timeout 1s;
+            proxy_send_timeout 2s;
+            proxy_read_timeout 2s;
+            rewrite ^/api/(.*)$ /_recruiter/$1 break;
+            proxy_pass http://core;
         }
 
         location ~ "^/api/(dashboard/(summary|circuits)|events(/[0-9a-fA-F-]{36})?|metrics|alerts)$" {

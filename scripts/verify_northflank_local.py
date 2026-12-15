@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import secrets
 import subprocess
 import tempfile
@@ -88,6 +89,7 @@ def tls_negative_checks(core):
     return json.loads(docker("exec", core, "python", "-c", '''
 import json
 import os
+import os
 from sqlalchemy import make_url
 from sqlalchemy.exc import OperationalError
 from backend.app.database import create_database_engine
@@ -114,12 +116,64 @@ print(json.dumps(results))
 '''))
 
 
-def verify(openssl, output, extended=False, small_web=False):
+def exercise_recruiter_lab(client, public, admin, db):
+    def state():
+        return docker("exec", db, "psql", "-U", "eventguard", "-d", "eventguard_cloud",
+                      "-Atc", "SELECT (SELECT count(*) FROM events), "
+                      "(SELECT count(*) FROM delivery_attempts), (SELECT count(*) FROM receiver.orders), "
+                      "(SELECT count(*) FROM receiver.processed_events), "
+                      "(SELECT state || ':' || generation FROM destination_circuits LIMIT 1)")
+
+    route = "/api/lab-calculation/window-eligible"
+    before = state()
+    receiver = client.get(admin + "/api/lab").json()["receiver"]
+    response = client.get(public + route)
+    assert response.status_code == 200, response.status_code
+    assert response.json()["values"]["Observed attempts"] == 6
+    assert response.json()["values"]["Anomaly score"] is None
+    assert response.headers["cache-control"] == "no-store"
+    assert client.get(admin + route).status_code == 404
+    assert client.post(public + route, json={"case": "test"}).status_code == 405
+    assert client.get(public + route + "?input=x").status_code == 400
+    for path in ("/api/lab/runs", "/api/lab/reset", "/api/demo/fault-mode", "/api/auth/login",
+                 "/api/events/" + "a" * 36 + "/retry", "/api/_recruiter/lab-calculation/window-eligible"):
+        assert client.post(public + path).status_code == 404
+    assert client.post(public + "/api/events").status_code == 405
+
+    def request():
+        started = time.monotonic()
+        reply = client.get(public + route)
+        return reply.status_code, round((time.monotonic() - started) * 1000, 2), len(reply.content)
+
+    with ThreadPoolExecutor(max_workers=12) as visitors:
+        traffic = list(visitors.map(lambda _: request(), range(24)))
+    statuses = Counter(code for code, _, _ in traffic)
+    assert statuses[429] > 0 and statuses[200] > 0 and set(statuses) == {200, 429}
+    time.sleep(3)
+    recovery = request()
+    assert recovery[0] == 200 and state() == before
+    assert client.get(admin + "/api/lab").json()["receiver"] == receiver
+    result = {
+        "burst_statuses": dict(statuses), "largest_calculation_bytes": max(size for code, _, size in traffic if code == 200),
+        "maximum_request_ms": max(latency for _, latency, _ in traffic), "rate_limit_recovery": True,
+        "database_and_receiver_unchanged": True,
+    }
+    if os.getenv("EVENTGUARD_PLAYWRIGHT"):
+        browser_run = subprocess.run(["node", "scripts/verify_recruiter_lab_browser.mjs", public],
+                                     check=True, text=True, stdout=subprocess.PIPE)
+        result["chrome"] = json.loads(browser_run.stdout)
+        assert state() == before
+        assert client.get(admin + "/api/lab").json()["receiver"] == receiver
+    return result
+
+
+def verify(openssl, output, extended=False, small_web=False, recruiter_lab=False):
     prefix = "eventguard-nf-check-" + uuid4().hex[:8]
     net, db, volume, core, web = (f"{prefix}-{item}" for item in ("net", "db", "data", "core", "web"))
     database_image = "postgres:18-bookworm"
-    core_image = "eventguard-northflank-core:check"
-    web_image = "eventguard-northflank-web:check"
+    image_tag = "recruiter-lab" if recruiter_lab else "check"
+    core_image = "eventguard-northflank-core:" + image_tag
+    web_image = "eventguard-northflank-web:" + image_tag
     with tempfile.TemporaryDirectory(prefix="eventguard-nf-secrets-") as work:
         folder = Path(work)
         private = folder / "private"
@@ -149,7 +203,8 @@ def verify(openssl, output, extended=False, small_web=False):
             "EVENTGUARD_DEMO_PROXY_TOKEN_FILE=/run/secrets/demo_proxy_token\n"
             "EVENTGUARD_LAB_TOKEN_FILE=/run/secrets/lab_token\n"
             "EVENTGUARD_WEBHOOK_KEY_FILE=/run/secrets/webhook_signing_key\n"
-            "EVENTGUARD_TESTING_LAB=1\nEVENTGUARD_DEMO_FAULTS=1\n", encoding="ascii")
+            "EVENTGUARD_TESTING_LAB=1\nEVENTGUARD_DEMO_FAULTS=1\n"
+            f"EVENTGUARD_RECRUITER_CALCULATIONS={int(recruiter_lab)}\n", encoding="ascii")
         mount = f"type=bind,source={private},target=/run/secrets,readonly"
         limits = ["--memory", "512m", "--memory-swap", "512m", "--cpus", "0.2"]
         web_limits = ["--memory", "256m", "--memory-swap", "256m", "--cpus", "0.1"] if small_web else limits
@@ -196,6 +251,9 @@ def verify(openssl, output, extended=False, small_web=False):
                 assert client.post(admin + "/api/auth/login", headers={"Origin": admin},
                                    json={"username": "operator", "password": operator_password}).status_code == 200
                 assert client.get(admin + "/api/lab").json()["enabled"]
+                lab = exercise_recruiter_lab(client, public, admin, db) if recruiter_lab else None
+                if lab:
+                    print("Public Lab boundary, burst and isolation checks finished.", flush=True)
                 if extended:
                     assert client.get(public + "/api/lab", headers={
                         "X-EventGuard-Local-Proxy": "a" * 64, "X-Forwarded-Host": "localhost",
@@ -225,6 +283,8 @@ def verify(openssl, output, extended=False, small_web=False):
                         "private_lab_access": True,
                         "public_write_rejected": True, "public_alerts_verified": True,
                         "persisted_events_after_worker_restart": len(after["items"]), "retained_test_volume": volume}
+            if lab:
+                evidence["recruiter_lab"] = lab
             output.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
             print(json.dumps(evidence, indent=2))
         except Exception:
@@ -244,5 +304,6 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--extended", action="store_true")
     parser.add_argument("--small-web", action="store_true")
+    parser.add_argument("--recruiter-lab", action="store_true")
     args = parser.parse_args()
-    verify(args.openssl, args.output, args.extended, args.small_web)
+    verify(args.openssl, args.output, args.extended, args.small_web or args.recruiter_lab, args.recruiter_lab)

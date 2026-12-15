@@ -5,6 +5,7 @@ import { Shell, pages } from "./ui/Shell.jsx";
 import { Dialog, Empty, Skeleton, Toasts } from "./ui/Primitives.jsx";
 import { Timestamp } from "./ui/Timezone.jsx";
 import TestingLab from "./pages/TestingLab.jsx";
+import RecruiterLab from "./pages/RecruiterLab.jsx";
 import TrailingCursor from "./ui/TrailingCursor.jsx";
 import Overview from "./pages/Overview.jsx";
 import Events, { EventDetail } from "./pages/Events.jsx";
@@ -22,9 +23,9 @@ async function latestWindows(signal, readOnly) {
   const page = await getMetrics({ start_at: new Date(start).toISOString(), end_at: new Date(end).toISOString() }, signal);
   return page.items;
 }
-function selectedPage(readOnly) {
+function selectedPage() {
   const hash = location.hash.slice(1);
-  return Object.hasOwn(pages, hash) && !(readOnly && hash === "lab") ? hash : "overview";
+  return Object.hasOwn(pages, hash) ? hash : "overview";
 }
 function preference(key, fallback) {
   try { return localStorage.getItem(key) === null ? fallback : localStorage.getItem(key) === "true"; }
@@ -32,7 +33,7 @@ function preference(key, fallback) {
 }
 
 export default function App({ onSignOut, justSignedIn, account, readOnly = false }) {
-  const [page, setPage] = useState(() => selectedPage(readOnly));
+  const [page, setPage] = useState(() => selectedPage());
   const [eventQuery, setEventQuery] = useState(initialEvents);
   const [alertQuery, setAlertQuery] = useState(initialAlerts);
   const [signingOut, setSigningOut] = useState(false);
@@ -69,7 +70,7 @@ export default function App({ onSignOut, justSignedIn, account, readOnly = false
   }, [page, eventQuery, alertQuery, readOnly]);
 
   const queryKey = page + JSON.stringify(page === "events" ? eventQuery : page === "alerts" ? alertQuery : {});
-  const live = usePolling(queryKey, read, page === "lab" || readOnly ? 0 : 5000);
+  const live = usePolling(readOnly && page === "lab" ? null : queryKey, read, page === "lab" || readOnly ? 0 : 5000);
   const readDetail = useCallback(signal => getEvent(eventId, signal), [eventId]);
   const previousDetail = lastEvent.current;
   const interval = !previousDetail || previousDetail.id !== eventId || waiting(previousDetail.status) ? 1000 : 5000;
@@ -88,7 +89,7 @@ export default function App({ onSignOut, justSignedIn, account, readOnly = false
   useEffect(() => {
     const onNavigate = () => {
       if (location.hash === "#main-content") return;
-      setPage(selectedPage(readOnly));
+      setPage(selectedPage());
       setEventId(null); setOpenAlert(null); setMobile(false);
       lastEvent.current = null;
     };
@@ -137,7 +138,7 @@ export default function App({ onSignOut, justSignedIn, account, readOnly = false
     overview: data && <Overview data={data} asOf={chartDate} onSelect={selectEvent} onAlert={setOpenAlert} notify={notify} />,
     events: <Events result={data} filters={eventQuery} setFilters={setEventQuery} initial={initialEvents} error={live.error} refresh={live.refresh} notify={notify} onSelect={selectEvent} />,
     metrics: data && <Metrics windows={data} asOf={chartDate} />,
-    lab: <TestingLab onSelect={selectEvent} availability={data} availabilityError={live.error} availabilityAt={live.at} onEvents={source => setEventQuery({ ...initialEvents, source: source || "" })} />,
+    lab: readOnly ? <RecruiterLab /> : <TestingLab onSelect={selectEvent} availability={data} availabilityError={live.error} availabilityAt={live.at} onEvents={source => setEventQuery({ ...initialEvents, source: source || "" })} />,
     alerts: <Alerts result={data} filters={alertQuery} setFilters={setAlertQuery} error={live.error} refresh={live.refresh} onSelect={setOpenAlert} />,
   }[page];
 
