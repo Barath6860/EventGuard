@@ -159,7 +159,7 @@ An offline check found no broken Python package requirements. The Linux AMD64 im
 
 ## Public Recruiter Testing Lab
 
-The operator reported the existing Northflank public dashboard working. This enhancement has a separate release and verification checkpoint. Recruiters can open **Explore Demo → Testing Lab**, or use the existing public hostname with `/#lab`. It requires no account or local software.
+The operator reported the existing Northflank public dashboard working. This enhancement has a separate release and verification checkpoint. The public hostname opens **Overview** directly. Recruiters can select **Testing Lab** in the sidebar or open `/#lab` directly. It requires no account or local software.
 
 - **Recorded EventGuard run.** All 49 cases in the 14 operator groups have interactive replay from previously captured synthetic operator runs. Play or pause, move one checkpoint at a time, or jump to the final evidence. The run profile distinguishes default breaker and isolated higher-threshold or telemetry rehearsals. The exporter retains observations and stored scores, aliases record identities and stable keys, and removes request/response bodies and internal addresses. The documentation still holds the original source evidence.
 - **Live calculation.** Selected cases call the existing Python retry-policy, metric aggregation or HMAC code with fixed examples. The calculator draws no operational data, does not launch a receiver or worker, and uses a fresh throwaway HMAC key. Metric eligibility here does not perform Isolation Forest inference. Actual model scores and warnings are available in recorded eligible windows.
