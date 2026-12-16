@@ -1,4 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import re
 from threading import Event
 
 from fastapi.testclient import TestClient
@@ -90,3 +92,15 @@ def test_live_results_use_real_policy_without_anomaly_scores():
     assert metrics["Anomaly score"] is None
     assert calculate("signature-valid")["Signature matches"]
     assert not calculate("signature-tampered")["Signature matches"]
+
+
+def test_northflank_nginx_calculation_regex_covers_all_cases():
+    template = Path(__file__).resolve().parents[1] / "docker" / "northflank-nginx.conf.template"
+    text = template.read_text(encoding="utf-8")
+    match = re.search(r'location\s+~\s+"\^(/api/lab-calculation/[^"]+)\$"', text)
+    assert match is not None
+    pattern = re.compile(r"^" + match.group(1) + r"$")
+    for case in CASES:
+        assert pattern.fullmatch("/api/lab-calculation/" + case), f"Nginx regex missed {case}"
+    for rejected in ("/api/lab-calculation/Upper-1", "/api/lab-calculation/a/b", "/api/lab-calculation/" + "a" * 33):
+        assert pattern.fullmatch(rejected) is None

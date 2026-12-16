@@ -232,3 +232,47 @@ The earlier 512 MiB web profile measured 386.12 ms API P95, compared with 705.78
 ```
 
 [Small-web rehearsal evidence](milestone-19-small-web-check.json) · [Cold asset timings](milestone-19-small-web-assets.json).
+
+## Final rollout preflight — stopped on billing (15 December 2026)
+
+The approved release `5efb9671f966e579e633933efa4e1063dc935e21` was confirmed on GitHub `main`. Both deployed services remained pinned to `e4e38270a042259dd5ef81a33c89cdb803ef361d` with CI disabled. No build, variable change, deployment, restart, seeding, migration, or rollback was started. This preflight used read-only provider queries and a bounded live check.
+
+| Item | Observed |
+| --- | --- |
+| Core | One `nf-compute-20` instance, private port 8000. Startup, readiness and liveness passed. Northflank sample at 17:01:01 IST showed 32.34% CPU and 70.58% memory. |
+| Web | One `nf-compute-10` instance, public port 8080, private port 8081. Readiness and liveness passed. Sample at 17:01:06 IST showed 0.70% CPU and 5.64% memory. |
+| PostgreSQL | Existing `eventguard-postgres`, version 18, running and active, one `nf-compute-20` replica, 6 GiB NVMe, TLS enabled, public access off. |
+| Build configuration | Both builders are `nf-compute-400-16`. Core uses `/docker/northflank-core.Dockerfile` and Web uses `/docker/northflank-web.Dockerfile`, both at context `/`. The old successful rollback builds are `spiky-surprise-4498` (Core) and `bustling-scale-9875` (Web). |
+| Release settings | The Core calculation flag is absent on the live release. The code and pinned runbook require `EVENTGUARD_RECRUITER_CALCULATIONS=1`. Mounted operator proofs match across the two services, recruiter proofs match across the two services, and the two kinds are distinct. No values were displayed. |
+| Public check | `/frontend-health` returned HTTP 200. The new calculation route returned 404 on the old release. The new dashboard flow, 14 Testing Lab groups, and all 49 scenarios remain unverified on the hosted release. [Live site](https://p01--eventguard-web--yj6px6vgv576.code.run/) |
+
+### Billing audit
+
+The operator previously confirmed the Developer Sandbox plan in the dashboard. The team endpoint was unavailable to the current CLI context, so the active subscription and remaining allowance could not be independently refreshed. The public Sandbox allowance is advertised as up to $20 monthly. The credit API returned $0 customer balance and $0 pending **credits**. Pending or unbilled payable amounts, provider/card deductions, and a hard account-level zero-payable cap were not verified. The invoice API returned zero **finalized invoices**. Northflank documents hourly usage refreshes and automatic collection under its general billing-threshold rules. Those rules do not establish how this account behaves when Sandbox allowance runs out. [Pricing](https://northflank.com/pricing) · [Billing API](https://northflank.com/docs/v1/api/billing-api) · [Usage freshness](https://northflank.com/docs/v1/application/billing/monitor-spending) · [Billing thresholds](https://northflank.com/docs/v1/application/billing/billing-thresholds)
+
+| Operation | Time (IST) | Usage before | Usage after | Remaining allowance | Estimated added resource consumption | Pending payable | Actual deductions | Evidence and freshness | Safety |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Initial account snapshot | 15 Dec, 17:00:11 | Unavailable before snapshot | $0.00 metered, 119 build seconds | Unavailable | Read-only query | Unverified | Unverified | Authenticated usage and credit APIs, hourly meter | PASS for reading |
+| Service, invoice and live preflight | 15 Dec, 17:00–17:02 | $0.00 metered, 119 build seconds | $0.00 metered, 119 build seconds | Unavailable | Read-only inspections and two bounded HTTPS GETs | Unverified | Unverified | Authenticated services, metrics and invoices API, zero finalized invoices | PASS for reading |
+| Core and Web builds, deploy and seed | Stopped in preflight | Latest $0.00 metered | None run. Final meter snapshot at 17:01:51 showed $0.00 | Unavailable | Builder is 4 vCPU / 16 GiB per build. Duration, account-specific payable amount and overage behaviour are unverified. | Unverified | Unverified | Public list rates, configured builder and hourly API data | STOP |
+
+The final meter reported 8.97 vCPU-hours, 21.57 GiB-hours of memory, 151.66 GiB-hours of storage and 181,125 aggregate runtime seconds for the month to date. At the current allocations, a full 31-day baseline is about 372 vCPU-hours, 930 GiB-hours of memory and 4,464 GiB-hours of database storage. At published list rates that is approximately $14.65 for baseline compute and disk, excluding builds, traffic, and other variable usage. For scale, two one-minute builds on the 4 vCPU / 16 GiB builder would add 0.133 vCPU-hours and 0.533 GiB-hours of memory, about $0.007 at public compute list rates. The one-minute duration is illustrative. Neither number is an account quote or proof of remaining free headroom.
+
+The rollout stays on hold until Northflank confirms both builds and the requested rollout are included for this account, and that allowance exhaustion cannot trigger a charge without an explicit plan upgrade.
+
+## Verified cloud configuration and Web-only rollout (15–16 December 2026 IST)
+
+> [!NOTE]
+> The earlier preflight note above (`e4e3827`) was superseded when both `eventguard-core` and `eventguard-web` were subsequently updated to `5efb9671f966e579e633933efa4e1063dc935e21` with `EVENTGUARD_RECRUITER_CALCULATIONS=1` and the cloud database seeded (`16` events, `2` active anomaly alerts).
+
+With explicit operator approval, a minimal-cost **Web-only** rollout updated `eventguard-web` to `85c5f27597ff5c41fa0437fae0636fee964ed9b6` while leaving `eventguard-core` (`5efb967`), PostgreSQL (`eventguard-postgres`), secrets, ports, compute plans, and `disabledCI: true` untouched.
+
+| Item | Verified live state |
+| --- | --- |
+| `eventguard-core` | Commit `5efb9671f966e579e633933efa4e1063dc935e21`, build `futuristic-fact-8262` (rollback `spiky-surprise-4498` preserved), `nf-compute-20` (1 instance), private port `8000`, `EVENTGUARD_RECRUITER_CALCULATIONS=1`, `startup`/`readiness`/`liveness` probes passing (`restartCount: 0`), `41.86%` CPU, `72.03%` memory. |
+| `eventguard-web` | Commit `85c5f27597ff5c41fa0437fae0636fee964ed9b6`, build `heroic-airport-1380` (18s build; rollbacks `quack-peace-354` and `bustling-scale-9875` preserved), deployment `6b218f6e39fac2921c7423d3`, `nf-compute-10` (1 instance), public port `8080`, private port `8081` (`public: false`), `readiness` and `liveness` HTTP 200 on `/frontend-health` (`restartCount: 0`), `0.86%` CPU, `7.86%` memory. |
+| PostgreSQL (`eventguard-postgres`) | Running, `16` synthetic events (`15` delivered, `1` failed), `2` metric windows, `2` active anomaly alerts, `1` destination circuit (`CLOSED`). Unchanged after all live browser tests. |
+| Public & Testing Lab checks | [Live site](https://p01--eventguard-web--yj6px6vgv576.code.run/) · [Testing Lab](https://p01--eventguard-web--yj6px6vgv576.code.run/#lab). Playwright passed all `14` groups and `49` scenarios on desktop and `390x844` mobile, confirmed removal of the `Recorded EventGuard run` panel, direct final evidence display, dynamic synchronization across Overview, Events, Metrics, and Anomaly Alerts, `Reset session demo`, tab isolation, reload reset, virtual clock, and live calculations (`window-eligible`, `retry-above-cap`, `signature-valid` returned HTTP 200). |
+| Security checks | Public `GET /api/lab`, spoofed `X-EventGuard-Local-Proxy`, `GET /api/auth/session`, `POST /api/auth/login`, `POST /api/lab/runs`, and `POST /api/events/<uuid>/retry` returned `404`; `POST /api/events` returned `405`. |
+| Billing & usage snapshot | Before and after Web rollout: credit balance `$0` (`available: 0`, `pending: 0`), finalized invoices `[]`, monthly metered usage `$0.00` (`13.57` vCPU-hours, `32.68` GiB-hours memory, `205.66` GiB-hours storage, `205` pre-rollout build seconds; the 18s `heroic-airport-1380` build is subject to Northflank's hourly meter refresh lag). |
+| Known edge case | In `85c5f27`, `docker/northflank-nginx.conf.template` used `[a-z-]{1,32}`, so `temporary-503` and `permanent-400` returned Nginx `404` on the hosted release. Updated locally to `[a-z0-9-]{1,32}` and verified all 10 live calculation cases (`200`), invalid cases (`404`), and security checks in Docker; Web redeployment awaits operator approval. |

@@ -124,6 +124,8 @@ def exercise_recruiter_lab(client, public, admin, db):
                       "(SELECT count(*) FROM receiver.processed_events), "
                       "(SELECT state || ':' || generation FROM destination_circuits LIMIT 1)")
 
+    from backend.app.recruiter_calculations import CASES
+
     route = "/api/lab-calculation/window-eligible"
     before = state()
     receiver = client.get(admin + "/api/lab").json()["receiver"]
@@ -132,6 +134,12 @@ def exercise_recruiter_lab(client, public, admin, db):
     assert response.json()["values"]["Observed attempts"] == 6
     assert response.json()["values"]["Anomaly score"] is None
     assert response.headers["cache-control"] == "no-store"
+    for case in sorted(CASES):
+        time.sleep(0.55)
+        reply = client.get(public + "/api/lab-calculation/" + case)
+        assert reply.status_code == 200, (case, reply.status_code)
+        assert reply.json()["case"] == case
+    assert client.get(public + "/api/lab-calculation/unknown-999").status_code == 404
     assert client.get(admin + route).status_code == 404
     assert client.post(public + route, json={"case": "test"}).status_code == 405
     assert client.get(public + route + "?input=x").status_code == 400
