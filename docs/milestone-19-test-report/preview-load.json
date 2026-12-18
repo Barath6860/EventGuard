@@ -1,0 +1,54 @@
+[
+  {
+    "target_rps": 1,
+    "requests": 10,
+    "elapsed_s": 9.03,
+    "actual_rps": 1.11,
+    "statuses": {
+      "200": 10
+    },
+    "p50_ms": 39.4,
+    "p95_ms": 105.48,
+    "p99_ms": 105.48,
+    "max_ms": 105.48
+  },
+  {
+    "target_rps": 5,
+    "requests": 50,
+    "elapsed_s": 9.84,
+    "actual_rps": 5.08,
+    "statuses": {
+      "200": 50
+    },
+    "p50_ms": 30.65,
+    "p95_ms": 53.59,
+    "p99_ms": 131.16,
+    "max_ms": 131.16
+  },
+  {
+    "target_rps": 10,
+    "requests": 100,
+    "elapsed_s": 9.93,
+    "actual_rps": 10.07,
+    "statuses": {
+      "200": 100
+    },
+    "p50_ms": 29.79,
+    "p95_ms": 47.09,
+    "p99_ms": 68.57,
+    "max_ms": 87.24
+  },
+  {
+    "target_rps": 15,
+    "requests": 150,
+    "elapsed_s": 9.96,
+    "actual_rps": 15.06,
+    "statuses": {
+      "200": 150
+    },
+    "p50_ms": 27.54,
+    "p95_ms": 54.37,
+    "p99_ms": 69.95,
+    "max_ms": 102.84
+  }
+]

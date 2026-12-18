@@ -1,0 +1,63 @@
+{
+  "profile": {
+    "vcpu": 0.2,
+    "memory_mib": 512
+  },
+  "web_profile": {
+    "vcpu": 0.1,
+    "memory_mib": 256
+  },
+  "core_cold": {
+    "peak_mib": 281.12,
+    "cpu": "usage_usec 19609931\nuser_usec 16201796\nsystem_usec 3408135\nnr_periods 1007\nnr_throttled 971\nthrottled_usec 244211185\nnr_bursts 0\nburst_usec 0",
+    "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+  },
+  "seeded": "Seed source cloud-demo-32bc60a5-c0c6-4ac3-96e6-b653b2f1870c: 15 delivered, 1 failed.\nObserved windows: [(6, 2601, True), (13, 2109, True)]",
+  "resources": {
+    "core": {
+      "peak_mib": 327.71,
+      "cpu": "usage_usec 43380115\nuser_usec 36561516\nsystem_usec 6818598\nnr_periods 2900\nnr_throttled 1736\nthrottled_usec 348830787\nnr_bursts 0\nburst_usec 0",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    "postgres": {
+      "peak_mib": 108.04,
+      "cpu": "usage_usec 7585584\nuser_usec 4301017\nsystem_usec 3284566\nnr_periods 1994\nnr_throttled 197\nthrottled_usec 24552154\nnr_bursts 0\nburst_usec 0",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    },
+    "web": {
+      "peak_mib": 7.97,
+      "cpu": "usage_usec 1352736\nuser_usec 516969\nsystem_usec 835766\nnr_periods 1096\nnr_throttled 44\nthrottled_usec 3915009\nnr_bursts 0\nburst_usec 0",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+    }
+  },
+  "tls_verified": true,
+  "tls_negative_checks": {
+    "wrong_hostname": "rejected",
+    "untrusted_certificate": "rejected"
+  },
+  "concurrent_reads": {
+    "visitors": 3,
+    "requests": 750,
+    "statuses": {
+      "200": 750
+    },
+    "duration_s": 145.92,
+    "p95_ms": 297.62,
+    "max_ms": 790.22
+  },
+  "private_lab_access": true,
+  "public_write_rejected": true,
+  "public_alerts_verified": true,
+  "persisted_events_after_worker_restart": 16,
+  "retained_test_volume": "eventguard-nf-check-63362c42-data",
+  "recruiter_lab": {
+    "burst_statuses": {
+      "200": 3,
+      "429": 21
+    },
+    "largest_calculation_bytes": 247,
+    "maximum_request_ms": 37.78,
+    "rate_limit_recovery": true,
+    "database_and_receiver_unchanged": true
+  }
+}

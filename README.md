@@ -107,7 +107,8 @@ Completion requires valid lease ownership. Expired attempts are recovered as aba
 
 ### 04 · Bounded automated fault recovery
 
-The retry engine differentiates eligible transient failures from terminal request errors. It persists retry scheduling rather than sleeping inside an event-specific blocking loop, allowing other eligible work to progress.
+The retry engine differentiates eligible transient failures from terminal request errors. It persists retry scheduling rather than sleeping inside an event-specific blocking loop, allowing
+other eligible work to progress.
 
 | Mechanism | Configuration |
 | :--- | :--- |
@@ -418,6 +419,7 @@ EventGuard/
 | [HMAC guide](docs/milestone-17c-hmac.md) | Signing protocol, validation and security evidence |
 | [Circuit Breaker guide](docs/milestone-17d-circuit-breaker.md) | Durable state, concurrency, recovery and comparison |
 | [Testing Lab](docs/testing-lab.md) | Controlled demonstration architecture |
+| [Load and security test report](docs/milestone-19-test-report/EventGuard-Test-Report.md) | Regression, performance, security and live deployment evidence |
 | [Practical walkthroughs](docs/interview-demos/00_README.md) | All demonstration groups |
 | [Manual verification](docs/manual-testing-guide.md) | HTTP requests and database inspection |
 
