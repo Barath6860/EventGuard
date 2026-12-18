@@ -28,7 +28,7 @@ http {
         location = /eventguard-mode.js {
             default_type application/javascript;
             add_header Cache-Control no-store;
-            return 200 "window.EVENTGUARD_RECRUITER = true; window.EVENTGUARD_GOATCOUNTER_SITE = '${EVENTGUARD_GOATCOUNTER_SITE}';";
+            return 200 "window.EVENTGUARD_RECRUITER = true; window.EVENTGUARD_CLOUDFLARE_ANALYTICS_TOKEN = '${EVENTGUARD_CLOUDFLARE_ANALYTICS_TOKEN}';";
         }
 
         location ~ "^/api/lab-calculation/[a-z0-9-]{1,32}$" {

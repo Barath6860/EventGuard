@@ -402,3 +402,8 @@ Confusion matrices in [[TN, FP], [FN, TP]] order were [[149, 43], [48, 144]], [[
 - Verified 25 frontend tests, Vite production build, local Web Docker build, and three capped gateway startup checks (configured, missing and invalid site code). Hosted activation remains pending the account's public site code and the Web-only rollout billing check.
 - [Analytics activation and privacy details](docs/milestone-19-cloud-deployment.md#optional-public-visitor-analytics).
 - **Hosted activation verified:** 18 December 2026. Web release `9c98c86` deployed from successful build `bold-geese-124`; actual Chrome received HTTP 200 from the GoatCounter script and counting endpoint. Private listener remained tracking-disabled. Core and database were preserved, and final metered spend was USD 0.00 (meter refresh delay applies). [Activation evidence](docs/milestone-19-cloud-deployment.md#hosted-analytics-activation--18-december-2026).
+
+## Milestone 19 — Cloudflare visitor analytics replacement (local verification)
+
+- GoatCounter was removed from the planned frontend release after the operator saw zero recorded visits and preferred a clearer dashboard. The replacement has optional Cloudflare Web Analytics configuration, public HTTPS recruiter-only tracking, and no additional Northflank resources.
+- Verified 25 frontend tests, isolated production Web build and all three gateway configuration/health checks. Hosted activation remains pending the public beacon site token and billing review. [Deployment documentation](docs/milestone-19-cloud-deployment.md#replacement-with-cloudflare-web-analytics--local-verification).

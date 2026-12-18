@@ -1,9 +1,9 @@
 export function enableVisitorAnalytics(browser, document) {
-  const site = browser.EVENTGUARD_GOATCOUNTER_SITE;
-  const validSite = typeof site === "string" && /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(site);
+  const token = browser.EVENTGUARD_CLOUDFLARE_ANALYTICS_TOKEN;
+  const validToken = typeof token === "string" && /^[a-f0-9]{32}$/i.test(token);
 
   // Track only the HTTPS recruiter application, never local or operator sessions.
-  if (browser.EVENTGUARD_RECRUITER !== true || browser.location.protocol !== "https:" || !validSite) {
+  if (browser.EVENTGUARD_RECRUITER !== true || browser.location.protocol !== "https:" || !validToken) {
     return false;
   }
 
@@ -14,9 +14,11 @@ export function enableVisitorAnalytics(browser, document) {
 
   const script = document.createElement("script");
   script.id = scriptId;
+  script.type = "module";
   script.async = true;
-  script.src = "https://gc.zgo.at/count.js";
-  script.setAttribute("data-goatcounter", `https://${site}.goatcounter.com/count`);
+  script.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  // Measure a website entry rather than every dashboard tab interaction.
+  script.setAttribute("data-cf-beacon", JSON.stringify({ token, spa: false }));
   document.head.append(script);
   return true;
 }
