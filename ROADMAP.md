@@ -395,3 +395,9 @@ Confusion matrices in [[TN, FP], [FN, TP]] order were [[149, 43], [48, 144]], [[
 - **Additional local preview:** 310 HTTP 200 monitoring reads across 1, 5, 10 and 15 requests per second, with zero unexpected errors. This preview uses higher CPU allowances than the cloud services.
 - **Security and cost:** npm production audit and 34 pinned Python package queries returned no known vulnerability records. Hosted HTTPS and private endpoint boundaries passed. Northflank reported USD 0.00 metered usage before and after checks; no cloud load, builds or configuration changes were made. Public response-header hardening and CPU throttling are follow-up findings.
 - [Full report and reproducible evidence](docs/milestone-19-test-report/EventGuard-Test-Report.md).
+
+## Milestone 19 — Optional recruiter visitor analytics (local verification)
+
+- Added an optional runtime-configured GoatCounter integration for HTTPS recruiter sessions. The public site code is validated before it reaches the browser; private operator sessions and unconfigured local sessions do not load the analytics script.
+- Verified 25 frontend tests, Vite production build, local Web Docker build, and three capped gateway startup checks (configured, missing and invalid site code). Hosted activation remains pending the account's public site code and the Web-only rollout billing check.
+- [Analytics activation and privacy details](docs/milestone-19-cloud-deployment.md#optional-public-visitor-analytics).

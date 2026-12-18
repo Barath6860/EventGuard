@@ -8,7 +8,16 @@ for value in "$EVENTGUARD_PROXY_TOKEN" "$EVENTGUARD_DEMO_PROXY_TOKEN"; do
     if [ "${#value}" -ne 64 ]; then exit 1; fi
 done
 if [ "$EVENTGUARD_PROXY_TOKEN" = "$EVENTGUARD_DEMO_PROXY_TOKEN" ]; then exit 1; fi
-export EVENTGUARD_PROXY_TOKEN EVENTGUARD_DEMO_PROXY_TOKEN
-envsubst '$EVENTGUARD_PROXY_TOKEN $EVENTGUARD_DEMO_PROXY_TOKEN' </etc/nginx/eventguard.conf.template >/tmp/eventguard.conf
+# Analytics is optional and accepts only a public GoatCounter DNS label.
+EVENTGUARD_GOATCOUNTER_SITE=${EVENTGUARD_GOATCOUNTER_SITE:-}
+case "$EVENTGUARD_GOATCOUNTER_SITE" in
+    "") ;;
+    -*|*-|*[!a-z0-9-]*) EVENTGUARD_GOATCOUNTER_SITE= ;;
+esac
+if [ "${#EVENTGUARD_GOATCOUNTER_SITE}" -gt 63 ]; then
+    EVENTGUARD_GOATCOUNTER_SITE=
+fi
+export EVENTGUARD_PROXY_TOKEN EVENTGUARD_DEMO_PROXY_TOKEN EVENTGUARD_GOATCOUNTER_SITE
+envsubst '$EVENTGUARD_PROXY_TOKEN $EVENTGUARD_DEMO_PROXY_TOKEN $EVENTGUARD_GOATCOUNTER_SITE' </etc/nginx/eventguard.conf.template >/tmp/eventguard.conf
 unset EVENTGUARD_PROXY_TOKEN EVENTGUARD_DEMO_PROXY_TOKEN value
 exec nginx -c /tmp/eventguard.conf -g 'daemon off;'
