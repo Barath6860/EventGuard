@@ -20,6 +20,8 @@
 
 [Overview](#-overview) · [Architecture](#-system-architecture) · [Capabilities](#-core-capabilities) · [Dashboard](#-operational-dashboard) · [Quick start](#-quick-start) · [Evidence](#-experimental-validation) · [Documentation](#-documentation)
 
+**[🚀 Live Demo — Hosted on Northflank](https://p01--eventguard-web--yj6px6vgv576.code.run/)**
+
 </div>
 
 ---
