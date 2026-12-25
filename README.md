@@ -16,7 +16,7 @@
 ![Backend verification](https://img.shields.io/badge/Backend_tests-199_passed-16803C?style=flat-square)
 ![Frontend verification](https://img.shields.io/badge/Frontend_tests-16_passed-16803C?style=flat-square)
 ![Browser verification](https://img.shields.io/badge/Docker_Lab-49_cases-7C3AED?style=flat-square)
-![Deployment](https://img.shields.io/badge/Deployment-Local_Docker-0284C7?style=flat-square)
+![Deployment](https://img.shields.io/badge/Deployment-Docker%20%7C%20Northflank-0284C7?style=flat-square)
 
 [Overview](#-overview) · [Architecture](#-system-architecture) · [Capabilities](#-core-capabilities) · [Dashboard](#-operational-dashboard) · [Quick start](#-quick-start) · [Evidence](#-experimental-validation) · [Documentation](#-documentation)
 
