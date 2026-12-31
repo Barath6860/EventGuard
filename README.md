@@ -1,6 +1,6 @@
 <div align="center">
 
-# <img src="frontend/public/eventguard.svg" width="36" height="36" align="absmiddle" alt=""> EventGuard
+# <img src="frontend/public/eventguard.svg" width="40" height="40" align="top" alt=""> EventGuard
 
 ### EventGuard — A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection
 
