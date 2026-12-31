@@ -440,3 +440,7 @@ Independent workload evaluation, sustained multi-worker benchmarks, multiple liv
 Developed as an AI-assisted engineering project with documented implementation, experimental verification and reproducible local infrastructure.
 
 </div>
+
+---
+
+<p align="center">© 2026 Barath Raj S P · Creator of EventGuard</p>
