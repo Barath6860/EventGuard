@@ -28,7 +28,7 @@ const sql = statement => compose("exec", "-T", "postgres", "psql", "-U", "eventg
 const endpoint = path => new URL("/api" + path, base).href;
 assert.equal(sql("SELECT current_database()"), "eventguard_docker");
 assert.equal(await (await fetch(new URL("/frontend-health", base))).text(), "ok");
-assert.equal(sql("SELECT version_num FROM alembic_version"), "0007_manual_retry");
+assert.equal(sql("SELECT version_num FROM alembic_version"), "0010_worker_health");
 mkdirSync(output, { recursive: true });
 
 function fault(mode, event_key, retry_after) {
