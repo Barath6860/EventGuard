@@ -48,7 +48,7 @@ The central problem is **ambiguous completion**. Suppose an order service commit
 
 ### Failure and recovery paths
 
-![Webhook delivery outcomes. Confirmed deliveries complete, transient failures retry when due while attempts remain, permanent or exhausted failures require review, and expired leases allow recovery.](eventguard-recovery.svg?v=2)
+![Webhook delivery outcomes. Confirmed deliveries complete, transient failures retry when due while attempts remain, permanent or exhausted failures require review, and expired leases allow recovery.](https://raw.githubusercontent.com/Barath6860/EventGuard/9c1868aa039e401a79a883bf1f72a52efb28f631/eventguard-recovery.svg)
 
 ## Core capabilities
 
