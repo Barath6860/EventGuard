@@ -18,7 +18,8 @@
 ![Telemetry](https://img.shields.io/badge/Telemetry-SSE-7C3AED?style=flat-square)
 ![Deployment](https://img.shields.io/badge/Deployment-Northflank-0284C7?style=flat-square)
 
-[Overview](#overview) · [Architecture](#system-architecture) · [Capabilities](#core-capabilities) · [Dashboard](#dashboard-and-testing-lab) · [Security](#security) · [Setup](#quick-start) · [Tests](#verification-and-benchmarks) · [Documentation](#documentation)
+[1. Overview](#overview) · [2. Architecture](#system-architecture) · [3. Capabilities](#core-capabilities) · [4. Dashboard](#dashboard-and-testing-lab) · [5. Security](#security) · [6. Stack](#technology-stack)<br>
+[7. Setup](#quick-start) · [8. API and persistence](#api-and-persistence) · [9. Tests](#verification-and-benchmarks) · [10. Repository](#repository-structure) · [11. Documentation](#documentation)
 
 **[🚀 Live demo on Northflank](https://p01--eventguard-web--yj6px6vgv576.code.run/) · [Benchmark report](BENCHMARKS.md) · [Phase 2 engineering report](docs/phase-2-final-report.md)**
 
@@ -26,13 +27,17 @@
 
 ---
 
-## Overview
+<a name="overview"></a>
+
+## 1. Overview
 
 A payment service can commit an order and lose its acknowledgement, leaving the sender unable to distinguish success from failure. EventGuard persists each authenticated webhook before acknowledging it, then coordinates redelivery with a receiver that can recognise a previously committed payment.
 
 The central problem is **ambiguous completion**. Suppose an order service commits a ₹500 payment just before the connection times out. Abandoning the event risks a missing order if the transaction actually failed. Blindly repeating it risks a second order if the transaction succeeded. EventGuard preserves the payment identity across attempts so the receiver can resolve either outcome transactionally.
 
-## System architecture
+<a name="system-architecture"></a>
+
+## 2. System architecture
 
 ![Signed webhook flow from sender through FastAPI, PostgreSQL and delivery workers to the receiver, with a React monitoring dashboard](docs/delivery-flow.svg)
 
@@ -46,43 +51,59 @@ The central problem is **ambiguous completion**. Suppose an order service commit
 
 **Two acknowledgements matter.** An intake response of HTTP 202 confirms that EventGuard recognises the event. A validated receiver confirmation allows the worker to record delivery. These milestones can be seconds or minutes apart during an outage.
 
-### Failure and recovery paths
+<a name="failure-and-recovery-paths"></a>
+
+### 2.1 Failure and recovery paths
 
 ![Webhook delivery outcomes. Confirmed deliveries complete, transient failures retry when due while attempts remain, permanent or exhausted failures require review, and expired leases allow recovery.](docs/recovery-flow.svg)
 
-## Core capabilities
+<a name="core-capabilities"></a>
 
-### 01 · Transactional idempotency
+## 3. Core capabilities
+
+<a name="01--transactional-idempotency"></a>
+
+### 3.1 Transactional idempotency
 
 The combination of **source and event key** identifies a submission. Repeating the same content returns the existing event ID. Reusing that key for different content produces HTTP 409, preserving the original record for investigation.
 
 The receiver independently enforces uniqueness. If it crashes before commit, both database writes roll back. If the response disappears after commit, a subsequent attempt can recover the original confirmation. This provides **at-least-once delivery semantics with bounded retries**. Preventing duplicate business effects depends on a cooperating receiver.
 
-### 02 · Concurrent dispatch and crash recovery
+<a name="02--concurrent-dispatch-and-crash-recovery"></a>
+
+### 3.2 Concurrent dispatch and crash recovery
 
 Workers acquire eligible rows with PostgreSQL `FOR UPDATE SKIP LOCKED`. A locked row does not block another worker from claiming unrelated work. Short transactions keep database locks out of network calls, while expiring leases allow another worker to recover interrupted deliveries.
 
 An index supports the destination and scheduling predicates. PostgreSQL `LISTEN/NOTIFY` wakes idle workers, and periodic checks recover work after missed notifications. The persisted schedule remains authoritative across restarts. Connection pooling reduces repeated connection establishment.
 
-### 03 · Retry classification and congestion control
+<a name="03--retry-classification-and-congestion-control"></a>
+
+### 3.3 Retry classification and congestion control
 
 Connection failures, timeouts and HTTP 429, 502, 503 and 504 responses qualify for automatic retry by default. The worker evaluates `Retry-After` and applies exponential backoff with up to 25% random jitter. Persisting the next attempt time frees the worker to process another payment.
 
 Six automatic attempts exhaust the normal budget. An eligible failed event can receive up to two manual retries. The [receiver fault experiment](BENCHMARKS.md#receiver-failures) explicitly enabled HTTP 500 retries with `--retry-http-500`. That distinction matters when reproducing the results.
 
-### 04 · Destination-specific circuit breakers
+<a name="04--destination-specific-circuit-breakers"></a>
+
+### 3.4 Destination-specific circuit breakers
 
 Three qualifying failures open a destination's circuit. Workers suspend dispatch to that receiver for 30 seconds while unrelated destinations remain eligible. A single recovery probe then tests availability. A valid confirmation restores normal dispatch, while another qualifying failure restarts the cooldown.
 
 Retry eligibility and circuit health answer different questions. HTTP 429 defers an individual request without incrementing the outage counter. In the [controlled outage comparison](docs/milestone-17d-circuit-breaker.md), the circuit reduced failed attempts from **32 to 3** at the cost of 11.29 additional seconds to completion.
 
-### 05 · Multivariate anomaly detection
+<a name="05--multivariate-anomaly-detection"></a>
+
+### 3.5 Multivariate anomaly detection
 
 An Isolation Forest evaluates delivery volume, error frequency, timeouts, retries and 95th-percentile latency across metric windows. A receiver may still return HTTP 200 while its responses become unusually slow. Operators can inspect that degradation alongside delivery evidence before explicit failures accumulate.
 
 The model produces advisory alerts. Deterministic policies retain control of retries, leases and circuit transitions. Across 384 synthetic evaluation windows, calibrated rules achieved **97.42% F1** and Isolation Forest achieved **94.79% F1**. The [evaluation record](ROADMAP.md) preserves the stronger baseline alongside the model result.
 
-## Dashboard and Testing Lab
+<a name="dashboard-and-testing-lab"></a>
+
+## 4. Dashboard and Testing Lab
 
 | [Delivery overview](https://p01--eventguard-web--yj6px6vgv576.code.run/) | [Testing Lab](https://p01--eventguard-web--yj6px6vgv576.code.run/#lab) |
 | :---: | :---: |
@@ -103,7 +124,9 @@ If streaming fails, each browser waits a random interval before requesting **one
 
 [Live update sequence](docs/sse-payment.svg) · [Testing Lab guide](docs/testing-lab.md) · [Guided demonstrations](docs/interview-demos/00_README.md)
 
-## Security
+<a name="security"></a>
+
+## 5. Security
 
 | Boundary | Enforcement |
 | --- | --- |
@@ -118,7 +141,9 @@ A sender supplies exactly one `X-EventGuard-Timestamp` and one `X-EventGuard-Sig
 
 [Signature specification](docs/milestone-17c-hmac.md) · [Request limits](backend/app/limits.py) · [Security test report](docs/milestone-19-test-report/EventGuard-Test-Report.md)
 
-## Technology stack
+<a name="technology-stack"></a>
+
+## 6. Technology stack
 
 | Layer | Technologies |
 | --- | --- |
@@ -128,7 +153,9 @@ A sender supplies exactly one `X-EventGuard-Timestamp` and one `X-EventGuard-Sig
 | Operator interface | React, Vite, EventSource, Fetch |
 | Verification and deployment | pytest, Node.js test runner, Locust, Docker Compose, Northflank |
 
-## Quick start
+<a name="quick-start"></a>
+
+## 7. Quick start
 
 Install Git, Python and Docker Desktop with Compose. Start Docker Desktop, then run these commands in Windows PowerShell.
 
@@ -152,7 +179,9 @@ Choose an operator password when prompted. Open `http://127.0.0.1:8080` and sign
 
 The current [local web configuration](docs/direct-local-web.md) serves React and the API through FastAPI on one port. The [Northflank deployment](docs/milestone-19-cloud-deployment.md) separates the public interface from private operations. Local benchmarks use four fixed workers. The hosted demonstration uses one.
 
-## API and persistence
+<a name="api-and-persistence"></a>
+
+## 8. API and persistence
 
 The following routes use the local Docker entry point. Signed machine requests and authenticated browser sessions have separate access requirements.
 
@@ -168,11 +197,15 @@ The following routes use the local Docker entry point. Signed machine requests a
 
 PostgreSQL stores queue state and reporting data together. This avoids a separate database-to-broker handoff, but delivery and dashboard queries compete for resources. The [schema migrations](migrations/) and [worker implementation](backend/worker/) show how persistence, scheduling and recovery interact.
 
-## Verification and benchmarks
+<a name="verification-and-benchmarks"></a>
+
+## 9. Verification and benchmarks
 
 **Recorded regression results** · 267 backend tests passed · 30 frontend tests passed · Vite build passed. A separate [browser verification](docs/milestone-19-test-report/EventGuard-Test-Report.md) covered 49 scenarios across 14 Testing Lab groups.
 
-### Dispatch performance
+<a name="dispatch-performance"></a>
+
+### 9.1 Dispatch performance
 
 | Synthetic batch | Original single worker | Four fixed workers | Autoscaling, 1–4 workers |
 | --- | ---: | ---: | ---: |
@@ -181,7 +214,9 @@ PostgreSQL stores queue state and reporting data together. This avoids a separat
 
 Four fixed workers completed both batches sooner and remain the local default. Autoscaling can release idle workers, but starting them adds delay during short bursts. The original single-worker comparison also includes scheduling changes, so it cannot isolate the benefit of worker count alone.
 
-### Load, fault injection and reconciliation
+<a name="load-fault-injection-and-reconciliation"></a>
+
+### 9.2 Load, fault injection and reconciliation
 
 | Local experiment | Recorded outcome |
 | --- | --- |
@@ -192,7 +227,9 @@ Four fixed workers completed both batches sooner and remain the local default. A
 | 50 concurrent submissions with one key | 28 immediate acknowledgements and 22 initial HTTP 503 responses. After retries, one event, one attempt, one receipt and one order remained. |
 | 30-minute endurance run with fresh connections | 8,970 calls, zero reported failures and 187.97 ms P95 latency. The connection-reuse run recorded seven failures. |
 
-### Capacity limits and interpretation
+<a name="capacity-limits-and-interpretation"></a>
+
+### 9.3 Capacity limits and interpretation
 
 - **Admission pressure.** A faster 500-user run received 3,579 HTTP 503 responses across 5,109 calls. Reconciliation required the sender to retry rejected submissions with their original keys.
 - **Concurrency precision.** The 50 HTTPX calls started across 93.076 ms. The experiment demonstrates concurrent deduplication. Exact same-millisecond arrival remains unverified.
@@ -201,7 +238,9 @@ Four fixed workers completed both batches sooner and remain the local default. A
 
 These measurements describe controlled local workloads. They establish neither production capacity nor a hosted service-level guarantee. [BENCHMARKS.md](BENCHMARKS.md) includes the workload profiles, incomplete runs and reconciliation methodology.
 
-## Repository structure
+<a name="repository-structure"></a>
+
+## 10. Repository structure
 
 | Directory | Contents |
 | --- | --- |
@@ -211,7 +250,9 @@ These measurements describe controlled local workloads. They establish neither p
 | [tests](tests/) · [scripts](scripts/) | Regression suites, setup utilities, load generators and fault injection |
 | [docker](docker/) · [Compose configuration](compose.yaml) | Container builds and local service topology |
 
-## Documentation
+<a name="documentation"></a>
+
+## 11. Documentation
 
 | Topic | Guides and supporting evidence |
 | --- | --- |
