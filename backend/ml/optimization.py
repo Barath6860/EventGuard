@@ -9,7 +9,7 @@ import numpy as np
 from sklearn.ensemble import IsolationForest
 
 from backend.ml.anomaly_model import (
-    AnomalyModel, MODEL_PARAMETERS, choose_threshold, classification_metrics, load_split, transform_features,
+    AnomalyModel, MODEL_PARAMETERS, ORIGINAL_THRESHOLD, choose_threshold, classification_metrics, load_split, transform_features,
 )
 from backend.ml.evaluate import BASELINE_FEATURES, baseline_predictions, choose_baseline, report_method
 from backend.ml.optimized_model import (
@@ -22,7 +22,6 @@ MODEL_SEEDS = (42, 101, 211)
 TREE_LAYOUTS = ((64, 128, 1.0), (128, 256, 1.0), (128, 128, 0.8), (192, 256, 0.8))
 TRANSFORMS = ("identity", "log_latency")
 ORIGINAL_VERSION = "if-3eed57f24e1005ca"
-ORIGINAL_THRESHOLD = -0.03911712719232241
 ORIGINAL_BASELINE = (300, 0.30, 0.30)
 FRESH_BASELINE_CANDIDATES = (
     (250, 300, 350, 500, 650, 800, 1000, 1500, 2500),
