@@ -79,6 +79,8 @@ def is_local_client(request: Request) -> bool:
 
     if not in_container() or request.url.hostname not in ("localhost", "127.0.0.1", "::1"):
         return False
+    if request.scope.get("eventguard.local_bridge") is True:
+        return True
     supplied = request.headers.get("X-EventGuard-Local-Proxy")
     secret_path = os.getenv("EVENTGUARD_PROXY_TOKEN_FILE")
     if not supplied or not secret_path:
@@ -144,7 +146,10 @@ def read_session(request: Request, now: int) -> tuple[LocalAccount, int, int]:
     token = request.cookies.get(session_cookie_name())
     if not token:
         raise unauthorized()
-    account = load_account()
+    return verify_session(token, now, load_account())
+
+
+def verify_session(token: str, now: int, account: LocalAccount) -> tuple[LocalAccount, int, int]:
     try:
         # Use the same server clock to enforce both limits for all auth routes.
         claims = jwt.decode(

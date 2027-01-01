@@ -11,10 +11,13 @@ from backend.app.auth import require_dashboard_session, require_local
 from backend.app.database import get_session
 from backend.app.models import AnomalyAlert, AnomalyScore, DeliveryAttempt, DestinationCircuit, Event, MetricWindow
 from backend.app.monitoring_schemas import (
-    AlertView, CircuitView, DashboardSummary, EventDetail, EventStatus, EventSummary, MetricWindowView, Page, WindowScore,
+    AlertView, CircuitView, DashboardSummary, EventDetail, EventStatus, EventSummary, MetricWindowView, Page,
+    WindowScore, WorkerHealth,
 )
+from backend.app.runtime import in_cloud
 from backend.ml.metrics import FEATURE_COLUMNS, MIN_ATTEMPTS
 from backend.worker.circuit import circuit_policy, permits_claim
+from backend.worker.heartbeat import worker_counts
 from backend.worker.queue import eligible_events
 
 
@@ -26,14 +29,25 @@ Filter = Annotated[str | None, Query(min_length=1, max_length=128, pattern=r"^[^
 NOT_FOUND = {404: {"description": "Event ID was not found."}}
 
 
-@router.get("/dashboard/summary")
+@router.get("/dashboard/summary", response_model_exclude_none=True)
 def dashboard_summary(session: DatabaseSession) -> DashboardSummary:
     statuses = get_args(EventStatus)
     active_alerts = select(func.count()).select_from(AnomalyAlert).where(AnomalyAlert.active).scalar_subquery()
     counts = [func.count().filter(Event.status == status) for status in statuses]
     row = session.execute(select(*counts, active_alerts).select_from(Event)).one()
     totals = dict(zip(statuses, row[:-1], strict=True))
-    return DashboardSummary(totals=totals, total_events=sum(totals.values()), active_alerts=row[-1])
+    summary = DashboardSummary(totals=totals, total_events=sum(totals.values()), active_alerts=row[-1])
+    if not in_cloud() and not session.info.get("recruiter"):
+        active, expected = worker_counts(session)
+        warnings = []
+        if not active:
+            warnings.append("No recent worker heartbeat. Check the worker service.")
+        elif active < expected:
+            warnings.append(f"Only {active} of {expected} workers have checked in recently.")
+        if totals["FAILED"]:
+            warnings.append(f'Failed deliveries to review in Events: {totals["FAILED"]}.')
+        summary.workers = WorkerHealth(active=active, expected=expected, warnings=warnings)
+    return summary
 
 
 def circuit_view(session: Session, circuit: DestinationCircuit, now: datetime) -> CircuitView:

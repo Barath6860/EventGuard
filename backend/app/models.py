@@ -37,6 +37,8 @@ class Event(Base):
         Index("ix_events_status_next_attempt_at", "status", "next_attempt_at"),
         Index("ix_events_status_lease_until", "status", "lease_until"),
         Index("ix_events_destination_status_next", "destination_id", "status", "next_attempt_at"),
+        Index("ix_events_due_order", "destination_id", "next_attempt_at", "created_at", "id",
+              postgresql_where=text("next_attempt_at IS NOT NULL")),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
@@ -134,3 +136,12 @@ class AnomalyAlert(Base):
     active: Mapped[bool] = mapped_column(Boolean)
     first_detected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class WorkerHeartbeat(Base):
+    __tablename__ = "worker_heartbeats"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    group_id: Mapped[UUID] = mapped_column(Uuid)
+    expected: Mapped[int] = mapped_column(Integer)
+    seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

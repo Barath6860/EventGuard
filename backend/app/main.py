@@ -5,6 +5,8 @@ from pydantic import BaseModel
 
 from backend.app.auth import router as auth_router
 from backend.app.events import router as events_router
+from backend.app.limits import AdmissionLimits
+from backend.app.live import router as live_router
 from backend.app.manual_retry import router as retry_router
 from backend.app.runtime import in_cloud
 from backend.app.monitoring import router as monitoring_router
@@ -22,7 +24,14 @@ app = FastAPI(
         "bounded recovery, and delivery anomaly monitoring."
     ),
 )
+if not in_cloud():
+    app.add_middleware(AdmissionLimits)
 app.include_router(auth_router)
+app.state.account_read = None
+app.state.live_feeds = {}
+app.state.overview_reads = {}
+app.state.overview_cache = {}
+app.include_router(live_router)
 app.include_router(events_router)
 app.include_router(monitoring_router)
 app.include_router(retry_router)

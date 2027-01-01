@@ -21,7 +21,14 @@ class Page(BaseModel, Generic[T]):
     has_more: bool
 
 
+class WorkerHealth(BaseModel):
+    active: int
+    expected: int
+    warnings: list[str]
+
+
 class DashboardSummary(BaseModel):
+    workers: WorkerHealth | None = None
     totals: dict[EventStatus, int]
     total_events: int
     active_alerts: int
