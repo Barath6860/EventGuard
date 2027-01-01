@@ -43,11 +43,11 @@ The central problem is **ambiguous completion**. Suppose an order service commit
 
 | Stage | Responsibility | Durable evidence |
 | --- | --- | --- |
-| 01 · Ingress | FastAPI authenticates the raw request, validates its schema and checks source-scoped uniqueness. | Event identity and payload fingerprint |
-| 02 · Scheduling | PostgreSQL identifies eligible work by destination, due time and lease ownership. | Status, retry schedule and lease expiry |
-| 03 · Dispatch | A worker commits its claim before making the outbound HTTPX request. | Attempt history and delivery outcome |
-| 04 · Reconciliation | The receiver commits the idempotency receipt and order in one transaction. | A receipt associated with the original order |
-| 05 · Observation | FastAPI publishes dashboard snapshots to React through Server-Sent Events (SSE). | Delivery metrics, circuit transitions and alerts |
+| Ingress | FastAPI authenticates the raw request, validates its schema and checks source-scoped uniqueness. | Event identity and payload fingerprint |
+| Scheduling | PostgreSQL identifies eligible work by destination, due time and lease ownership. | Status, retry schedule and lease expiry |
+| Dispatch | A worker commits its claim before making the outbound HTTPX request. | Attempt history and delivery outcome |
+| Reconciliation | The receiver commits the idempotency receipt and order in one transaction. | A receipt associated with the original order |
+| Observation | FastAPI publishes dashboard snapshots to React through Server-Sent Events (SSE). | Delivery metrics, circuit transitions and alerts |
 
 **Two acknowledgements matter.** An intake response of HTTP 202 confirms that EventGuard recognises the event. A validated receiver confirmation allows the worker to record delivery. These milestones can be seconds or minutes apart during an outage.
 
