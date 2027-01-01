@@ -59,10 +59,11 @@ def test_httpx_errors_are_classified(exception, error_type, retryable, monkeypat
 
 @pytest.mark.parametrize("arguments", [[], ["--retry-http-500"]])
 def test_worker_flag_controls_http_500(arguments, monkeypatch):
-    monkeypatch.setattr(sys, "argv", ["worker", *arguments])
+    monkeypatch.setattr(worker.QueueWakeup, "listen", lambda self: None)
+    monkeypatch.setattr(sys, "argv", ["worker", "--workers", "1", *arguments])
     observed = []
 
-    def stop_after_reading_policy(engine, port, retryable_http_statuses, delivery_session):
+    def stop_after_reading_policy(engine, port, retryable_http_statuses, delivery_session, check_recovery):
         observed.append(is_retryable("http_error", 500, retryable_http_statuses))
         raise KeyboardInterrupt
 

@@ -111,10 +111,11 @@ def test_worker_checks_metrics_between_deliveries(monkeypatch):
             raise KeyboardInterrupt
         return True
 
+    monkeypatch.setattr(worker.QueueWakeup, "listen", lambda self: None)
     monkeypatch.setattr(worker.time, "monotonic", lambda: next(ticks))
     monkeypatch.setattr(worker, "run_once", run_once)
     monkeypatch.setattr(worker, "aggregate_closed_windows", lambda engine: calls.append("metrics"))
-    monkeypatch.setattr("sys.argv", ["worker", "--database", "eventguard_test"])
+    monkeypatch.setattr("sys.argv", ["worker", "--database", "eventguard_test", "--workers", "1"])
     monkeypatch.setattr(worker, "load_anomaly_model", lambda: None)
     assert worker.main() == 0
     assert calls == ["delivery", "delivery", "metrics", "delivery"]

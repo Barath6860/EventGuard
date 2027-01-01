@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from backend.ml import optimization
-from backend.ml.anomaly_model import fit_model, transform_features
+from backend.ml.anomaly_model import ORIGINAL_THRESHOLD, baseline_version, fit_model, transform_features
 from backend.ml.metrics import FEATURE_COLUMNS
 from backend.ml.optimized_model import load_optimization_split, read_selection
 from backend.worker.worker import load_anomaly_model
@@ -69,3 +69,12 @@ def test_worker_loads_reproducible_frozen_model_and_preserves_original():
     original = fit_model()
     assert original.version == "if-3eed57f24e1005ca"
     assert original.threshold == pytest.approx(-0.03911712719232241)
+
+
+def test_baseline_version_tolerates_only_tiny_threshold_drift():
+    config = {"dataset_seed": 42, "threshold": ORIGINAL_THRESHOLD}
+    drift = {**config, "threshold": -0.0391171271923223}
+    assert baseline_version(drift) == baseline_version(config)
+    assert drift["threshold"] != ORIGINAL_THRESHOLD
+    assert baseline_version(dict(config, threshold=ORIGINAL_THRESHOLD + 1e-12)) != baseline_version(config)
+    assert baseline_version(dict(config, dataset_seed=43)) != baseline_version(config)
