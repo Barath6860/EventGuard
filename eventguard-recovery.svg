@@ -1,11 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 510" width="1000" height="510" font-family="Arial, sans-serif">
 <title>Webhook delivery and recovery</title>
+<style>
+@keyframes flow {to {stroke-dashoffset:-44}}
+@keyframes pulse {0%,32%,100% {opacity:0} 10% {opacity:.88} 19% {opacity:.38}}
+@keyframes sweep {to {stroke-dashoffset:-1000}}
+.track {animation:flow 1s linear infinite}
+.highlight {opacity:0;animation:pulse 4s ease-in-out infinite}
+.edge {animation:sweep 5s linear infinite}
+@media (prefers-reduced-motion:reduce) {
+.track,.highlight,.edge {animation:none}
+.motion {display:none}
+}
+</style>
 <defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1" fill="#1b3046"/></pattern></defs>
 <rect width="1000" height="510" rx="18" fill="#0b1524"/>
 <rect width="1000" height="510" rx="18" fill="url(#dots)"/>
 <path d="M295 115H365" stroke="#73caff" stroke-width="2.3" stroke-linejoin="round" fill="none" /><path transform="translate(369 115) rotate(0)" d="M0 0L-10 -5V5Z" fill="#73caff"/>
 <path d="M630 115H700" stroke="#73caff" stroke-width="2.3" stroke-linejoin="round" fill="none" /><path transform="translate(704 115) rotate(0)" d="M0 0L-10 -5V5Z" fill="#73caff"/>
-<path d="M835 74V32H500V68" stroke="#bfabff" stroke-width="2.3" stroke-linejoin="round" fill="none" stroke-dasharray="6 5"/><path transform="translate(500 73) rotate(90)" d="M0 0L-10 -5V5Z" fill="#bfabff"/>
+<path d="M835 74V32H500V68" stroke="#bfabff" stroke-width="2.3" stroke-linejoin="round" fill="none" class="track" stroke-dasharray="6 5"/><path transform="translate(500 73) rotate(90)" d="M0 0L-10 -5V5Z" fill="#bfabff"/>
 <text x="667" y="23" font-size="16" font-weight="400" text-anchor="middle" fill="#bfabff">Worker exits · lease expires</text>
 <path d="M835 156V196H165V239" stroke="#5be6bd" stroke-width="2.3" stroke-linejoin="round" fill="none" /><path transform="translate(165 244) rotate(90)" d="M0 0L-10 -5V5Z" fill="#5be6bd"/>
 <path d="M500 196V239" stroke="#ffcb70" stroke-width="2.3" stroke-linejoin="round" fill="none" /><path transform="translate(500 244) rotate(90)" d="M0 0L-10 -5V5Z" fill="#ffcb70"/>
@@ -13,9 +25,39 @@
 <path d="M835 326V389" stroke="#ff8b9d" stroke-width="2.3" stroke-linejoin="round" fill="none" /><path transform="translate(835 394) rotate(90)" d="M0 0L-10 -5V5Z" fill="#ff8b9d"/>
 <path d="M500 326V389" stroke="#ffcb70" stroke-width="2.3" stroke-linejoin="round" fill="none" /><path transform="translate(500 394) rotate(90)" d="M0 0L-10 -5V5Z" fill="#ffcb70"/>
 <path d="M630 285H667V435H700" stroke="#ff8b9d" stroke-width="2.3" stroke-linejoin="round" fill="none" /><path transform="translate(704 435) rotate(0)" d="M0 0L-10 -5V5Z" fill="#ff8b9d"/>
-<path d="M370 435H17V51H443V69" stroke="#ffcb70" stroke-width="2.3" stroke-linejoin="round" fill="none" stroke-dasharray="6 5"/><path transform="translate(443 73) rotate(90)" d="M0 0L-10 -5V5Z" fill="#ffcb70"/>
+<path d="M370 435H17V51H443V69" stroke="#ffcb70" stroke-width="2.3" stroke-linejoin="round" fill="none" class="track" stroke-dasharray="6 5"/><path transform="translate(443 73) rotate(90)" d="M0 0L-10 -5V5Z" fill="#ffcb70"/>
 <text x="185" y="42" font-size="16" font-weight="400" text-anchor="middle" fill="#ffcb70">When due · reclaim work</text>
-<rect x="63" y="202" width="204" height="28" rx="14" fill="#0b1524"/>
+<g class="motion" fill="#73caff">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="1s" begin="-1s" repeatCount="indefinite" path="M295 115H365"/>
+</g><g class="motion" fill="#73caff">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="1s" begin="-0.55s" repeatCount="indefinite" path="M630 115H700"/>
+</g><g class="motion" fill="#bfabff">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="3s" begin="-2.2s" repeatCount="indefinite" path="M835 74V32H500V68"/>
+</g><g class="motion" fill="#5be6bd">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M835 156V196H165V239"/>
+</g><g class="motion" fill="#ffcb70">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="1s" begin="-0.35s" repeatCount="indefinite" path="M500 196V239"/>
+</g><g class="motion" fill="#ff8b9d">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="1s" begin="-0.8s" repeatCount="indefinite" path="M835 156V239"/>
+</g><g class="motion" fill="#ff8b9d">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="1s" begin="-0.25s" repeatCount="indefinite" path="M835 326V389"/>
+</g><g class="motion" fill="#ffcb70">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="1s" begin="-0.86s" repeatCount="indefinite" path="M500 326V389"/>
+</g><g class="motion" fill="#ff8b9d">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="2s" begin="-1.3s" repeatCount="indefinite" path="M630 285H667V435H700"/>
+</g><g class="motion" fill="#ffcb70">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="6s" begin="-4s" repeatCount="indefinite" path="M370 435H17V51H443V69"/>
+</g><rect x="63" y="202" width="204" height="28" rx="14" fill="#0b1524"/>
 <text x="165" y="222" font-size="17" font-weight="400" text-anchor="middle" fill="#5be6bd">Valid confirmation</text>
 <rect x="398" y="202" width="204" height="28" rx="14" fill="#0b1524"/>
 <text x="500" y="222" font-size="17" font-weight="400" text-anchor="middle" fill="#ffcb70">Transient failure</text>
@@ -23,28 +65,28 @@
 <text x="835" y="222" font-size="17" font-weight="400" text-anchor="middle" fill="#ff8b9d">Permanent rejection</text>
 <text x="530" y="365" font-size="17" font-weight="400" text-anchor="middle" fill="#ffcb70">Yes</text>
 <text x="690" y="365" font-size="17" font-weight="400" text-anchor="middle" fill="#ff8b9d">No</text>
-<rect x="35" y="74" width="260" height="82" rx="13" fill="#101f33" stroke="#73caff" stroke-width="1.8"/>
+<rect x="35" y="74" width="260" height="82" rx="13" fill="#101f33" stroke="#73caff" stroke-width="1.8"/><g stroke="#73caff" fill="none"><g class="highlight" style="animation-delay:-4s"><rect x="35" y="74" width="260" height="82" rx="13" stroke-width="7" opacity=".20"/><rect x="35" y="74" width="260" height="82" rx="13" stroke-width="2.6" fill="#73caff" fill-opacity=".11"/></g><rect x="35" y="74" width="260" height="82" rx="13" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-4s"/></g>
 <text x="165" y="111" font-size="20" font-weight="700" text-anchor="middle" fill="#73caff">Persist event</text>
 <text x="165" y="137" font-size="16" font-weight="400" text-anchor="middle" fill="#e0eaf6">Authenticated webhook</text>
-<rect x="370" y="74" width="260" height="82" rx="13" fill="#101f33" stroke="#73caff" stroke-width="1.8"/>
+<rect x="370" y="74" width="260" height="82" rx="13" fill="#101f33" stroke="#73caff" stroke-width="1.8"/><g stroke="#73caff" fill="none"><g class="highlight" style="animation-delay:-3.5s"><rect x="370" y="74" width="260" height="82" rx="13" stroke-width="7" opacity=".20"/><rect x="370" y="74" width="260" height="82" rx="13" stroke-width="2.6" fill="#73caff" fill-opacity=".11"/></g><rect x="370" y="74" width="260" height="82" rx="13" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-3.5s"/></g>
 <text x="500" y="111" font-size="20" font-weight="700" text-anchor="middle" fill="#73caff">Claim eligible work</text>
 <text x="500" y="137" font-size="16" font-weight="400" text-anchor="middle" fill="#e0eaf6">Acquire a delivery lease</text>
-<rect x="705" y="74" width="260" height="82" rx="13" fill="#101f33" stroke="#73caff" stroke-width="1.8"/>
+<rect x="705" y="74" width="260" height="82" rx="13" fill="#101f33" stroke="#73caff" stroke-width="1.8"/><g stroke="#73caff" fill="none"><g class="highlight" style="animation-delay:-3s"><rect x="705" y="74" width="260" height="82" rx="13" stroke-width="7" opacity=".20"/><rect x="705" y="74" width="260" height="82" rx="13" stroke-width="2.6" fill="#73caff" fill-opacity=".11"/></g><rect x="705" y="74" width="260" height="82" rx="13" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-3s"/></g>
 <text x="835" y="111" font-size="20" font-weight="700" text-anchor="middle" fill="#73caff">Send webhook</text>
 <text x="835" y="137" font-size="16" font-weight="400" text-anchor="middle" fill="#e0eaf6">Evaluate the outcome</text>
-<rect x="35" y="244" width="260" height="82" rx="13" fill="#101f33" stroke="#5be6bd" stroke-width="1.8"/>
+<rect x="35" y="244" width="260" height="82" rx="13" fill="#101f33" stroke="#5be6bd" stroke-width="1.8"/><g stroke="#5be6bd" fill="none"><g class="highlight" style="animation-delay:-0.3999999999999999s"><rect x="35" y="244" width="260" height="82" rx="13" stroke-width="7" opacity=".20"/><rect x="35" y="244" width="260" height="82" rx="13" stroke-width="2.6" fill="#5be6bd" fill-opacity=".11"/></g><rect x="35" y="244" width="260" height="82" rx="13" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-0.3999999999999999s"/></g>
 <text x="165" y="281" font-size="20" font-weight="700" text-anchor="middle" fill="#5be6bd">Record delivery</text>
 <text x="165" y="307" font-size="16" font-weight="400" text-anchor="middle" fill="#e0eaf6">Confirmation received</text>
-<rect x="370" y="244" width="260" height="82" rx="13" fill="#101f33" stroke="#ffcb70" stroke-width="1.8"/>
+<rect x="370" y="244" width="260" height="82" rx="13" fill="#101f33" stroke="#ffcb70" stroke-width="1.8"/><g stroke="#ffcb70" fill="none"><g class="highlight" style="animation-delay:-2.25s"><rect x="370" y="244" width="260" height="82" rx="13" stroke-width="7" opacity=".20"/><rect x="370" y="244" width="260" height="82" rx="13" stroke-width="2.6" fill="#ffcb70" fill-opacity=".11"/></g><rect x="370" y="244" width="260" height="82" rx="13" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-2.25s"/></g>
 <text x="500" y="281" font-size="20" font-weight="700" text-anchor="middle" fill="#ffcb70">Retry budget</text>
 <text x="500" y="307" font-size="16" font-weight="400" text-anchor="middle" fill="#e0eaf6">Attempts remaining?</text>
-<rect x="705" y="244" width="260" height="82" rx="13" fill="#101f33" stroke="#ff8b9d" stroke-width="1.8"/>
+<rect x="705" y="244" width="260" height="82" rx="13" fill="#101f33" stroke="#ff8b9d" stroke-width="1.8"/><g stroke="#ff8b9d" fill="none"><g class="highlight" style="animation-delay:-2.25s"><rect x="705" y="244" width="260" height="82" rx="13" stroke-width="7" opacity=".20"/><rect x="705" y="244" width="260" height="82" rx="13" stroke-width="2.6" fill="#ff8b9d" fill-opacity=".11"/></g><rect x="705" y="244" width="260" height="82" rx="13" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-2.25s"/></g>
 <text x="835" y="281" font-size="20" font-weight="700" text-anchor="middle" fill="#ff8b9d">Stop automatic retries</text>
 <text x="835" y="307" font-size="16" font-weight="400" text-anchor="middle" fill="#e0eaf6">Non-retryable response</text>
-<rect x="370" y="394" width="260" height="82" rx="13" fill="#101f33" stroke="#ffcb70" stroke-width="1.8"/>
+<rect x="370" y="394" width="260" height="82" rx="13" fill="#101f33" stroke="#ffcb70" stroke-width="1.8"/><g stroke="#ffcb70" fill="none"><g class="highlight" style="animation-delay:-1.5s"><rect x="370" y="394" width="260" height="82" rx="13" stroke-width="7" opacity=".20"/><rect x="370" y="394" width="260" height="82" rx="13" stroke-width="2.6" fill="#ffcb70" fill-opacity=".11"/></g><rect x="370" y="394" width="260" height="82" rx="13" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-1.5s"/></g>
 <text x="500" y="431" font-size="20" font-weight="700" text-anchor="middle" fill="#ffcb70">Schedule retry</text>
 <text x="500" y="457" font-size="16" font-weight="400" text-anchor="middle" fill="#e0eaf6">Persist next attempt time</text>
-<rect x="705" y="394" width="260" height="82" rx="13" fill="#101f33" stroke="#ff8b9d" stroke-width="1.8"/>
+<rect x="705" y="394" width="260" height="82" rx="13" fill="#101f33" stroke="#ff8b9d" stroke-width="1.8"/><g stroke="#ff8b9d" fill="none"><g class="highlight" style="animation-delay:-1s"><rect x="705" y="394" width="260" height="82" rx="13" stroke-width="7" opacity=".20"/><rect x="705" y="394" width="260" height="82" rx="13" stroke-width="2.6" fill="#ff8b9d" fill-opacity=".11"/></g><rect x="705" y="394" width="260" height="82" rx="13" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-1s"/></g>
 <text x="835" y="431" font-size="20" font-weight="700" text-anchor="middle" fill="#ff8b9d">Mark as failed</text>
 <text x="835" y="457" font-size="16" font-weight="400" text-anchor="middle" fill="#e0eaf6">Requires operator review</text>
 </svg>

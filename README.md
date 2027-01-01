@@ -84,6 +84,11 @@ The model produces advisory alerts. Deterministic policies retain control of ret
 
 ## Dashboard and Testing Lab
 
+| [Delivery overview](https://p01--eventguard-web--yj6px6vgv576.code.run/) | [Testing Lab](https://p01--eventguard-web--yj6px6vgv576.code.run/#lab) |
+| :---: | :---: |
+| [![EventGuard dashboard showing delivery latency, event distribution and circuit state](docs/eventguard-overview.jpg)](docs/eventguard-overview.jpg) | [![Normal payment replay showing one delivery, one order and one receipt](docs/eventguard-lab-result.jpg)](docs/eventguard-lab-result.jpg) |
+| Delivery health and anomaly trends | Archived synthetic payment replay |
+
 | View | Investigation |
 | --- | --- |
 | Overview | Compare pending work, recent deliveries, active alerts and worker health. |
