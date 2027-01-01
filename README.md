@@ -34,7 +34,7 @@ The central problem is **ambiguous completion**. Suppose an order service commit
 
 ## System architecture
 
-![Signed webhook flow from sender through FastAPI, PostgreSQL and delivery workers to the receiver, with a React monitoring dashboard](docs/delivery-overview.svg)
+![Signed webhook flow from sender through FastAPI, PostgreSQL and delivery workers to the receiver, with a React monitoring dashboard](docs/delivery-overview.svg?v=2)
 
 | Stage | Responsibility | Durable evidence |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ The central problem is **ambiguous completion**. Suppose an order service commit
 
 ### Failure and recovery paths
 
-![Webhook delivery outcomes. Confirmed deliveries complete, transient failures retry when due while attempts remain, permanent or exhausted failures require review, and expired leases allow recovery.](eventguard-recovery.svg)
+![Webhook delivery outcomes. Confirmed deliveries complete, transient failures retry when due while attempts remain, permanent or exhausted failures require review, and expired leases allow recovery.](eventguard-recovery.svg?v=2)
 
 ## Core capabilities
 
