@@ -1,0 +1,281 @@
+{
+  "application": "2154bd5",
+  "repeat": [
+    {
+      "connected": 2500
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.366
+    },
+    {
+      "connected": 5000
+    },
+    {
+      "connected": 7500
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.805
+    },
+    {
+      "connected": 10000
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.242
+    },
+    {
+      "connected": 12500
+    },
+    {
+      "connected": 15000
+    },
+    {
+      "viewers": 15000,
+      "connect_s": 121.539,
+      "first_over_4s": 257,
+      "slowest_first_s": 5.326
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.644
+    },
+    {
+      "accepted": 1
+    },
+    {
+      "accepted": 100
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.782
+    },
+    {
+      "accepted": 500
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 2.353
+    },
+    {
+      "accepted": 1000
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.615
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 2.289
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.354
+    },
+    {
+      "accepted": 2500
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.344
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.28
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.241
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.499
+    },
+    {
+      "accepted": 5000
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 2.995
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.903
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.798
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.975
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.504
+    },
+    {
+      "accepted": 7500
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.886
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.957
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.854
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.935
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.961
+    },
+    {
+      "accepted": 10000
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.454
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.324
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.804
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 2.193
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.584
+    },
+    {
+      "accepted": 12500
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.63
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 2.043
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 2.297
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 2.248
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.437
+    },
+    {
+      "accepted": 15000
+    },
+    {
+      "accepted": 15000,
+      "intake_s": 905.789,
+      "p95_response_ms": 1110.82
+    },
+    {
+      "delivered": 14988,
+      "seconds": 906.02
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.618
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 3.72
+    },
+    {
+      "delivered": 15000,
+      "orders": 15000,
+      "receipts": 15000,
+      "attempts": 15000,
+      "total_orders": 15000,
+      "total_receipts": 15000,
+      "elapsed_s": 908.146,
+      "deliveries_per_s": 16.52,
+      "final_updates": 15000,
+      "gap_over_20s": 258,
+      "max_gap_s": 25.201,
+      "last_viewer_s": 925.146
+    }
+  ],
+  "audit": {
+    "expected": 15000,
+    "confirmed": 15000,
+    "distinct_ids": 15000,
+    "receipts": 15000,
+    "delivered": 15000,
+    "attempts": 15000
+  },
+  "browser_and_recovery": [
+    "{\"accepted\": 1}",
+    "{\"accepted\": 1}",
+    "{\"accepted\": 100}",
+    "{\"accepted\": 100}",
+    "503 responses with Retry-After: 3",
+    "200 valid submissions, 100 stored, conflict 409, unsigned 401",
+    "Polling 5.77",
+    "Live 7.51",
+    "Receiver committed once before forced worker exit",
+    "Polling 27.34",
+    "Live 29.68",
+    "document loads, fallback summaries, stream requests, page errors: 1 2 3 0",
+    "100 delivered in browser and DB, 101 attempts, 100 matched orders and receipts"
+  ],
+  "simultaneous": [
+    "{\"accepted\": 1}",
+    "{\"accepted\": 100}",
+    "All five HTTP 200: 21 of 258",
+    "Read codes Counter({'503': 1037, '200': 253})",
+    "Burst duration 12.023",
+    "Webhook p95 ms 3404.29",
+    "After burst (100, 100, 100, 100, 0)",
+    "Single follow-up overview passed"
+  ],
+  "spread_30s": [
+    "{\"accepted\": 1}",
+    "{\"accepted\": 100}",
+    "All five HTTP 200: 228 of 258",
+    "Read codes Counter({'200': 1176, '503': 114})",
+    "Burst duration 30.174",
+    "Webhook p95 ms 989.69",
+    "After burst (100, 100, 100, 100, 0)",
+    "Single follow-up overview passed"
+  ],
+  "backend": [
+    "FAILED tests/test_model_optimization.py::test_worker_loads_reproducible_frozen_model_and_preserves_original",
+    "1 failed, 260 passed, 2 warnings in 131.48s (0:02:11)"
+  ],
+  "frontend": [
+    "ℹ tests 27",
+    "ℹ suites 0",
+    "ℹ pass 27",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 899.490077"
+  ],
+  "frontend_build": "passed, matched existing dist",
+  "environment": "Native Linux, local PostgreSQL. Headless Chromium 158 and Playwright 1.62 for one browser test. Separate loads, shared test login. No Docker or hosted tests."
+}

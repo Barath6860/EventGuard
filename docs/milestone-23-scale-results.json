@@ -1,0 +1,646 @@
+{
+  "single_viewer": {
+    "exit_code": 0,
+    "records": [
+      {
+        "viewers": 1,
+        "connect_s": 0.252,
+        "first_over_4s": 0,
+        "slowest_first_s": 0.211
+      },
+      {
+        "accepted": 1
+      },
+      {
+        "accepted": 100
+      },
+      {
+        "accepted": 500
+      },
+      {
+        "accepted": 1000
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.108
+      },
+      {
+        "accepted": 2500
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.266
+      },
+      {
+        "accepted": 5000
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.069
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.292
+      },
+      {
+        "accepted": 7500
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.118
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.409
+      },
+      {
+        "accepted": 10000
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.174
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.065
+      },
+      {
+        "accepted": 12500
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.147
+      },
+      {
+        "accepted": 15000
+      },
+      {
+        "accepted": 15000,
+        "intake_s": 292.172,
+        "p95_response_ms": 383.23
+      },
+      {
+        "delivered": 3972,
+        "seconds": 292.18
+      },
+      {
+        "delivered": 4008,
+        "seconds": 292.94
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.183
+      },
+      {
+        "delivered": 5003,
+        "seconds": 329.72
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.139
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.141
+      },
+      {
+        "delivered": 6001,
+        "seconds": 379.25
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.48
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.228
+      },
+      {
+        "delivered": 7005,
+        "seconds": 445.61
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.103
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.27
+      },
+      {
+        "delivered": 8009,
+        "seconds": 500.92
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.086
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.285
+      },
+      {
+        "delivered": 9002,
+        "seconds": 569.54
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.17
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.208
+      },
+      {
+        "delivered": 10007,
+        "seconds": 613.41
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.31
+      },
+      {
+        "delivered": 11007,
+        "seconds": 649.6
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.242
+      },
+      {
+        "delivered": 12002,
+        "seconds": 675.64
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.032
+      },
+      {
+        "delivered": 13006,
+        "seconds": 705.81
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.036
+      },
+      {
+        "delivered": 14012,
+        "seconds": 734.34
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.049
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.023
+      },
+      {
+        "delivered": 15000,
+        "orders": 15000,
+        "receipts": 15000,
+        "attempts": 15000,
+        "total_orders": 15000,
+        "total_receipts": 15000,
+        "elapsed_s": 765.882,
+        "deliveries_per_s": 19.59,
+        "final_updates": 1,
+        "gap_over_20s": 0,
+        "max_gap_s": 2.301,
+        "last_viewer_s": 765.782
+      }
+    ]
+  },
+  "shared_first_attempt": {
+    "exit_code": 1,
+    "records": [
+      {
+        "connected": 2500
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.085
+      },
+      {
+        "connected": 5000
+      },
+      {
+        "connected": 7500
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.748
+      },
+      {
+        "connected": 10000
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.921
+      },
+      {
+        "connected": 12500
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.869
+      },
+      {
+        "partial": true,
+        "error": "ExceptionGroup",
+        "stored": 0,
+        "delivered": 0,
+        "orders": 0,
+        "receipts": 0
+      }
+    ],
+    "reason": "30-second SSE timeout before submission"
+  },
+  "shared_repeat": {
+    "exit_code": 0,
+    "records": [
+      {
+        "connected": 2500
+      },
+      {
+        "connected": 5000
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.244
+      },
+      {
+        "connected": 7500
+      },
+      {
+        "connected": 10000
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.599
+      },
+      {
+        "connected": 12500
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.161
+      },
+      {
+        "connected": 15000
+      },
+      {
+        "viewers": 15000,
+        "connect_s": 92.11,
+        "first_over_4s": 18,
+        "slowest_first_s": 4.747
+      },
+      {
+        "accepted": 1
+      },
+      {
+        "accepted": 100
+      },
+      {
+        "accepted": 500
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.283
+      },
+      {
+        "accepted": 1000
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 2.169
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.234
+      },
+      {
+        "accepted": 2500
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.424
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.502
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.144
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 2.86
+      },
+      {
+        "accepted": 5000
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 2.214
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.198
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.31
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.401
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.838
+      },
+      {
+        "accepted": 7500
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.969
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 2.12
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.199
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.054
+      },
+      {
+        "accepted": 10000
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.319
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.059
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.698
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 2.664
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.239
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 3.035
+      },
+      {
+        "accepted": 12500
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 0.962
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 2.698
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 2.901
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.409
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.385
+      },
+      {
+        "accepted": 15000
+      },
+      {
+        "accepted": 15000,
+        "intake_s": 829.892,
+        "p95_response_ms": 1007.42
+      },
+      {
+        "delivered": 14962,
+        "seconds": 829.91
+      },
+      {
+        "process": "generator",
+        "peak_delay_s": 1.589
+      },
+      {
+        "delivered": 15000,
+        "orders": 15000,
+        "receipts": 15000,
+        "attempts": 15000,
+        "total_orders": 15000,
+        "total_receipts": 15000,
+        "elapsed_s": 832.323,
+        "deliveries_per_s": 18.02,
+        "final_updates": 15000,
+        "gap_over_20s": 4650,
+        "max_gap_s": 21.723,
+        "last_viewer_s": 841.267
+      }
+    ]
+  },
+  "dashboard_only": {
+    "exit_code": 1,
+    "records": [
+      {
+        "mode": "streams",
+        "users": 15000,
+        "started": 15000,
+        "first": 64,
+        "any": 64,
+        "final": 64,
+        "codes": {
+          "ended_without_snapshot": 14936,
+          "ok": 64
+        },
+        "late": 0,
+        "slow": 62,
+        "elapsed_s": 251.779,
+        "success_p95_ms": 4751,
+        "streams_open": 64
+      },
+      {
+        "mode": "burst",
+        "users": 15000,
+        "started": 15000,
+        "first": 191,
+        "any": 191,
+        "final": 191,
+        "codes": {
+          "503": 14809,
+          "ok": 191
+        },
+        "late": 0,
+        "slow": 191,
+        "elapsed_s": 22.858,
+        "success_p95_ms": 21296,
+        "streams_open": 0
+      },
+      {
+        "mode": "distinct",
+        "users": 15000,
+        "started": 15000,
+        "first": 264,
+        "any": 747,
+        "final": 221,
+        "codes": {
+          "503": 46759,
+          "ok": 768
+        },
+        "late": 119,
+        "slow": 415,
+        "elapsed_s": 61.122,
+        "success_p95_ms": 10573,
+        "streams_open": 0
+      },
+      {
+        "mode": "shared",
+        "users": 15000,
+        "started": 15000,
+        "first": 826,
+        "any": 2712,
+        "final": 230,
+        "codes": {
+          "503": 51580,
+          "ok": 3199
+        },
+        "late": 114,
+        "slow": 128,
+        "elapsed_s": 60.21,
+        "success_p95_ms": 3684,
+        "streams_open": 0
+      },
+      {
+        "partial": true,
+        "error": "RuntimeError",
+        "stored": 0,
+        "delivered": 0,
+        "orders": 0,
+        "receipts": 0
+      }
+    ],
+    "reason": "RuntimeError: Incomplete scenarios: ['streams', 'burst', 'distinct', 'shared']"
+  },
+  "distinct_during_payment_intake": {
+    "exit_code": 1,
+    "records": [
+      {
+        "accepted": 1
+      },
+      {
+        "accepted": 100
+      },
+      {
+        "mode": "distinct",
+        "users": 15000,
+        "started": 15000,
+        "first": 314,
+        "any": 948,
+        "final": 88,
+        "codes": {
+          "503": 51141,
+          "ok": 992
+        },
+        "late": 652,
+        "slow": 190,
+        "elapsed_s": 62.132,
+        "success_p95_ms": 4573,
+        "streams_open": 0
+      },
+      {
+        "accepted": 500
+      },
+      {
+        "accepted": 1000
+      },
+      {
+        "accepted": 2500
+      },
+      {
+        "accepted": 5000
+      },
+      {
+        "accepted": 7500
+      },
+      {
+        "accepted": 10000
+      },
+      {
+        "accepted": 12500
+      },
+      {
+        "accepted": 15000
+      },
+      {
+        "webhooks_accepted": 15000,
+        "p95_ms": 259.45
+      },
+      {
+        "matched": 15000,
+        "orders": 15000,
+        "receipts": 15000,
+        "stored": 15000,
+        "elapsed_s": 607.0
+      },
+      {
+        "partial": true,
+        "error": "RuntimeError",
+        "stored": 15000,
+        "delivered": 15000,
+        "orders": 15000,
+        "receipts": 15000
+      }
+    ],
+    "reason": "RuntimeError: Incomplete scenarios: ['distinct']"
+  },
+  "browser_recovery": {
+    "exit_code": 0,
+    "records": [
+      {
+        "accepted": 1
+      },
+      {
+        "accepted": 1
+      },
+      {
+        "accepted": 100
+      },
+      {
+        "accepted": 100
+      },
+      "503 responses with Retry-After: 3",
+      "200 valid submissions, 100 stored, conflict 409, unsigned 401",
+      "Polling 6.61",
+      "Live 7.03",
+      "Receiver committed once before forced worker exit",
+      "Polling 27.6",
+      "Live 29.71",
+      "document loads, fallback overviews, stream requests, page errors: 1 2 3 0",
+      "100 delivered in browser and DB, 101 attempts, 100 matched orders and receipts",
+      "Browser retry gaps in seconds, then normal polling [5.39, 10.59, 4.29]"
+    ]
+  }
+}

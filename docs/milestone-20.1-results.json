@@ -1,0 +1,146 @@
+[
+  {
+    "events": 1000,
+    "orders": 1000,
+    "receipts": 1000,
+    "attempts": 1000,
+    "mean_wait_ms": 10767.77,
+    "p95_wait_ms": 19883.27775,
+    "workers": 2,
+    "delivered": 1000,
+    "intake_s": 6.83,
+    "elapsed_s": 27.8,
+    "rate": 35.97,
+    "transitions": [
+      "2026-12-30 12:20:33,079 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:20:33,485 INFO EventGuard worker started database=eventguard_test"
+    ]
+  },
+  {
+    "events": 1000,
+    "orders": 1000,
+    "receipts": 1000,
+    "attempts": 1000,
+    "mean_wait_ms": 4345.92,
+    "p95_wait_ms": 7898.108649999999,
+    "workers": 4,
+    "delivered": 1000,
+    "intake_s": 7.04,
+    "elapsed_s": 15.29,
+    "rate": 65.39,
+    "transitions": [
+      "2026-12-30 12:21:07,114 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:07,476 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:07,481 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:07,488 INFO EventGuard worker started database=eventguard_test"
+    ]
+  },
+  {
+    "events": 1000,
+    "orders": 1000,
+    "receipts": 1000,
+    "attempts": 1000,
+    "mean_wait_ms": 2000.24,
+    "p95_wait_ms": 3501.1461,
+    "workers": 6,
+    "delivered": 1000,
+    "intake_s": 7.25,
+    "elapsed_s": 10.92,
+    "rate": 91.61,
+    "transitions": [
+      "2026-12-30 12:21:29,309 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:29,695 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:29,704 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:29,709 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:29,711 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:29,730 INFO EventGuard worker started database=eventguard_test"
+    ]
+  },
+  {
+    "events": 1000,
+    "orders": 1000,
+    "receipts": 1000,
+    "attempts": 1000,
+    "mean_wait_ms": 1216.59,
+    "p95_wait_ms": 2189.5805,
+    "workers": 8,
+    "delivered": 1000,
+    "intake_s": 8.22,
+    "elapsed_s": 10.47,
+    "rate": 95.5,
+    "transitions": [
+      "2026-12-30 12:21:47,326 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:47,827 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:47,833 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:47,840 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:47,859 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:47,883 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:47,895 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:47,898 INFO EventGuard worker started database=eventguard_test"
+    ]
+  },
+  {
+    "events": 5,
+    "orders": 5,
+    "receipts": 5,
+    "attempts": 5,
+    "mean_wait_ms": 6.11,
+    "p95_wait_ms": 7.7568,
+    "workers": "auto",
+    "delivered": 5,
+    "intake_s": 5.09,
+    "elapsed_s": 5.19,
+    "rate": 0.96,
+    "transitions": [
+      "2026-12-30 12:23:20,951 INFO EventGuard worker started database=eventguard_test"
+    ]
+  },
+  {
+    "events": 1000,
+    "orders": 1000,
+    "receipts": 1000,
+    "attempts": 1000,
+    "mean_wait_ms": 6123.65,
+    "p95_wait_ms": 10495.93285,
+    "workers": "auto",
+    "delivered": 1000,
+    "intake_s": 7.13,
+    "elapsed_s": 18.01,
+    "rate": 55.51,
+    "transitions": [
+      "2026-12-30 12:21:40,032 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:44,151 INFO Autoscale 1 -> 2 reason=backlog",
+      "2026-12-30 12:21:44,568 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:45,179 INFO Autoscale 2 -> 3 reason=backlog",
+      "2026-12-30 12:21:45,540 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:21:46,180 INFO Autoscale 3 -> 4 reason=backlog",
+      "2026-12-30 12:21:46,627 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:22:28,964 INFO Autoscale 4 -> 1 reason=quiet",
+      "2026-12-30 12:22:30,981 INFO Retired worker. Processes remaining=3",
+      "2026-12-30 12:22:30,981 INFO Retired worker. Processes remaining=2",
+      "2026-12-30 12:22:30,981 INFO Retired worker. Processes remaining=1"
+    ]
+  },
+  {
+    "events": 5000,
+    "orders": 5000,
+    "receipts": 5000,
+    "attempts": 5000,
+    "mean_wait_ms": 22806.76,
+    "p95_wait_ms": 40958.45285,
+    "workers": "auto",
+    "delivered": 5000,
+    "intake_s": 33.46,
+    "elapsed_s": 76.48,
+    "rate": 65.38,
+    "transitions": [
+      "2026-12-30 12:22:00,122 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:22:04,233 INFO Autoscale 1 -> 2 reason=backlog",
+      "2026-12-30 12:22:04,662 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:22:05,266 INFO Autoscale 2 -> 3 reason=backlog",
+      "2026-12-30 12:22:05,703 INFO EventGuard worker started database=eventguard_test",
+      "2026-12-30 12:22:06,287 INFO Autoscale 3 -> 4 reason=backlog",
+      "2026-12-30 12:22:06,749 INFO EventGuard worker started database=eventguard_test"
+    ]
+  }
+]

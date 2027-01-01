@@ -1,0 +1,29 @@
+{
+  "scenario": "Local Nginx, one login and shared overview, one simulated change per trial",
+  "trials": [
+    {
+      "connections": 100,
+      "shared_feeds": 1,
+      "updates": 100,
+      "connect_seconds": 2.31,
+      "last_update_seconds": 0.972,
+      "remaining_feeds": 0
+    },
+    {
+      "connections": 500,
+      "shared_feeds": 1,
+      "updates": 500,
+      "connect_seconds": 5.342,
+      "last_update_seconds": 0.444,
+      "remaining_feeds": 0
+    },
+    {
+      "connections": 1000,
+      "shared_feeds": 1,
+      "updates": 1000,
+      "connect_seconds": 11.122,
+      "last_update_seconds": 1.12,
+      "remaining_feeds": 0
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "connections": 100,
+    "shared_feeds": 1,
+    "updates": 100,
+    "connect_seconds": 0.265,
+    "last_update_seconds": 0.838,
+    "remaining_feeds": 0
+  },
+  {
+    "connections": 500,
+    "shared_feeds": 1,
+    "updates": 500,
+    "connect_seconds": 1.112,
+    "last_update_seconds": 1.067,
+    "remaining_feeds": 0
+  },
+  {
+    "connections": 1000,
+    "shared_feeds": 1,
+    "updates": 1000,
+    "connect_seconds": 2.693,
+    "last_update_seconds": 0.861,
+    "remaining_feeds": 0
+  }
+]
