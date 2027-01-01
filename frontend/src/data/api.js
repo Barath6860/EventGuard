@@ -68,18 +68,28 @@ export function getAlerts({ limit = 20, offset = 0, destination, active, model_v
   return request(query("/alerts", { limit, offset, destination, active, model_version }), { signal, validate: page(alert) });
 }
 
-export function getCircuits(signal) {
-  return request("/dashboard/circuits", { signal, validate: value =>
-    Array.isArray(value) && value.every(row => typeof row.destination_id === "string" &&
-      ["CLOSED", "OPEN", "HALF_OPEN"].includes(row.state) && Number.isInteger(row.failure_count)),
+const circuits = value => Array.isArray(value) && value.every(row =>
+  typeof row?.destination_id === "string" &&
+  ["CLOSED", "OPEN", "HALF_OPEN"].includes(row.state) && Number.isInteger(row.failure_count));
+
+const summary = value => Number.isInteger(value?.total_events) && Number.isInteger(value?.active_alerts) &&
+  ["DELIVERED", "FAILED", "RETRY_SCHEDULED", "PENDING", "IN_PROGRESS"].every(status => Number.isInteger(value.totals?.[status]));
+
+export function getOverview(signal) {
+  return request(query("/dashboard/overview", { destination: receiverDestination }), {
+    signal, validate: value => summary(value?.summary) && circuits(value.circuits) &&
+      Array.isArray(value.events) && value.events.every(event) &&
+      Array.isArray(value.alerts) && value.alerts.every(alert) &&
+      Array.isArray(value.windows) && value.windows.every(windowRow),
   });
 }
 
+export function getCircuits(signal) {
+  return request("/dashboard/circuits", { signal, validate: circuits });
+}
+
 export function getSummary(signal) {
-  return request("/dashboard/summary", { signal, validate: value =>
-    Number.isInteger(value?.total_events) && Number.isInteger(value?.active_alerts) &&
-    ["DELIVERED", "FAILED", "RETRY_SCHEDULED", "PENDING", "IN_PROGRESS"].every(status => Number.isInteger(value.totals?.[status])),
-  });
+  return request("/dashboard/summary", { signal, validate: summary });
 }
 
 export function retryEvent(id, expectedAttemptCount, signal) {
