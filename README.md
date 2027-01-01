@@ -2,33 +2,26 @@
 
 # <img src="frontend/public/eventguard.svg" width="40" height="40" align="top" alt=""> EventGuard
 
-### EventGuard — A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection
+When an online shop goes offline, it can miss a payment notification or create a duplicate order when the payment provider retries.
+EventGuard saves signed webhooks before replying, retries failed deliveries and uses a stable payment key so the receiver can avoid duplicate orders.
 
-**Cryptographic authentication · Durable event orchestration · Fault-tolerant delivery · Unsupervised anomaly detection**
+**[Open the live demo](https://p01--eventguard-web--yj6px6vgv576.code.run/) · [View benchmarks](BENCHMARKS.md) · [Run locally](#-quick-start)**
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-
-![Backend verification](https://img.shields.io/badge/Backend_tests-199_passed-16803C?style=flat-square)
-![Frontend verification](https://img.shields.io/badge/Frontend_tests-16_passed-16803C?style=flat-square)
-![Browser verification](https://img.shields.io/badge/Docker_Lab-49_cases-7C3AED?style=flat-square)
-![Deployment](https://img.shields.io/badge/Deployment-Docker%20%7C%20Northflank-0284C7?style=flat-square)
-
-[Overview](#-overview) · [Architecture](#-system-architecture) · [Capabilities](#-core-capabilities) · [Dashboard](#-operational-dashboard) · [Quick start](#-quick-start) · [Evidence](#-experimental-validation) · [Documentation](#-documentation)
-
-**[🚀 Live Demo — Hosted on Northflank](https://p01--eventguard-web--yj6px6vgv576.code.run/)**
+![A sender posts a signed webhook to FastAPI. PostgreSQL stores it. A worker retries delivery to a receiver that saves one order per payment. The dashboard reads delivery status.](docs/delivery-overview.svg)
 
 </div>
+
+**Local crash test** · 500 simulated users added gradually · 14.79 requests/s · 196.86 ms P95 intake time · 1,331 matching orders after recovery. [See overload limits and failed runs](BENCHMARKS.md#locust-results).
+
+[Overview](#-overview) · [Architecture](#-system-architecture) · [Capabilities](#-core-capabilities) · [Dashboard](#-operational-dashboard) · [Quick start](#-quick-start) · [Evidence](#-experimental-validation) · [Documentation](#-documentation)
 
 ---
 
 ## 🎯 Overview
 
-**EventGuard** is an integrated, event-driven webhook resilience framework that combines cryptographic ingress authentication, transactional persistence, concurrency-safe asynchronous dispatch, bounded fault recovery and multivariate operational anomaly detection.
+**EventGuard — A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection**
+
+EventGuard is an integrated, event-driven webhook resilience framework that combines cryptographic ingress authentication, transactional persistence, concurrency-safe asynchronous dispatch, bounded fault recovery and multivariate operational anomaly detection.
 
 It addresses a fundamental distributed-systems challenge: an event may be accepted successfully while its downstream delivery fails, times out, or produces an ambiguous acknowledgement after the receiver has already committed a business operation. Naive retries can amplify outages or duplicate business effects. EventGuard decouples ingress from dispatch, persists delivery state, regulates destination availability and exposes verifiable operational evidence through an authenticated React dashboard.
 
@@ -44,7 +37,7 @@ The reference workload models synthetic payment notifications for e-commerce ord
 | Degraded performance despite successful HTTP responses | Isolation Forest-based multivariate anomaly detection |
 | Opaque failure and recovery behavior | Real fault injection, delivery timelines and database-backed evidence |
 
-## 🏗️ System Architecture
+## 🏗 System Architecture
 
 ```mermaid
 flowchart TD
@@ -65,7 +58,7 @@ flowchart TD
     M --> IF[Isolation Forest inference]
     IF -->|Versioned scores and alerts| DB
     DB --> API[Authenticated monitoring APIs]
-    API --> UI[React and Nginx dashboard]
+    API --> UI[React dashboard served by FastAPI]
     UI -->|Controlled local demonstrations| L[Testing Lab]
     L -->|Signed synthetic events| A
     L -.->|Bounded fault control| RX
@@ -82,7 +75,7 @@ flowchart TD
 > [!IMPORTANT]
 > HTTP **202 Accepted** establishes durable ingestion, not successful downstream delivery. A verified receiver confirmation establishes delivery success. The anomaly detector observes outcomes; it does not autonomously control retries or circuit transitions.
 
-## ⚙️ Core Capabilities
+## ⚙ Core Capabilities
 
 ### 01 · Cryptographic webhook authentication
 
@@ -189,9 +182,9 @@ The detector can identify slow successful responses even when the error rate is 
 
 ### 08 · Authenticated operational control plane
 
-The React dashboard provides paginated event inspection, delivery histories, percentile telemetry, anomaly evidence, circuit state and manual retry reservations. Session expiry, explicit user activity renewal, same-origin requests and private control credentials separate human dashboard access from machine webhook authentication. Background polling does not indefinitely renew an inactive session. UTC persistence is preserved when the UI switches between IST and UTC.
+The React dashboard provides paginated event inspection, delivery histories, percentile telemetry, anomaly evidence, circuit state and manual retry reservations. Session expiry, explicit user activity renewal, same-origin requests and private control credentials separate human dashboard access from machine webhook authentication. [Live SSE updates and backup polling](docs/milestone-21.md) preserve the idle session timeout. UTC persistence is preserved when the UI switches between IST and UTC.
 
-## 🖥️ Operational Dashboard
+## 🖥 Operational Dashboard
 
 <details open>
 <summary><b>Overview — operational health and delivery distribution</b></summary>
@@ -256,7 +249,7 @@ The explicitly enabled local Testing Lab executes signed synthetic webhook submi
 | Dispatch | Python worker, HTTPX | Lease-based scheduling, connection pooling and delivery |
 | Intelligence | scikit-learn, Isolation Forest | Versioned unsupervised anomaly scoring |
 | Presentation | React, JavaScript, Vite, CSS | Operational visualization and authenticated interaction |
-| Infrastructure | Docker Compose, Nginx | Reproducible local orchestration and reverse proxying |
+| Infrastructure | Docker Compose, Uvicorn | Local dashboard and API on one port |
 | Validation | pytest, frontend test suite, Playwright/Chrome | Regression, concurrency, security and browser verification |
 
 ## 🚀 Quick Start
@@ -280,7 +273,7 @@ $env:EVENTGUARD_DEMO_FAULTS = "1"
 docker compose up -d --build --wait
 ```
 
-Open **[http://127.0.0.1:8080](http://127.0.0.1:8080)** and sign in as `operator` with the password created during private setup. The two flags enable local demonstrations and fault injection; they are disabled by default. PowerShell variables apply to the current shell. The setup command generates local secret files; never publish them.
+Open `http://127.0.0.1:8080` and sign in as `operator` with the password created during private setup. The two flags enable local demonstrations and fault injection; they are disabled by default. PowerShell variables apply to the current shell. The setup command generates local secret files; never publish them.
 
 ### Everyday operation
 
@@ -303,7 +296,9 @@ docker compose up -d
 
 ### Container topology
 
-The stack contains five long-running services (`postgres`, `backend`, `receiver`, `worker`, `frontend`) and a one-shot Alembic migration service. Backend, receiver, worker and migration reuse the Python application image. The frontend uses a multi-stage Vite/Nginx image. Only the frontend publishes a loopback port; PostgreSQL and receiver are on an internal network. Persistent data resides in the named PostgreSQL volume.
+The local stack runs PostgreSQL, the FastAPI backend, the receiver and the worker service. A one-shot Alembic service applies migrations. The backend serves the compiled React dashboard and API on the same loopback port. PostgreSQL and the receiver remain internal. The named database volume is unchanged.
+
+When upgrading an existing local stack, stop the previous services with the **old** Compose file using `docker compose down` before applying the change. Keep the named volume and secrets. Then rebuild with `docker compose up -d --build --wait`. See [upgrade, checks and rollback](docs/direct-local-web.md). The separate Northflank deployment retains its public and private gateways.
 
 [Docker setup and troubleshooting →](docs/milestone-17.md) · [Signed sender setup →](docs/milestone-17c-hmac.md) · [Native Windows commands →](docs/milestone-17d-circuit-breaker.md#windows-startup)
 
@@ -318,9 +313,11 @@ The stack contains five long-running services (`postgres`, `backend`, `receiver`
 | `GET /metrics` | Aggregated operational telemetry |
 | `GET /alerts` | Persisted anomaly alerts |
 
-The Docker reverse proxy exposes data routes under `/api`, such as `/api/events`. The receiver endpoint is internal. See the implementation and guides for the complete monitoring, authentication and Lab contracts.
+The local FastAPI web entry point exposes data routes under `/api`, such as `/api/events`. The receiver endpoint is internal. See the implementation and guides for the complete monitoring, authentication and Lab contracts.
 
-PostgreSQL separates orchestration tables in the `public` schema from receiver business tables in the `receiver` schema. The verified migration is `0008_destination_circuits`.
+PostgreSQL separates orchestration tables in the `public` schema from receiver business tables in the `receiver` schema. The local migration is `0010_worker_health`. See [Milestone 22](docs/milestone-22.md) for worker health, overload limits and safe shutdown. See [Milestone 20](docs/milestone-20.md) for worker settings and measurements.
+
+See [Milestone 23 load tests](docs/milestone-23.md) for measured delivery times, dashboard delays and the failed combined test.
 
 ```powershell
 docker compose exec postgres psql -U eventguard -d eventguard_docker
@@ -340,8 +337,8 @@ Use test-specific source identifiers for rigorous verification when unrelated tr
 
 <div align="center">
 
-![199 backend tests](https://img.shields.io/badge/199-Backend_tests-16803C?style=for-the-badge)
-![16 frontend tests](https://img.shields.io/badge/16-Frontend_tests-16803C?style=for-the-badge)
+![267 backend tests](https://img.shields.io/badge/267-Backend_tests-16803C?style=for-the-badge)
+![30 frontend tests](https://img.shields.io/badge/30-Frontend_tests-16803C?style=for-the-badge)
 ![49 browser cases](https://img.shields.io/badge/49-Chrome_cases-7C3AED?style=for-the-badge)
 ![14 groups](https://img.shields.io/badge/14-Lab_groups-0284C7?style=for-the-badge)
 
@@ -413,6 +410,8 @@ EventGuard/
 
 | Resource | Description |
 | :--- | :--- |
+| [Phase 2 report](docs/phase-2-final-report.md) | Design choices, failure cases and test results |
+| [Study guide](docs/phase-2-study-guide.md) | Walkthroughs and interview questions |
 | [Project scope](PROJECT.md) | Objectives and engineering boundaries |
 | [Roadmap](ROADMAP.md) | Implementation history and verified milestones |
 | [Native setup](docs/milestone-15.md) | Development workflow and dashboard integration |
@@ -440,6 +439,26 @@ Independent workload evaluation, sustained multi-worker benchmarks, multiple liv
 Developed as an AI-assisted engineering project with documented implementation, experimental verification and reproducible local infrastructure.
 
 </div>
+
+## Worker configuration
+
+Local worker options and benchmark results are in [Milestone 20.1](docs/milestone-20.1.md).
+
+Local runs start **four fixed workers** by default. The hosted worker stays at one. See the [performance comparison and decision](docs/final-report-performance.md).
+
+To switch an existing local Compose setup back from automatic mode, run in PowerShell
+
+```powershell
+$env:EVENTGUARD_AUTOSCALE = "0"
+$env:EVENTGUARD_WORKERS = "4"
+docker compose up -d --build worker
+```
+
+For native runs, stop the previous worker group, set the same environment values and run `python -m backend.worker.worker --workers 4` instead of the Docker command.
+
+## Combined load retest
+
+The [Milestone 23 follow-up](docs/milestone-23-tuning.md) covers the completed combined test, remaining dashboard delays and the before-and-after worker comparison.
 
 ---
 

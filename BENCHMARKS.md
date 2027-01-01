@@ -1,6 +1,6 @@
 # EventGuard — Local reliability benchmarks
 
-These results describe the local Phase 2 test build. The public branch and hosted demo may differ. Milestone 24 tests use signed synthetic payments on loopback. The receiver runs on port 9000 at the existing /demo/receive route. Tests use real PostgreSQL commits and HTTP requests. All data is disposable. No public services, production payments or cloud load tests were involved.
+These results describe the local Phase 2 test build. The hosted demo runs on smaller resources. Milestone 24 tests use signed synthetic payments on loopback. The receiver runs on port 9000 at the existing /demo/receive route. Tests use real PostgreSQL commits and HTTP requests. All data is disposable. No public services, production payments or cloud load tests were involved.
 
 **How to read the numbers** — A 202 means the API stored an event or recognized the same event again. The receiver stores orders separately. A 503 means the sender must retry. Each audit matches the source, event key and expected order ID to a delivered event and receipt, then compares total counts. Extra delivery attempts can occur. A single order per payment depends on receiver-side deduplication.
 
@@ -10,17 +10,19 @@ Each local API process allowed **16 simultaneous requests to `POST /events`**. T
 
 ## Locust results
 
+[Audit results](docs/benchmarks/audit.json) · [CSV files and screenshots](docs/benchmarks/)
+
 **Recovery passed in the completed crash runs. Fast intake still overloaded.** The isolated test ramped to 500 virtual users at 10 per second. Each user waited 25–35 seconds between requests. The worker was killed at full ramp. EventGuard accepted 128 payments during the stop, the worker group restarted after 10.007 seconds, and all 1,331 payments matched orders and receipts. The first-attempt failure rate was zero. This measures a gradual workload averaging 14.79 requests per second. The faster ramp and higher request rates below produced busy responses.
 
 | Locust run | Users | Completed calls | Failed calls | Calls/s | P90 ms | P95 ms | Orders matched after any sender replay |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Initial crash | 500 | 6,125 | 3,050 | 121.74 | 490* | 680* | Incomplete |
-| Fast crash repeat | 500 | 5,109 | 3,579 | 101.74 | 1,844.79 | 2,318.00 | 5,109 |
-| Smaller crash run | 100 | 1,275 | 183 | 25.47 | 696.31 | 989.72 | 1,275 |
-| Slower clients | 500 | 1,526 | 111 | 16.92 | 635.24 | 904.43 | 1,526 |
-| Gradual ramp | 500 | 1,331 | 0 | 14.79 | 157.26 | 196.86 | 1,331 |
-| 30 min, connection reuse | 100 | 8,959 | 7 | 4.98 | 115.54 | 182.67 | Incomplete |
-| 30 min, fresh connections | 100 | 8,970 | 0 | 4.99 | 116.02 | 187.97 | 8,970 |
+| [Initial crash](docs/benchmarks/crash.png) | 500 | 6,125 | 3,050 | 121.74 | 490* | 680* | Incomplete |
+| [Fast crash repeat](docs/benchmarks/crash-b.png) | 500 | 5,109 | 3,579 | 101.74 | 1,844.79 | 2,318.00 | 5,109 |
+| [Smaller crash run](docs/benchmarks/paced-b.png) | 100 | 1,275 | 183 | 25.47 | 696.31 | 989.72 | 1,275 |
+| [Slower clients](docs/benchmarks/steady.png) | 500 | 1,526 | 111 | 16.92 | 635.24 | 904.43 | 1,526 |
+| [Gradual ramp](docs/benchmarks/gradual.png) | 500 | 1,331 | 0 | 14.79 | 157.26 | 196.86 | 1,331 |
+| [30 min, connection reuse](docs/benchmarks/soak.png) | 100 | 8,959 | 7 | 4.98 | 115.54 | 182.67 | Incomplete |
+| [30 min, fresh connections](docs/benchmarks/fresh.png) | 100 | 8,970 | 0 | 4.99 | 116.02 | 187.97 | 8,970 |
 
 Asterisks indicate rounded Locust percentiles for the incomplete initial crash run. In all completed crash runs the rejected calls were HTTP 503. Only the initial round counts toward Locust latency and throughput. Accepted keys matched stored keys before any replay. Every rejected key in the three completed overload runs was then resubmitted by the test sender. The application cannot recover a payment it never accepted without help from the sender.
 
@@ -96,3 +98,46 @@ All shared streams received the final count. They used one authenticated operato
 ## Regression checks
 
 The complete backend suite passed 267 tests in 93.71 seconds with one dependency warning. All 30 frontend tests and the frontend build passed. The six benchmark scripts passed Ruff checks. These results are separate from the failed load scenarios above.
+
+## Reproduction
+
+Use an isolated native machine with Python 3.12, the EventGuard development environment, Node and PostgreSQL tools on PATH. Local ports 5432, 8094 and 9000 must be free. The test runner creates a temporary loopback-only cluster with trust authentication. Run on an isolated single-user test host only. It stops and removes its own cluster on exit. Never point it at a shared database. The scripts use synthetic signing keys and keep the application dependencies unchanged.
+
+From the repository root in PowerShell, with the project environment active, run each scenario separately. Use a new output directory for each repeat.
+
+```powershell
+$env:EVENTGUARD_DB = "eventguard_test"
+$env:PYTHONPATH = "."
+$env:M24_LOCUST_PATH = Join-Path $env:TEMP "eventguard-locust24"
+python -m pip install --target $env:M24_LOCUST_PATH locust==2.49.0
+python -m pip install psutil==7.2.2
+npm --prefix frontend run build
+python -m scripts.benchmark_m24
+python -m scripts.m24_recovery duplicates
+python -m scripts.m24_burst
+python -m scripts.m24_recovery circuit
+python -m scripts.m24_recovery database
+python -m scripts.m24_load crash results24
+python -m scripts.m24_load paced results24
+python -m scripts.m24_load steady results24
+python -m scripts.m24_load gradual results24
+python -m scripts.m24_load soak results24
+python -m scripts.m24_load fresh results24
+```
+
+The recorded measurements used Linux. Windows results may vary. The final load runner includes a five-second drain period, improved connection error logging and a guard against reusing existing results. The first endurance run used the earlier runner without those additions.
+
+## Code guide
+
+- scripts/benchmark_m24.py creates disposable services, submits payments and matches database records. scripts/m24_receiver.py adds failures to the real receiver.
+- scripts/m24_recovery.py checks concurrent submissions and service interruptions. scripts/m24_burst.py sends prepared HTTP requests on preconnected sockets.
+- scripts/m24_locust.py generates signed payments. scripts/m24_load.py starts Locust, forces a worker exit in crash scenarios, samples resources and checks accepted keys.
+- BENCHMARKS.md and docs/benchmarks contain the test evidence. ROADMAP.md and docs/final-report-performance.md record the milestone decision.
+
+## Interview practice
+
+1. Why can a fast 503 make a latency number look good?
+2. What happens if a worker dies after saving the order but before recording success?
+3. Why must the sender retain a rejected payment's original key?
+
+Practice changing the delay in a local copy from five to six seconds. Predict the effects on timeouts, retries and order counts before running again.
