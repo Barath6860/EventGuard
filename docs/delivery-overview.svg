@@ -1,11 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 174" role="img" aria-labelledby="title">
 <title id="title">EventGuard webhook delivery and monitoring</title>
+<style>
+@keyframes flow {to {stroke-dashoffset:-44}}
+@keyframes pulse {0%,32%,100% {opacity:0} 10% {opacity:.88} 19% {opacity:.38}}
+@keyframes sweep {to {stroke-dashoffset:-1000}}
+.track {animation:flow 1s linear infinite}
+.highlight {opacity:0;animation:pulse 4s ease-in-out infinite}
+.edge {animation:sweep 5s linear infinite}
+@media (prefers-reduced-motion:reduce) {
+.track,.highlight,.edge {animation:none}
+.motion {display:none}
+}
+</style>
 <rect width="1000" height="174" rx="16" fill="#0d1826"/>
 <g font-family="system-ui,sans-serif" text-anchor="middle">
 <path d="M106 62H890M500 99V140H268M500 140H732" fill="none" stroke="#4e819f" stroke-width="2"/>
-<rect x="19" y="23" width="170" height="78" rx="10" fill="#14283c" stroke="#86bffd"/><text x="104" y="55" fill="#86bffd" font-weight="700" font-size="21">Sender</text><text x="104" y="81" fill="#e4eef8" font-size="16">Signed POST</text>
-<path d="M205 56l8 6-8 6" stroke="#99cfea" fill="none" stroke-width="2"/><rect x="217" y="23" width="170" height="78" rx="10" fill="#14283c" stroke="#86bffd"/><text x="302" y="55" fill="#86bffd" font-weight="700" font-size="21">FastAPI</text><text x="302" y="81" fill="#e4eef8" font-size="16">Verify signature</text>
-<path d="M403 56l8 6-8 6" stroke="#99cfea" fill="none" stroke-width="2"/><rect x="415" y="23" width="170" height="78" rx="10" fill="#14283c" stroke="#6be1d1"/><text x="500" y="55" fill="#6be1d1" font-weight="700" font-size="21">PostgreSQL</text><text x="500" y="81" fill="#e4eef8" font-size="16">Save event</text>
-<path d="M601 56l8 6-8 6" stroke="#99cfea" fill="none" stroke-width="2"/><rect x="613" y="23" width="170" height="78" rx="10" fill="#14283c" stroke="#eec17a"/><text x="698" y="55" fill="#eec17a" font-weight="700" font-size="21">Worker</text><text x="698" y="81" fill="#e4eef8" font-size="16">Deliver or retry</text>
-<path d="M799 56l8 6-8 6" stroke="#99cfea" fill="none" stroke-width="2"/><rect x="811" y="23" width="170" height="78" rx="10" fill="#14283c" stroke="#6be1d1"/><text x="896" y="55" fill="#6be1d1" font-weight="700" font-size="21">Receiver</text><text x="896" y="81" fill="#e4eef8" font-size="16">Deduplicate</text>
-<rect x="266" y="121" width="468" height="36" rx="18" fill="#19364a"/><text x="500" y="145" fill="#cbeafd" font-size="17">React dashboard · Delivery status and anomaly alerts</text></g></svg>
+<g class="motion" fill="#86bffd">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="1s" begin="-4.0s" repeatCount="indefinite" path="M189 62h28"/>
+</g><g class="motion" fill="#6be1d1">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="1s" begin="-3.82s" repeatCount="indefinite" path="M387 62h28"/>
+</g><g class="motion" fill="#eec17a">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="1s" begin="-3.64s" repeatCount="indefinite" path="M585 62h28"/>
+</g><g class="motion" fill="#6be1d1">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="1s" begin="-3.46s" repeatCount="indefinite" path="M783 62h28"/>
+</g><g class="motion" fill="#6be1d1">
+<circle r="8" opacity=".14"/><circle r="5" opacity=".42"/><circle r="2.7" fill="#fff"/>
+<animateMotion dur="1s" begin="-0.57s" repeatCount="indefinite" path="M500 100V121"/>
+</g><rect x="19" y="23" width="170" height="78" rx="10" fill="#14283c" stroke="#86bffd"/><g stroke="#86bffd" fill="none"><g class="highlight" style="animation-delay:-4s"><rect x="19" y="23" width="170" height="78" rx="10" stroke-width="7" opacity=".20"/><rect x="19" y="23" width="170" height="78" rx="10" stroke-width="2.6" fill="#86bffd" fill-opacity=".11"/></g><rect x="19" y="23" width="170" height="78" rx="10" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-4s"/></g><text x="104" y="55" fill="#86bffd" font-weight="700" font-size="21">Sender</text><text x="104" y="81" fill="#e4eef8" font-size="16">Signed POST</text>
+<path d="M205 56l8 6-8 6" stroke="#99cfea" fill="none" stroke-width="2"/><rect x="217" y="23" width="170" height="78" rx="10" fill="#14283c" stroke="#86bffd"/><g stroke="#86bffd" fill="none"><g class="highlight" style="animation-delay:-3.2800000000000002s"><rect x="217" y="23" width="170" height="78" rx="10" stroke-width="7" opacity=".20"/><rect x="217" y="23" width="170" height="78" rx="10" stroke-width="2.6" fill="#86bffd" fill-opacity=".11"/></g><rect x="217" y="23" width="170" height="78" rx="10" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-3.2800000000000002s"/></g><text x="302" y="55" fill="#86bffd" font-weight="700" font-size="21">FastAPI</text><text x="302" y="81" fill="#e4eef8" font-size="16">Verify signature</text>
+<path d="M403 56l8 6-8 6" stroke="#99cfea" fill="none" stroke-width="2"/><rect x="415" y="23" width="170" height="78" rx="10" fill="#14283c" stroke="#6be1d1"/><g stroke="#6be1d1" fill="none"><g class="highlight" style="animation-delay:-2.56s"><rect x="415" y="23" width="170" height="78" rx="10" stroke-width="7" opacity=".20"/><rect x="415" y="23" width="170" height="78" rx="10" stroke-width="2.6" fill="#6be1d1" fill-opacity=".11"/></g><rect x="415" y="23" width="170" height="78" rx="10" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-2.56s"/></g><text x="500" y="55" fill="#6be1d1" font-weight="700" font-size="21">PostgreSQL</text><text x="500" y="81" fill="#e4eef8" font-size="16">Save event</text>
+<path d="M601 56l8 6-8 6" stroke="#99cfea" fill="none" stroke-width="2"/><rect x="613" y="23" width="170" height="78" rx="10" fill="#14283c" stroke="#eec17a"/><g stroke="#eec17a" fill="none"><g class="highlight" style="animation-delay:-1.8399999999999999s"><rect x="613" y="23" width="170" height="78" rx="10" stroke-width="7" opacity=".20"/><rect x="613" y="23" width="170" height="78" rx="10" stroke-width="2.6" fill="#eec17a" fill-opacity=".11"/></g><rect x="613" y="23" width="170" height="78" rx="10" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-1.8399999999999999s"/></g><text x="698" y="55" fill="#eec17a" font-weight="700" font-size="21">Worker</text><text x="698" y="81" fill="#e4eef8" font-size="16">Deliver or retry</text>
+<path d="M799 56l8 6-8 6" stroke="#99cfea" fill="none" stroke-width="2"/><rect x="811" y="23" width="170" height="78" rx="10" fill="#14283c" stroke="#6be1d1"/><g stroke="#6be1d1" fill="none"><g class="highlight" style="animation-delay:-1.12s"><rect x="811" y="23" width="170" height="78" rx="10" stroke-width="7" opacity=".20"/><rect x="811" y="23" width="170" height="78" rx="10" stroke-width="2.6" fill="#6be1d1" fill-opacity=".11"/></g><rect x="811" y="23" width="170" height="78" rx="10" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-1.12s"/></g><text x="896" y="55" fill="#6be1d1" font-weight="700" font-size="21">Receiver</text><text x="896" y="81" fill="#e4eef8" font-size="16">Deduplicate</text>
+<rect x="266" y="121" width="468" height="36" rx="18" fill="#19364a"/><g stroke="#6be1d1" fill="none"><g class="highlight" style="animation-delay:-2.05s"><rect x="266" y="121" width="468" height="36" rx="18" stroke-width="7" opacity=".20"/><rect x="266" y="121" width="468" height="36" rx="18" stroke-width="2.6" fill="#6be1d1" fill-opacity=".11"/></g><rect x="266" y="121" width="468" height="36" rx="18" class="edge motion" pathLength="1000" stroke-linecap="round" stroke-dasharray="65 935" stroke-width="2.6" style="animation-delay:-2.05s"/></g><text x="500" y="145" fill="#cbeafd" font-size="17">React dashboard · Delivery status and anomaly alerts</text></g></svg>
