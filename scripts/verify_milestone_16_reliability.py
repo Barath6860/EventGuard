@@ -168,7 +168,7 @@ class Experiment:
         wait_for(ready, f"service {base}", 20)
 
     def worker(self):
-        return launch(self.directory, "worker", [sys.executable, "-m", "backend.worker.worker",
+        return launch(self.directory, "worker", [sys.executable, "-m", "backend.worker.worker", "--workers", "1",
                       "--database", "eventguard_test", "--receiver-port", str(RECEIVER_PORT)])
 
     def service(self, name):

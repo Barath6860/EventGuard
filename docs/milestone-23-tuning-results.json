@@ -1,0 +1,549 @@
+{
+  "notes": "Local four workers. pre24 and after24 are preliminary, after24 overlapped connection setup. combo24 and long24 are 15000 streams x 15000 planned signed events with 5 and 20 seconds web idle time respectively. old1 new1 new2 old2 ran sequentially, 1 viewer and 1000 events each, same lag probes. Delay arrays are successive peak scheduling delays in seconds, including setup and partial windows.",
+  "before_mean_s": 52.7915,
+  "after_mean_s": 32.7555,
+  "delivery_time_reduction_percent": 37.95,
+  "runs": {
+    "pre24": {
+      "results": [
+        {
+          "viewers": 1,
+          "connect_s": 0.36,
+          "first_over_4s": 0,
+          "slowest_first_s": 0.317
+        },
+        {
+          "accepted": 1
+        },
+        {
+          "accepted": 100
+        },
+        {
+          "accepted": 500
+        },
+        {
+          "accepted": 1000
+        },
+        {
+          "accepted": 1000,
+          "intake_s": 23.989,
+          "p95_response_ms": 491.35
+        },
+        {
+          "delivered": 217,
+          "seconds": 23.99
+        },
+        {
+          "delivered": 1000,
+          "orders": 1000,
+          "receipts": 1000,
+          "attempts": 1000,
+          "total_orders": 1000,
+          "total_receipts": 1000,
+          "elapsed_s": 55.953,
+          "deliveries_per_s": 17.87,
+          "final_updates": 1,
+          "gap_over_20s": 0,
+          "max_gap_s": 2.256,
+          "last_viewer_s": 56.028
+        }
+      ],
+      "generator_delays": [],
+      "web_delays": []
+    },
+    "after24": {
+      "results": [
+        {
+          "viewers": 1,
+          "connect_s": 0.517,
+          "first_over_4s": 0,
+          "slowest_first_s": 0.466
+        },
+        {
+          "accepted": 1
+        },
+        {
+          "accepted": 100
+        },
+        {
+          "accepted": 500
+        },
+        {
+          "accepted": 1000
+        },
+        {
+          "accepted": 1000,
+          "intake_s": 17.791,
+          "p95_response_ms": 284.35
+        },
+        {
+          "delivered": 255,
+          "seconds": 17.79
+        },
+        {
+          "delivered": 1000,
+          "orders": 1000,
+          "receipts": 1000,
+          "attempts": 1000,
+          "total_orders": 1000,
+          "total_receipts": 1000,
+          "elapsed_s": 73.514,
+          "deliveries_per_s": 13.6,
+          "final_updates": 1,
+          "gap_over_20s": 0,
+          "max_gap_s": 1.535,
+          "last_viewer_s": 74.428
+        }
+      ],
+      "generator_delays": [
+        0.203,
+        0.105,
+        0.222
+      ],
+      "web_delays": [
+        0.173,
+        0.103
+      ]
+    },
+    "combo24": {
+      "results": [
+        {
+          "connected": 2500
+        },
+        {
+          "connected": 5000
+        },
+        {
+          "connected": 7500
+        },
+        {
+          "connected": 10000
+        },
+        {
+          "connected": 12500
+        },
+        {
+          "connected": 15000
+        },
+        {
+          "viewers": 15000,
+          "connect_s": 156.804,
+          "first_over_4s": 333,
+          "slowest_first_s": 5.914
+        },
+        {
+          "accepted": 1
+        },
+        {
+          "accepted": 100
+        },
+        {
+          "accepted": 500
+        },
+        {
+          "accepted": 1000
+        },
+        {
+          "partial": true,
+          "error": "ExceptionGroup",
+          "stored": 2460,
+          "delivered": 2404,
+          "orders": 2404,
+          "receipts": 2404
+        }
+      ],
+      "generator_delays": [
+        0.386,
+        0.765,
+        0.358,
+        1.469,
+        1.599,
+        2.659,
+        1.324,
+        1.27,
+        2.638,
+        1.679,
+        3.003,
+        0.53
+      ],
+      "web_delays": [
+        2.505,
+        2.245,
+        3.26,
+        3.595,
+        3.39,
+        1.0,
+        6.568,
+        1.43,
+        4.49,
+        2.97,
+        4.392
+      ],
+      "error": "httpx.ReadError during POST response headers"
+    },
+    "long24": {
+      "results": [
+        {
+          "connected": 2500
+        },
+        {
+          "connected": 5000
+        },
+        {
+          "connected": 7500
+        },
+        {
+          "connected": 10000
+        },
+        {
+          "connected": 12500
+        },
+        {
+          "connected": 15000
+        },
+        {
+          "viewers": 15000,
+          "connect_s": 127.598,
+          "first_over_4s": 100,
+          "slowest_first_s": 5.57
+        },
+        {
+          "accepted": 1
+        },
+        {
+          "accepted": 100
+        },
+        {
+          "accepted": 500
+        },
+        {
+          "accepted": 1000
+        },
+        {
+          "accepted": 2500
+        },
+        {
+          "accepted": 5000
+        },
+        {
+          "accepted": 7500
+        },
+        {
+          "accepted": 10000
+        },
+        {
+          "accepted": 12500
+        },
+        {
+          "accepted": 15000
+        },
+        {
+          "accepted": 15000,
+          "intake_s": 901.287,
+          "p95_response_ms": 1174.51
+        },
+        {
+          "delivered": 14994,
+          "seconds": 901.3
+        },
+        {
+          "delivered": 15000,
+          "orders": 15000,
+          "receipts": 15000,
+          "attempts": 15000,
+          "total_orders": 15000,
+          "total_receipts": 15000,
+          "elapsed_s": 901.562,
+          "deliveries_per_s": 16.64,
+          "final_updates": 15000,
+          "gap_over_20s": 488,
+          "max_gap_s": 26.61,
+          "last_viewer_s": 910.356
+        }
+      ],
+      "generator_delays": [
+        0.163,
+        0.411,
+        0.572,
+        0.864,
+        1.355,
+        0.908,
+        1.829,
+        1.228,
+        1.862,
+        0.902,
+        0.883,
+        2.68,
+        0.643,
+        2.011,
+        1.034,
+        1.21,
+        1.755,
+        1.127,
+        1.466,
+        1.274,
+        0.644,
+        2.296,
+        1.425,
+        1.336,
+        0.821,
+        1.72,
+        1.641,
+        1.374,
+        1.862,
+        1.951,
+        2.601,
+        1.407,
+        2.861,
+        0.646,
+        0.949
+      ],
+      "web_delays": [
+        0.646,
+        2.029,
+        4.219,
+        2.779,
+        3.241,
+        0.364,
+        8.643,
+        3.259,
+        3.324,
+        4.173,
+        6.227,
+        0.524,
+        7.141,
+        5.03,
+        6.919,
+        0.664,
+        6.129,
+        6.123,
+        6.666,
+        0.828,
+        6.337,
+        4.6,
+        5.037,
+        5.057,
+        5.299,
+        4.023,
+        5.427,
+        4.964,
+        0.32,
+        8.868,
+        6.584,
+        0.988,
+        5.395,
+        5.566
+      ]
+    },
+    "old1": {
+      "results": [
+        {
+          "viewers": 1,
+          "connect_s": 0.375,
+          "first_over_4s": 0,
+          "slowest_first_s": 0.375
+        },
+        {
+          "accepted": 1
+        },
+        {
+          "accepted": 100
+        },
+        {
+          "accepted": 500
+        },
+        {
+          "accepted": 1000
+        },
+        {
+          "accepted": 1000,
+          "intake_s": 16.468,
+          "p95_response_ms": 280.4
+        },
+        {
+          "delivered": 215,
+          "seconds": 16.47
+        },
+        {
+          "delivered": 1000,
+          "orders": 1000,
+          "receipts": 1000,
+          "attempts": 1000,
+          "total_orders": 1000,
+          "total_receipts": 1000,
+          "elapsed_s": 49.799,
+          "deliveries_per_s": 20.08,
+          "final_updates": 1,
+          "gap_over_20s": 0,
+          "max_gap_s": 1.938,
+          "last_viewer_s": 50.055
+        }
+      ],
+      "generator_delays": [
+        0.486,
+        0.021
+      ],
+      "web_delays": [
+        0.664,
+        0.012
+      ]
+    },
+    "new1": {
+      "results": [
+        {
+          "viewers": 1,
+          "connect_s": 1.131,
+          "first_over_4s": 0,
+          "slowest_first_s": 1.084
+        },
+        {
+          "accepted": 1
+        },
+        {
+          "accepted": 100
+        },
+        {
+          "accepted": 500
+        },
+        {
+          "accepted": 1000
+        },
+        {
+          "accepted": 1000,
+          "intake_s": 8.293,
+          "p95_response_ms": 170.27
+        },
+        {
+          "delivered": 274,
+          "seconds": 8.29
+        },
+        {
+          "delivered": 1000,
+          "orders": 1000,
+          "receipts": 1000,
+          "attempts": 1000,
+          "total_orders": 1000,
+          "total_receipts": 1000,
+          "elapsed_s": 29.726,
+          "deliveries_per_s": 33.64,
+          "final_updates": 1,
+          "gap_over_20s": 0,
+          "max_gap_s": 1.343,
+          "last_viewer_s": 30.044
+        }
+      ],
+      "generator_delays": [
+        0.096,
+        0.004
+      ],
+      "web_delays": [
+        0.504
+      ]
+    },
+    "new2": {
+      "results": [
+        {
+          "viewers": 1,
+          "connect_s": 0.305,
+          "first_over_4s": 0,
+          "slowest_first_s": 0.305
+        },
+        {
+          "accepted": 1
+        },
+        {
+          "accepted": 100
+        },
+        {
+          "accepted": 500
+        },
+        {
+          "accepted": 1000
+        },
+        {
+          "accepted": 1000,
+          "intake_s": 13.329,
+          "p95_response_ms": 246.94
+        },
+        {
+          "delivered": 278,
+          "seconds": 13.33
+        },
+        {
+          "delivered": 1000,
+          "orders": 1000,
+          "receipts": 1000,
+          "attempts": 1000,
+          "total_orders": 1000,
+          "total_receipts": 1000,
+          "elapsed_s": 35.785,
+          "deliveries_per_s": 27.94,
+          "final_updates": 1,
+          "gap_over_20s": 0,
+          "max_gap_s": 1.326,
+          "last_viewer_s": 36.452
+        }
+      ],
+      "generator_delays": [
+        0.209,
+        0.009
+      ],
+      "web_delays": [
+        0.082
+      ]
+    },
+    "old2": {
+      "results": [
+        {
+          "viewers": 1,
+          "connect_s": 0.303,
+          "first_over_4s": 0,
+          "slowest_first_s": 0.253
+        },
+        {
+          "accepted": 1
+        },
+        {
+          "accepted": 100
+        },
+        {
+          "accepted": 500
+        },
+        {
+          "accepted": 1000
+        },
+        {
+          "accepted": 1000,
+          "intake_s": 16.584,
+          "p95_response_ms": 255.06
+        },
+        {
+          "delivered": 223,
+          "seconds": 16.59
+        },
+        {
+          "delivered": 1000,
+          "orders": 1000,
+          "receipts": 1000,
+          "attempts": 1000,
+          "total_orders": 1000,
+          "total_receipts": 1000,
+          "elapsed_s": 55.784,
+          "deliveries_per_s": 17.93,
+          "final_updates": 1,
+          "gap_over_20s": 0,
+          "max_gap_s": 1.346,
+          "last_viewer_s": 55.624
+        }
+      ],
+      "generator_delays": [
+        0.134,
+        0.18
+      ],
+      "web_delays": [
+        0.105,
+        0.055
+      ]
+    }
+  }
+}

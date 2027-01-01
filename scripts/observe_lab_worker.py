@@ -23,7 +23,7 @@ def start_worker():
         packages = str(Path(sys.prefix) / "Lib" / "site-packages")
         environment["PYTHONPATH"] = os.pathsep.join(filter(None, (packages, environment.get("PYTHONPATH"))))
     return subprocess.Popen(
-        [executable, "-m", "backend.worker.worker", "--database", "eventguard_dev", "--receiver-port", "8001"],
+        [executable, "-m", "backend.worker.worker", "--workers", "1", "--database", "eventguard_dev", "--receiver-port", "8001"],
         env=environment, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
     )
 

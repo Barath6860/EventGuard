@@ -249,7 +249,7 @@ def test_worker_stops_with_actionable_message_for_missing_column(database_engine
     monkeypatch.setattr(worker, "run_once", fail if stage == "Delivery polling" else lambda *args: False)
     monkeypatch.setattr(worker, "aggregate_closed_windows", fail if stage == "Metric aggregation" else lambda *args: None)
     monkeypatch.setattr(worker, "score_completed_windows", fail)
-    monkeypatch.setattr("sys.argv", ["worker", "--database", "eventguard_test"])
+    monkeypatch.setattr("sys.argv", ["worker", "--database", "eventguard_test", "--workers", "1"])
 
     assert worker.main() == 1
     assert f"{stage} blocked by a database schema mismatch" in caplog.text

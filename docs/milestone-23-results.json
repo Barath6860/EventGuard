@@ -1,0 +1,282 @@
+{
+  "environment": "Local synthetic traffic, overlapping runs sharing host resources, one authenticated overview, four fixed workers, up to eight concurrent POSTs. Times from first submission exclude stream setup.",
+  "runs": [
+    {
+      "viewers": 100,
+      "webhooks_planned": 100,
+      "reader": "intermediate",
+      "observations": [
+        {
+          "viewers": 100,
+          "connect_s": 1.571
+        },
+        {
+          "accepted": 100,
+          "intake_s": 2.844,
+          "p95_response_ms": 656.21
+        },
+        {
+          "delivered": 18,
+          "seconds": 2.85
+        },
+        {
+          "delivered": 100,
+          "orders": 100,
+          "receipts": 100,
+          "attempts": 100,
+          "total_orders": 100,
+          "total_receipts": 100,
+          "elapsed_s": 8.435,
+          "deliveries_per_s": 11.85,
+          "final_updates": 100,
+          "last_viewer_s": 8.987
+        }
+      ],
+      "completed": true
+    },
+    {
+      "viewers": 1000,
+      "webhooks_planned": 1000,
+      "reader": "chunk",
+      "observations": [
+        {
+          "viewers": 1000,
+          "connect_s": 7.69,
+          "first_over_4s": 0,
+          "slowest_first_s": 1.935
+        },
+        {
+          "accepted": 1
+        },
+        {
+          "accepted": 100
+        },
+        {
+          "accepted": 500
+        },
+        {
+          "accepted": 1000
+        },
+        {
+          "accepted": 1000,
+          "intake_s": 23.713,
+          "p95_response_ms": 463.02
+        },
+        {
+          "delivered": 303,
+          "seconds": 23.72
+        },
+        {
+          "delivered": 1000,
+          "orders": 1000,
+          "receipts": 1000,
+          "attempts": 1000,
+          "total_orders": 1000,
+          "total_receipts": 1000,
+          "elapsed_s": 84.417,
+          "deliveries_per_s": 11.85,
+          "final_updates": 1000,
+          "gap_over_20s": 0,
+          "max_gap_s": 6.673,
+          "last_viewer_s": 85.161
+        }
+      ],
+      "completed": true
+    },
+    {
+      "viewers": 1,
+      "webhooks_planned": 15000,
+      "reader": "line",
+      "observations": [
+        {
+          "viewers": 1,
+          "connect_s": 0.204
+        },
+        {
+          "accepted": 2500
+        },
+        {
+          "accepted": 5000
+        },
+        {
+          "accepted": 7500
+        },
+        {
+          "accepted": 10000
+        },
+        {
+          "accepted": 12500
+        },
+        {
+          "accepted": 15000
+        },
+        {
+          "accepted": 15000,
+          "intake_s": 308.953,
+          "p95_response_ms": 401.59
+        },
+        {
+          "delivered": 3275,
+          "seconds": 308.96
+        },
+        {
+          "delivered": 4001,
+          "seconds": 385.63
+        },
+        {
+          "delivered": 5001,
+          "seconds": 467.22
+        },
+        {
+          "delivered": 6000,
+          "seconds": 546.88
+        },
+        {
+          "delivered": 7001,
+          "seconds": 622.76
+        },
+        {
+          "delivered": 8003,
+          "seconds": 686.66
+        },
+        {
+          "delivered": 9000,
+          "seconds": 775.92
+        },
+        {
+          "delivered": 10000,
+          "seconds": 834.61
+        },
+        {
+          "delivered": 11001,
+          "seconds": 901.21
+        },
+        {
+          "delivered": 12000,
+          "seconds": 977.42
+        },
+        {
+          "delivered": 13005,
+          "seconds": 1050.11
+        },
+        {
+          "delivered": 14001,
+          "seconds": 1104.97
+        },
+        {
+          "delivered": 15000,
+          "orders": 15000,
+          "receipts": 15000,
+          "attempts": 15000,
+          "total_orders": 15000,
+          "total_receipts": 15000,
+          "elapsed_s": 1172.877,
+          "deliveries_per_s": 12.79,
+          "final_updates": 1,
+          "last_viewer_s": 1173.303
+        }
+      ],
+      "completed": true
+    },
+    {
+      "viewers": 15000,
+      "webhooks_planned": 1,
+      "reader": "line",
+      "observations": [
+        {
+          "connected": 2500
+        },
+        {
+          "connected": 5000
+        },
+        {
+          "connected": 7500
+        },
+        {
+          "connected": 10000
+        },
+        {
+          "connected": 12500
+        },
+        {
+          "connected": 15000
+        },
+        {
+          "viewers": 15000,
+          "connect_s": 166.13
+        },
+        {
+          "accepted": 1,
+          "intake_s": 0.275,
+          "p95_response_ms": 267.63
+        },
+        {
+          "delivered": 0,
+          "seconds": 0.28
+        },
+        {
+          "delivered": 1,
+          "orders": 1,
+          "receipts": 1,
+          "attempts": 1,
+          "total_orders": 1,
+          "total_receipts": 1,
+          "elapsed_s": 2.376,
+          "deliveries_per_s": 0.42,
+          "final_updates": 15000,
+          "last_viewer_s": 28.265
+        }
+      ],
+      "completed": true
+    },
+    {
+      "viewers": 15000,
+      "webhooks_planned": 15000,
+      "reader": "chunk",
+      "observations": [
+        {
+          "connected": 2500
+        },
+        {
+          "connected": 5000
+        },
+        {
+          "connected": 7500
+        },
+        {
+          "connected": 10000
+        },
+        {
+          "connected": 12500
+        },
+        {
+          "connected": 15000
+        },
+        {
+          "viewers": 15000,
+          "connect_s": 203.73,
+          "first_over_4s": 774,
+          "slowest_first_s": 7.341
+        },
+        {
+          "accepted": 1
+        },
+        {
+          "accepted": 100
+        }
+      ],
+      "completed": false,
+      "error": "Two httpx.ReadError exceptions during submission. Target workload stopped early.",
+      "post_shutdown_audit": {
+        "stored": 267,
+        "unique_keys": 267,
+        "delivered": 267,
+        "attempts": 267,
+        "matching_orders": 267,
+        "matching_receipts": 267,
+        "total_orders": 267,
+        "total_receipts": 267
+      }
+    }
+  ]
+}

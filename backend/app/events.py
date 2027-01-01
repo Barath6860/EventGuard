@@ -22,8 +22,10 @@ router = APIRouter(route_class=SignedWebhookRoute)
     status_code=status.HTTP_202_ACCEPTED,
     responses={
         401: {"description": "Webhook signature or timestamp authentication failed."},
+        413: {"description": "Local webhook exceeds 1 MiB."},
+        408: {"description": "Webhook upload timed out."},
         409: {"description": "This source and event key identify a different event."},
-        503: {"description": "Event storage is temporarily unavailable."},
+        503: {"description": "Service busy or storage unavailable. Retry with the same key."},
     },
     openapi_extra={"parameters": [
         {"name": TIMESTAMP_HEADER, "in": "header", "required": True, "schema": {"type": "string"},

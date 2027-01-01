@@ -1,5 +1,6 @@
+import { streamUrl } from "./data/stream.js";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getAlerts, getCircuits, getEvent, getEvents, getLab, getMetrics, getSummary, receiverDestination, retryEvent } from "./data/api.js";
+import { getAlerts, getCircuits, getEvent, getEvents, getLab, getMetrics, getOverview, getSummary, receiverDestination, retryEvent } from "./data/api.js";
 import {
   appendDemoExecution,
   buildDemoState,
@@ -132,6 +133,9 @@ export default function App({ onSignOut, justSignedIn, account, readOnly = false
     if (page === "metrics") return latestWindows(signal, readOnly);
     if (page === "lab") return getLab(signal);
 
+    if (!readOnly) return getOverview(signal);
+
+    // The public demo uses its own restricted routes and has no SSE fallback.
     const [summary, events, alerts, windows, circuits] = await Promise.all([
       getSummary(signal), getEvents(5, 0, {}, signal), getAlerts({ limit: 3, active: true }, signal), latestWindows(signal, readOnly), getCircuits(signal),
     ]);
@@ -143,7 +147,9 @@ export default function App({ onSignOut, justSignedIn, account, readOnly = false
     page === "alerts" ? { ...alertQuery, demoCount: readOnly ? demoAlertCount : 0 } :
     {},
   );
-  const live = usePolling(readOnly && page === "lab" ? null : queryKey, read, page === "lab" || readOnly ? 0 : 5000);
+  const filters = page === "events" ? eventQuery : page === "alerts" ? alertQuery : { destination: receiverDestination };
+  const stream = readOnly || page === "lab" ? null : streamUrl(page, filters);
+  const live = usePolling(readOnly && page === "lab" ? null : queryKey, read, page === "lab" || readOnly ? 0 : 5000, stream);
 
   useEffect(() => {
     if (!readOnly || !live.data) return;
@@ -157,7 +163,8 @@ export default function App({ onSignOut, justSignedIn, account, readOnly = false
   const readDetail = useCallback(signal => getEvent(eventId, signal), [eventId]);
   const previousDetail = lastEvent.current;
   const interval = !previousDetail || previousDetail.id !== eventId || waiting(previousDetail.status) ? 1000 : 5000;
-  const details = usePolling(eventId && !demoEvent ? eventId : null, readDetail, readOnly ? 0 : interval);
+  const details = usePolling(eventId && !demoEvent ? eventId : null, readDetail, readOnly ? 0 : interval,
+    readOnly ? null : streamUrl("detail", { item_id: eventId }));
 
   useEffect(() => {
     const event = details.data;
@@ -289,7 +296,7 @@ export default function App({ onSignOut, justSignedIn, account, readOnly = false
         </div>
       )}
       {page !== "lab" && live.at && <div className={"data-freshness" + (live.error ? " stale" : "")} role={live.error ? "status" : undefined}>
-        {live.error ? "Stale data. " + live.error + " " : ""}Last updated <Timestamp value={live.at} format="compact" />
+        {live.error ? "Stale data. " + live.error + " " : ""}{!readOnly && (live.streaming ? "Live · " : "Polling · ")}Last updated <Timestamp value={live.at} format="compact" />
       </div>}
       {!pageView ? live.error ?
         <Empty title="Live dashboard unavailable" message={live.error} action={<button className="button" onClick={refresh}>Try again</button>} /> :

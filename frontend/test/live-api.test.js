@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getAlerts, getEvents, retryEvent } from "../src/data/api.js";
+import { getAlerts, getEvents, getOverview, receiverDestination, retryEvent } from "../src/data/api.js";
 import { recentWindows, retryReason } from "../src/data/monitoring.js";
 import { segments } from "../src/data/chart.js";
 
@@ -57,4 +57,26 @@ test("Live retry reasons cover holds, lease recovery, terminal errors and limits
   assert.match(retryReason({ ...event, retry_not_before: "2026-12-11T10:00:20Z" }, Date.parse("2026-12-11T10:00:19Z")), /Retry-After/);
   assert.match(retryReason({ ...event, attempts: [{ outcome: "FAILED", retryable: false }] }), /permanent/);
   assert.match(retryReason({ ...event, manual_retry_count: 2 }), /exhausted/);
+});
+
+test("one private overview request returns every section and rejects partial snapshots", async t => {
+  const controller = new AbortController();
+  const snapshot = {
+    summary: { total_events: 0, active_alerts: 0,
+      totals: { DELIVERED: 0, FAILED: 0, RETRY_SCHEDULED: 0, PENDING: 0, IN_PROGRESS: 0 } },
+    events: [], alerts: [], windows: [], circuits: [],
+  };
+  let response = snapshot;
+  const fetch = t.mock.method(globalThis, "fetch", async (path, options) => {
+    assert.equal(path, "/api/dashboard/overview?" + new URLSearchParams({ destination: receiverDestination }));
+    assert.equal(options.credentials, "same-origin");
+    assert.equal(options.signal, controller.signal);
+    return Response.json(response);
+  });
+  assert.deepEqual(await getOverview(controller.signal), snapshot);
+  assert.equal(fetch.mock.callCount(), 1);
+  for (const key of Object.keys(snapshot)) {
+    response = { ...snapshot, [key]: undefined };
+    await assert.rejects(getOverview(controller.signal), /invalid response/);
+  }
 });

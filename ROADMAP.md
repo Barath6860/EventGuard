@@ -407,3 +407,79 @@ Confusion matrices in [[TN, FP], [FN, TP]] order were [[149, 43], [48, 144]], [[
 
 - GoatCounter was removed from the planned frontend release after the operator saw zero recorded visits and preferred a clearer dashboard. The replacement has optional Cloudflare Web Analytics configuration, public HTTPS recruiter-only tracking, and no additional Northflank resources.
 - Verified 25 frontend tests, isolated production Web build and all three gateway configuration/health checks. Hosted activation remains pending the public beacon site token and billing review. [Deployment documentation](docs/milestone-19-cloud-deployment.md#replacement-with-cloudflare-web-analytics--local-verification).
+
+## Milestone 20 — Local webhook processing
+
+- Added configurable local workers, transaction-aware PostgreSQL wake-ups, an ordered due-work index and bounded worker pools. Single-worker default retained.
+- With four workers, 1,000 signed events completed in 15.00 s and 5,000 in 75.35 s. All expected orders were present once. Original single-worker runs took 54.47 s and 289.31 s.
+- [Method, results and limitations](docs/milestone-20.md). 209 Python tests passed. One legacy ML version test failed identically on the starting commit. No cloud rollout. Awaiting review.
+
+## Milestone 20.1 — Local automatic workers
+
+- Optional 1–4 workers with a smaller configurable maximum, resource and receiver checks, gradual startup and cooperative retirement after lower demand.
+- Signed local batches delivered 1,000 in 18.01 s and 5,000 in 76.48 s with one matching order per event. Observed four workers returning to one. See [results and controls](docs/milestone-20.1.md).
+- All 49 focused tests passed. Full Python suite had 226 passes and the existing legacy model version mismatch. No hosted deployment. Awaiting review.
+
+### Important final report decision • Milestone 20.1
+
+Use four fixed workers locally for faster batch completion. Keep automatic scaling optional and the cloud limit at one. Include [both performance tables and the resource trade-off](docs/final-report-performance.md) in the final report.
+
+Verified four default worker starts and five signed deliveries with five matching orders on local PostgreSQL. The Python suite passed 230 tests with one known legacy ML version failure. No hosted changes.
+
+## Milestone 21 — Live operator dashboard
+
+- Added authenticated SSE, shared snapshots by operator and view, reconnection and fallback polling. Verified automatic delivery updates, recovery and a normal Lab run in local Chromium.
+- All 100, 500 and 1,000 local streams received a simulated change in separate single-session trials. [Performance evidence and constraints](docs/milestone-21.md).
+- 235 Python tests passed with the known legacy ML version failure. All 27 frontend tests and the build passed. Local only. Awaiting review.
+- [Final report — live dashboard](docs/final-report-performance.md#how-the-dashboard-receives-live-updates) includes the payment sequence, shared reads, recovery and local SSE measurements.
+
+## Milestone 22 — System stability and overload protection
+
+- Kept four fixed local workers. Added worker health reporting, graceful shutdown, separate request limits, bounded webhook uploads and proxy settings for live streams.
+- Verified overload and retry, one slow delivery during shutdown and 1,000 shared dashboard connections through local Nginx. [Evidence and limitations](docs/milestone-22.md).
+- All 12 new stability checks passed. Backend total 247 passed and one known legacy model version failure. All 27 frontend tests and build passed. Docker and 15,000-user capacity remain unverified. Local only. Awaiting review.
+
+### Post-Milestone 22 — Local dashboard simplification
+
+Removed the local Nginx service and kept the isolated Northflank setup. Verified login, live updates, duplicate handling and four workers on native PostgreSQL. All 1,000 shared streams received a simulated change. Docker verification and the legacy ML version mismatch remain open. [Details and rollback](docs/direct-local-web.md).
+
+### Milestone 23 — Local load testing completed with a failed capacity target
+
+- Verified 15,000 payments with one viewer and 1,000 payments with 1,000 shared streams. All 15,000 streams saw one payment, with a delay.
+- Combined 15,000 × 15,000 stopped on two HTTP read errors. Investigation remains open. All 23 focused checks passed. [Evidence](docs/milestone-23.md). Awaiting review.
+
+### Milestone 23 follow-up — Combined retest completed locally
+
+- Four fixed workers. Sequential 1,000-event tests averaged 38% less delivery time. All 144 targeted checks passed.
+- The 15,000 × 15,000 shared-stream test finished once. The remaining 488 long stream gaps and real browser fallback need further validation. [Retest report](docs/milestone-23-tuning.md). Awaiting review.
+
+### Milestone 23 validation — Local testing complete, production readiness open
+
+- Second 15,000 × 15,000 shared overview run completed. Verified one Chromium fallback/reconnect scenario and a worker crash after receiver commit.
+- High fallback pressure left incomplete dashboard reads. 260 Python checks passed, one historical model check failed. 27 frontend checks and build passed. [Evidence](docs/milestone-23-validation.md). No live deployment.
+
+### Milestone 23 follow-up — Dashboard fallback and ML reproducibility
+
+- Implemented randomized polling and capped exponential backoff. In two local tests all 258 simulated overviews recovered within three rounds. The five-second fixed control recovered 210 within six. Chromium confirmed increasing delays, reset after success and automatic return to Live.
+- Stabilized the historical model ID for tiny rounding differences without changing scoring. All 262 Python and 29 frontend tests passed. The frontend build passed.
+- Still open after one minute of continuous fallback. 36/258 never refreshed and 63/258 succeeded on their last attempt. All 100 webhooks were delivered. [Evidence](docs/milestone-23-polling.md). No deployment.
+
+### Milestone 23 follow-up — Private overview aggregation
+
+- Replaced five private overview requests with one, sharing overlapping reads within an account and destination. Both one-minute outage tests finished with 258/258 successful last refreshes, up from 63/258. Temporary HTTP 503 responses occurred in one run. All 100 payments per run were delivered.
+- Chromium confirmed fallback, recovery and backoff. [Evidence and remaining limits](docs/milestone-23-aggregation.md). Local only. Independent accounts and production capacity remain unverified.
+
+### Milestone 23 — Local 15,000-request validation
+
+- 265 Python and 30 frontend tests passed. The frontend build and browser recovery passed. One viewer and the isolated shared-view repeat each observed 15,000 delivered payments with matching orders and receipts. The first combined attempt timed out before intake. In the repeat, 4,650 shared connections had gaps over 20 seconds.
+- The distinct-view and fallback targets failed. 64 of 15,000 different filters received live data. Only 221 dashboards had a successful final read in the one-minute distinct-filter outage, and 88 when payment intake started at the same time. Actual independent accounts are unsupported. [Evidence and limitations](docs/milestone-23-scale.md). No production code, hosting or service limits changed.
+
+### Milestone 23 — Local retest after sharing overview data
+
+- All 15,000 filtered streams opened. All 15,000 shared viewers saw the final count without gaps over 20 seconds. All three payment runs matched 15,000 orders and receipts each. 267 Python tests, 30 frontend tests, the build and browser recovery passed.
+- Fallback reads still queued for up to a 19.772-second 95th percentile under combined load. Keep production readiness open. [Retest and scope](docs/milestone-23-retest.md).
+
+### Milestone 24 — Failure simulation and load testing
+
+- [Local benchmark results](BENCHMARKS.md) include full-ramp crash recovery, duplicate races, 1,000 flaky deliveries, database and circuit recovery, and two 30-minute Locust runs. Test scripts only. No change to the four-worker default.
+- The gradual 500-user profile matched 1,331 orders at 14.79 requests/s. The faster 500-user repeat rejected 3,579 of 5,109 requests initially. All matched after the sender retried. Exact single-millisecond arrival and production readiness remain unverified. Review the difference between accepted events and rejected requests before presenting these numbers.

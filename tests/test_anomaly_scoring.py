@@ -144,12 +144,13 @@ def test_worker_keeps_polling_when_scoring_is_available_or_unavailable(monkeypat
         return False
 
     monkeypatch.setattr(worker, "ThreadPoolExecutor", ReadyExecutor)
+    monkeypatch.setattr(worker.QueueWakeup, "listen", lambda self: None)
     monkeypatch.setattr(worker.time, "monotonic", lambda: next(ticks))
     monkeypatch.setattr(worker.time, "sleep", lambda seconds: calls.append("idle"))
     monkeypatch.setattr(worker, "run_once", run_once)
     monkeypatch.setattr(worker, "aggregate_closed_windows", lambda engine: calls.append("aggregate"))
     monkeypatch.setattr(worker, "score_completed_windows", lambda engine, model: calls.append("score"))
-    monkeypatch.setattr("sys.argv", ["worker", "--database", "eventguard_test"])
+    monkeypatch.setattr("sys.argv", ["worker", "--database", "eventguard_test", "--workers", "1"])
     assert worker.main() == 0
     assert calls == ["delivery", "aggregate", *(["score"] if available else []), "idle"]
 

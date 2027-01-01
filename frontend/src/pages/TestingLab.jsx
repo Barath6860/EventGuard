@@ -1,3 +1,4 @@
+import { streamUrl } from "../data/stream.js";
 import React, { useCallback, useEffect, useState } from "react";
 import { getLabRun, labCommand } from "../data/api.js";
 import { demonstrations, terminalStates } from "../data/lab.js";
@@ -28,7 +29,7 @@ export default function TestingLab({ onSelect, onEvents, availability, availabil
   const active = run && !terminalStates.has(run.status);
   const runId = active ? run.id : null;
   const read = useCallback(signal => getLabRun(runId, signal), [runId]);
-  const live = usePolling(runId, read, 650);
+  const live = usePolling(runId, read, 650, streamUrl("run", { item_id: runId }));
   const expected = group.cases.find(([id]) => id === selected);
   const canCount = ["anomaly", "eligibility"].includes(group.key) && !["empty", "sparse"].includes(selected);
   const canDelay = ["rate_limit", "within_cap", "above_cap"].includes(selected);
@@ -91,7 +92,7 @@ export default function TestingLab({ onSelect, onEvents, availability, availabil
       <span className="lab-state" data-available={availability?.receiver?.available}>
         {availability?.receiver?.available ? "Receiver reachable" : availability ? "Receiver unavailable" : "Checking receiver"}
       </span>
-      {lastRefresh && <small>Last refreshed <Timestamp value={lastRefresh} format="compact" /></small>}
+      {lastRefresh && <small>{active && (live.streaming ? "Live · " : "Polling · ")}Last refreshed <Timestamp value={lastRefresh} format="compact" /></small>}
     </section>
     {availabilityError && <p role="alert" className="lab-message">Could not refresh Testing Lab. {availabilityError}</p>}
     {message && <p role="status" className="lab-message">{message}</p>}

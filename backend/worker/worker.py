@@ -1,19 +1,25 @@
 import argparse
 import logging
+import multiprocessing
 import os
 import signal
 from pathlib import Path
 import time
 from concurrent.futures import ThreadPoolExecutor
+from time import monotonic
+from uuid import uuid4
 
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
-from backend.app.runtime import in_cloud
+from backend.app.runtime import in_cloud, in_container
 from backend.app.database import create_database_engine, database_choices, default_database
 from backend.ml.aggregation import aggregate_closed_windows
 from backend.ml.scoring import score_completed_windows
+from backend.worker.autoscale import Autoscaler, MAX_AUTO, MIN_INTERVAL
 from backend.worker.delivery import DeliveryError, DeliverySession, process_claim, receiver_url
+from backend.worker.heartbeat import Heartbeat
+from backend.worker.wakeup import QueueWakeup
 from backend.worker.queue import claim_due_event, recover_expired_lease
 from backend.worker.retry_policy import DEFAULT_RETRYABLE_HTTP_STATUSES
 
@@ -28,8 +34,9 @@ def run_once(
     receiver_port: int,
     retryable_http_statuses: frozenset[int] = DEFAULT_RETRYABLE_HTTP_STATUSES,
     delivery_session: DeliverySession | None = None,
+    check_recovery: bool = True,
 ) -> bool:
-    recovered_id = recover_expired_lease(database_engine)
+    recovered_id = recover_expired_lease(database_engine) if check_recovery else None
     if recovered_id is not None:
         logger.info("Reconciled expired lease event_id=%s", recovered_id)
 
@@ -72,43 +79,144 @@ def report_database_error(operation: str, error: SQLAlchemyError, database: str)
     return False
 
 
-def stop_worker(_signum, _frame):
-    raise KeyboardInterrupt
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description="Poll the EventGuard queue and deliver due events.")
     parser.add_argument("--receiver-port", type=int, default=8001)
     parser.add_argument("--database", choices=database_choices(), default=default_database())
     parser.add_argument("--retry-http-500", action="store_true", help="Treat HTTP 500 as retryable.")
+    parser.add_argument("--workers", type=int, help="Local delivery processes (1-8, default 4 fixed or 1 starting automatic).")
+    parser.add_argument("--autoscale", action="store_true", default=os.getenv("EVENTGUARD_AUTOSCALE") == "1",
+                        help="Start one local worker and adjust capacity to the ready queue.")
+    parser.add_argument("--max-workers", type=int, choices=range(1, MAX_AUTO + 1),
+                        help="Automatic mode only. Defaults to four.")
     args = parser.parse_args()
+    if args.workers is None:
+        args.workers = 1 if in_cloud() or args.autoscale else 4
+    if args.max_workers is not None and not args.autoscale:
+        parser.error("--max-workers requires --autoscale.")
+    args.max_workers = args.max_workers or MAX_AUTO
+    if args.autoscale and (in_cloud() or args.workers != 1):
+        parser.error("Automatic mode requires one starting worker and a local environment.")
+    if not 1 <= args.workers <= 8 or (in_cloud() and args.workers != 1):
+        parser.error("Choose 1-8 workers locally or one in cloud mode.")
     if not 1 <= args.receiver_port <= 65535:
         parser.error("--receiver-port must be between 1 and 65535.")
 
+    # Each spawned process opens its own connections. Never fork a live engine.
+    context = multiprocessing.get_context("spawn")
+    children = {}
+    args.group_id = uuid4()
+    if in_container() and not in_cloud():
+        Path("/tmp/eventguard-worker-group").write_text(str(args.group_id), encoding="ascii")
+    # A single byte shared across the group. Signal handlers must not acquire locks.
+    args.draining = context.RawValue("b", 0)
+
+    def spawn():
+        stop = context.Event()
+        child = context.Process(target=delivery_process, args=(args, stop), daemon=True)
+        child.start()
+        children[child] = stop
+
+    try:
+        for _ in range(args.workers - 1):
+            spawn()
+        return run_worker(args, children, spawn)
+    except KeyboardInterrupt:
+        return 0
+    finally:
+        for stop in children.values():
+            stop.set()
+        deadline = monotonic() + 15
+        for child in children:
+            child.join(timeout=max(0, deadline - monotonic()))
+            if child.is_alive():
+                logger.error("Shutdown deadline reached. Any unfinished claim will need lease recovery.")
+                child.kill()
+                child.join()
+
+
+def delivery_process(args, stop):
+    raise SystemExit(run_worker(args, stop=stop))
+
+
+def run_worker(args, children=None, spawn=None, stop=None):
+    primary = children is not None
+    scaler = Autoscaler(args.max_workers, receiver_url(args.receiver_port)) if primary and args.autoscale else None
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     retryable_http_statuses = DEFAULT_RETRYABLE_HTTP_STATUSES
     if args.retry_http_500:
         retryable_http_statuses = retryable_http_statuses | {500}
 
-    database_engine = create_database_engine(args.database)
+    database_engine = create_database_engine(args.database, worker=True)
     logger.info("EventGuard worker started database=%s", args.database)
-    model_loader = ThreadPoolExecutor(max_workers=1)
-    model_future = model_loader.submit(load_anomaly_model)
+    model_loader = ThreadPoolExecutor(max_workers=1) if primary else None
+    model_future = model_loader.submit(load_anomaly_model) if primary else None
     model = None
     next_metrics_tick = time.monotonic() + METRICS_INTERVAL_SECONDS
+    next_recovery = 0.0
     delivery_session = DeliverySession()
-    if in_cloud():
-        signal.signal(signal.SIGTERM, stop_worker)
+    wakeup = QueueWakeup(database_engine) if not in_cloud() else None
+    draining = getattr(args, "draining", None)
+    heartbeat = Heartbeat(args.group_id, args.workers) if not in_cloud() and hasattr(args, "group_id") else None
+
+    def request_stop(_signal, _frame):
+        if draining is not None:
+            draining.value = 1
+
+    def stopping():
+        return (draining is not None and draining.value) or (stop is not None and stop.is_set())
+
+    signals = [signal.SIGINT, signal.SIGTERM]
+    if hasattr(signal, "SIGBREAK"):
+        signals.append(signal.SIGBREAK)
+    previous = {sig: signal.signal(sig, request_stop) for sig in signals}
     try:
-        while True:
+        next_start = 0
+        while not stopping():
+            if children:
+                for child, retiring in list(children.items()):
+                    if child.exitcode is None:
+                        continue
+                    child.join()
+                    if child.exitcode != 0 or not retiring.is_set():
+                        logger.error("A delivery process exited unexpectedly.")
+                        return 1
+                    del children[child]
+                    child.close()
+                    logger.info("Retired worker. Processes remaining=%s", 1 + len(children))
+            if scaler:
+                scaler.tick(database_engine, children, spawn)
+            if args.autoscale:
+                delay = next_start - time.monotonic()
+                if delay > 0:
+                    time.sleep(delay)
+                if stop is not None and stop.is_set():
+                    break
+                next_start = time.monotonic() + MIN_INTERVAL
+            if wakeup:
+                wakeup.listen()
+            if stopping():
+                break
             try:
-                did_work = run_once(database_engine, args.receiver_port, retryable_http_statuses, delivery_session)
+                # Keep checking during a continuous backlog without locking the
+                # destination for an empty recovery scan before every claim.
+                now = monotonic()
+                check_recovery = now >= next_recovery
+                did_work = run_once(
+                    database_engine, args.receiver_port, retryable_http_statuses, delivery_session, check_recovery,
+                )
+                if check_recovery:
+                    next_recovery = now + POLL_INTERVAL_SECONDS
+                if heartbeat:
+                    heartbeat.tick(database_engine)
             except SQLAlchemyError as error:
                 if report_database_error("Delivery polling", error, args.database):
                     return 1
                 did_work = False
 
-            if time.monotonic() >= next_metrics_tick:
+            if stopping():
+                break
+            if primary and time.monotonic() >= next_metrics_tick:
                 try:
                     aggregate_closed_windows(database_engine)
                 except SQLAlchemyError as error:
@@ -140,15 +248,26 @@ def main() -> int:
 
                 next_metrics_tick = time.monotonic() + METRICS_INTERVAL_SECONDS
             if not did_work:
-                time.sleep(POLL_INTERVAL_SECONDS)
+                if wakeup:
+                    wakeup.wait(POLL_INTERVAL_SECONDS)
+                else:
+                    time.sleep(POLL_INTERVAL_SECONDS)
     except KeyboardInterrupt:
         logger.info("EventGuard worker stopped")
     finally:
         try:
             delivery_session.close()
         finally:
-            model_loader.shutdown(wait=False, cancel_futures=True)
+            if wakeup:
+                wakeup.close()
+            if model_loader:
+                model_loader.shutdown(wait=False, cancel_futures=True)
+            if heartbeat:
+                heartbeat.close(database_engine)
             database_engine.dispose()
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+            logger.info("EventGuard worker shutdown complete")
     return 0
 
 

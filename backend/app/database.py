@@ -35,7 +35,7 @@ def default_database() -> str:
     return database_choices()[0]
 
 
-def create_database_engine(database: str | None = None) -> Engine:
+def create_database_engine(database: str | None = None, *, worker: bool = False) -> Engine:
     database = default_database() if database is None else database
     if database not in database_choices():
         if in_container():
@@ -73,6 +73,8 @@ def create_database_engine(database: str | None = None) -> Engine:
         )
     return create_engine(
         url,
+        # Each synchronous delivery process uses one short transaction at a time.
+        **({"pool_size": 1, "max_overflow": 0} if worker else {}),
         isolation_level="READ COMMITTED",
         connect_args={"connect_timeout": 5, "options": "-c timezone=UTC"},
     )

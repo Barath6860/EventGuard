@@ -63,6 +63,16 @@ export default function Overview({ data, asOf, onSelect, onAlert, notify }) {
         )}
       </div>
     </div>
+    {data.summary.workers && <section className="panel circuit-panel" aria-label="Worker health">
+      <SectionHead title="Delivery workers" description="Checked in during the last 20 seconds"
+        actions={<strong className="circuit-state" data-state={!data.summary.workers.active ? "OPEN" :
+          data.summary.workers.active < data.summary.workers.expected ? "HALF_OPEN" : "CLOSED"}>
+          {data.summary.workers.active} active
+        </strong>} />
+      {data.summary.workers.warnings.length > 0 && <div role="status" className="worker-warnings">
+        {data.summary.workers.warnings.map(message => <p key={message}>{message}</p>)}
+      </div>}
+    </section>}
     {data.circuits?.map(circuit => <CircuitCard key={circuit.destination_id} circuit={circuit} />)}
     <div className="overview-grid">
       <section className="panel chart-panel">

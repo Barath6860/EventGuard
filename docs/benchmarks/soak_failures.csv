@@ -1,0 +1,3 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/events,CatchResponseError('HTTP 503'),3,2027-01-01T07:27:55Z,2027-01-01T07:27:55Z
+POST,/api/events,CatchResponseError('HTTP 0'),4,2027-01-01T07:19:30Z,2027-01-01T07:32:01Z

@@ -1,0 +1,614 @@
+{
+  "flaky": {
+    "exit": 0,
+    "measurements": [
+      {
+        "accepted": 1
+      },
+      {
+        "accepted": 100
+      },
+      {
+        "accepted": 500
+      },
+      {
+        "accepted": 1000
+      },
+      {
+        "accepted_p95_ms": 99.33
+      },
+      {
+        "stored": 1000,
+        "delivered": 996,
+        "failed": 4,
+        "orders": 996,
+        "receipts": 996,
+        "matched": 996
+      },
+      {
+        "faults": {
+          "500": 499,
+          "ok": 996,
+          "delay": 164
+        },
+        "outcomes": [
+          [
+            "DELIVERED",
+            null,
+            200,
+            996
+          ],
+          [
+            "FAILED",
+            "http_error",
+            500,
+            499
+          ],
+          [
+            "FAILED",
+            "timeout",
+            null,
+            164
+          ]
+        ],
+        "retry_delays": [
+          [
+            1,
+            400,
+            1.000139,
+            1.249938
+          ],
+          [
+            2,
+            161,
+            2.00027,
+            2.495466
+          ],
+          [
+            3,
+            62,
+            4.010084,
+            4.998845
+          ],
+          [
+            4,
+            26,
+            8.11519,
+            9.903394
+          ],
+          [
+            5,
+            10,
+            16.12744,
+            19.899375
+          ]
+        ],
+        "early": 0,
+        "seconds": 349.43
+      }
+    ]
+  },
+  "database": {
+    "exit": 0,
+    "measurements": [
+      {
+        "accepted": 1
+      },
+      {
+        "accepted": 100
+      },
+      {
+        "during_outage": 503
+      },
+      {
+        "after_restart": 202,
+        "elapsed_s": 10.2
+      },
+      {
+        "stored": 101,
+        "delivered": 101,
+        "failed": 0,
+        "orders": 101,
+        "receipts": 101,
+        "matched": 101
+      },
+      {
+        "attempts": [
+          [
+            "ABANDONED",
+            1
+          ],
+          [
+            "FAILED",
+            1
+          ],
+          [
+            "DELIVERED",
+            101
+          ]
+        ]
+      }
+    ]
+  },
+  "circuit": {
+    "exit": 0,
+    "measurements": [
+      {
+        "accepted": 1
+      },
+      {
+        "at_open": 3,
+        "after_10s": 3,
+        "first_probe_s": 30.49
+      },
+      {
+        "stored": 20,
+        "delivered": 20,
+        "failed": 0,
+        "orders": 20,
+        "receipts": 20,
+        "matched": 20
+      },
+      {
+        "probes": 1,
+        "state": "CLOSED"
+      }
+    ]
+  },
+  "duplicates": {
+    "exit": 0,
+    "measurements": [
+      {
+        "first": {
+          "202": 28,
+          "503": 22
+        },
+        "calls": 50,
+        "launch_span_ms": 93.076,
+        "completed": 50,
+        "unique_ids": 1
+      },
+      {
+        "stored": 1,
+        "delivered": 1,
+        "failed": 0,
+        "orders": 1,
+        "receipts": 1,
+        "matched": 1
+      }
+    ]
+  },
+  "tight": {
+    "exit": 0,
+    "measurements": [
+      {
+        "first": {
+          "202": 16,
+          "503": 34
+        },
+        "write_ms": 2.541926,
+        "same_clock_ms": false
+      },
+      {
+        "completed": 50,
+        "unique_ids": 1
+      },
+      {
+        "stored": 1,
+        "delivered": 1,
+        "failed": 0,
+        "orders": 1,
+        "receipts": 1,
+        "matched": 1
+      }
+    ]
+  },
+  "race1": {
+    "exit": 0,
+    "measurements": [
+      {
+        "first": {
+          "202": 16,
+          "503": 34
+        },
+        "write_ms": 2.296928,
+        "same_clock_ms": false
+      },
+      {
+        "completed": 50,
+        "unique_ids": 1
+      },
+      {
+        "stored": 1,
+        "delivered": 1,
+        "failed": 0,
+        "orders": 1,
+        "receipts": 1,
+        "matched": 1
+      }
+    ]
+  },
+  "race2": {
+    "exit": 0,
+    "measurements": [
+      {
+        "first": {
+          "202": 16,
+          "503": 34
+        },
+        "write_ms": 1.9911,
+        "same_clock_ms": false
+      },
+      {
+        "completed": 50,
+        "unique_ids": 1
+      },
+      {
+        "stored": 1,
+        "delivered": 1,
+        "failed": 0,
+        "orders": 1,
+        "receipts": 1,
+        "matched": 1
+      }
+    ]
+  },
+  "race3": {
+    "exit": 0,
+    "measurements": [
+      {
+        "first": {
+          "202": 16,
+          "503": 34
+        },
+        "write_ms": 2.380814,
+        "same_clock_ms": false
+      },
+      {
+        "completed": 50,
+        "unique_ids": 1
+      },
+      {
+        "stored": 1,
+        "delivered": 1,
+        "failed": 0,
+        "orders": 1,
+        "receipts": 1,
+        "matched": 1
+      }
+    ]
+  },
+  "crash": {
+    "exit": 1,
+    "measurements": [
+      {
+        "crashed_key": "11",
+        "restart_after_s": 10.114,
+        "accepted_while_down": 377
+      },
+      {
+        "elapsed_s": 52.57,
+        "locust_exit": 1,
+        "sent": 6146,
+        "codes": {
+          "503": 3050,
+          "202": 3075
+        },
+        "missing": 0,
+        "extra": 0,
+        "p90_ms": 491.21,
+        "p95_ms": 678.92,
+        "peaks": [
+          49.09,
+          249.98,
+          656.6,
+          22,
+          2340
+        ]
+      }
+    ]
+  },
+  "crash-b": {
+    "exit": 1,
+    "measurements": [
+      {
+        "crashed_key": "10",
+        "restart_after_s": 10.007,
+        "accepted_while_down": 405
+      },
+      {
+        "elapsed_s": 58.01,
+        "locust_exit": 1,
+        "sent": 5109,
+        "codes": {
+          "503": 3579,
+          "202": 1530
+        },
+        "missing": 0,
+        "extra": 0,
+        "p90_ms": 1844.79,
+        "p95_ms": 2318.0,
+        "peaks": [
+          53.65,
+          397.63,
+          659.5,
+          19,
+          1297
+        ]
+      },
+      {
+        "stored": 1530,
+        "delivered": 1530,
+        "failed": 0,
+        "orders": 1530,
+        "receipts": 1530,
+        "matched": 1530
+      },
+      {
+        "sender_replays": 3579
+      },
+      {
+        "stored": 5109,
+        "delivered": 5109,
+        "failed": 0,
+        "orders": 5109,
+        "receipts": 5109,
+        "matched": 5109
+      },
+      {
+        "crashed_attempts": [
+          [
+            "ABANDONED"
+          ],
+          [
+            "DELIVERED"
+          ]
+        ]
+      },
+      {
+        "finished_s": 289.08
+      }
+    ]
+  },
+  "paced-b": {
+    "exit": 1,
+    "measurements": [
+      {
+        "crashed_key": "1",
+        "restart_after_s": 10.085,
+        "accepted_while_down": 128
+      },
+      {
+        "elapsed_s": 57.54,
+        "locust_exit": 1,
+        "sent": 1275,
+        "codes": {
+          "202": 1092,
+          "503": 183
+        },
+        "missing": 0,
+        "extra": 0,
+        "p90_ms": 696.31,
+        "p95_ms": 989.72,
+        "peaks": [
+          53.63,
+          329.31,
+          638.6,
+          18,
+          584
+        ]
+      },
+      {
+        "stored": 1092,
+        "delivered": 1092,
+        "failed": 0,
+        "orders": 1092,
+        "receipts": 1092,
+        "matched": 1092
+      },
+      {
+        "sender_replays": 183
+      },
+      {
+        "stored": 1275,
+        "delivered": 1275,
+        "failed": 0,
+        "orders": 1275,
+        "receipts": 1275,
+        "matched": 1275
+      },
+      {
+        "crashed_attempts": [
+          [
+            "ABANDONED"
+          ],
+          [
+            "DELIVERED"
+          ]
+        ]
+      },
+      {
+        "finished_s": 81.65
+      }
+    ]
+  },
+  "steady": {
+    "exit": 1,
+    "measurements": [
+      {
+        "full_ramp_s": 27.15
+      },
+      {
+        "crashed_key": "188",
+        "restart_after_s": 10.003,
+        "accepted_while_down": 119
+      },
+      {
+        "elapsed_s": 97.75,
+        "locust_exit": 1,
+        "sent": 1526,
+        "codes": {
+          "503": 111,
+          "202": 1415
+        },
+        "missing": 0,
+        "extra": 0,
+        "p90_ms": 635.24,
+        "p95_ms": 904.43,
+        "peaks": [
+          92.99,
+          208.01,
+          654.8,
+          18,
+          463
+        ]
+      },
+      {
+        "stored": 1415,
+        "delivered": 1415,
+        "failed": 0,
+        "orders": 1415,
+        "receipts": 1415,
+        "matched": 1415
+      },
+      {
+        "sender_replays": 111
+      },
+      {
+        "stored": 1526,
+        "delivered": 1526,
+        "failed": 0,
+        "orders": 1526,
+        "receipts": 1526,
+        "matched": 1526
+      },
+      {
+        "crashed_attempts": [
+          [
+            "ABANDONED"
+          ],
+          [
+            "DELIVERED"
+          ]
+        ]
+      },
+      {
+        "finished_s": 123.54
+      }
+    ]
+  },
+  "gradual": {
+    "exit": 0,
+    "measurements": [
+      {
+        "full_ramp_s": 51.5
+      },
+      {
+        "crashed_key": "701",
+        "restart_after_s": 10.007,
+        "accepted_while_down": 128
+      },
+      {
+        "elapsed_s": 97.01,
+        "locust_exit": 0,
+        "sent": 1331,
+        "codes": {
+          "202": 1331
+        },
+        "missing": 0,
+        "extra": 0,
+        "p90_ms": 157.26,
+        "p95_ms": 196.86,
+        "peaks": [
+          96.73,
+          212.5,
+          655.2,
+          17,
+          147
+        ]
+      },
+      {
+        "stored": 1331,
+        "delivered": 1331,
+        "failed": 0,
+        "orders": 1331,
+        "receipts": 1331,
+        "matched": 1331
+      },
+      {
+        "crashed_attempts": [
+          [
+            "ABANDONED"
+          ],
+          [
+            "DELIVERED"
+          ]
+        ]
+      },
+      {
+        "finished_s": 97.02
+      }
+    ]
+  },
+  "soak": {
+    "exit": 1,
+    "measurements": [
+      {
+        "elapsed_s": 1801.39,
+        "locust_exit": 1,
+        "sent": 8962,
+        "codes": {
+          "202": 8952,
+          "0": 4,
+          "503": 3
+        },
+        "missing": 0,
+        "extra": 0,
+        "p90_ms": 115.54,
+        "p95_ms": 182.67,
+        "peaks": [
+          1801.07,
+          154.37,
+          638.7,
+          19,
+          27
+        ]
+      }
+    ]
+  },
+  "fresh": {
+    "exit": 0,
+    "measurements": [
+      {
+        "elapsed_s": 1808.05,
+        "locust_exit": 0,
+        "sent": 8970,
+        "codes": {
+          "202": 8970
+        },
+        "missing": 0,
+        "extra": 0,
+        "p90_ms": 116.02,
+        "p95_ms": 187.97,
+        "peaks": [
+          1804.97,
+          189.99,
+          636.2,
+          19,
+          24
+        ]
+      },
+      {
+        "stored": 8970,
+        "delivered": 8970,
+        "failed": 0,
+        "orders": 8970,
+        "receipts": 8970,
+        "matched": 8970
+      },
+      {
+        "finished_s": 1808.09
+      }
+    ]
+  }
+}

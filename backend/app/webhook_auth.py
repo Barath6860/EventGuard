@@ -1,6 +1,8 @@
 from fastapi import HTTPException, Request
 from fastapi.routing import APIRoute
 
+from backend.app.limits import bounded_body
+from backend.app.runtime import in_cloud
 from source import webhook
 
 
@@ -32,7 +34,10 @@ class SignedWebhookRoute(APIRoute):
                 raise authentication_error()
 
             # Request.body() caches the original bytes for the downstream parser.
-            body = await request.body()
+            if in_cloud():
+                body = await request.body()
+            else:
+                request, body = await bounded_body(request)
             if not webhook.signature_matches(key, timestamp, body, supplied):
                 raise authentication_error()
             return await handle(request)

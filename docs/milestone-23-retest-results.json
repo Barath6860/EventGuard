@@ -1,0 +1,550 @@
+{
+  "dash": [
+    {
+      "mode": "streams",
+      "users": 15000,
+      "started": 15000,
+      "first": 15000,
+      "any": 15000,
+      "final": 15000,
+      "codes": {
+        "ok": 15000
+      },
+      "late": 0,
+      "slow": 0,
+      "elapsed_s": 53.748,
+      "success_p95_ms": 1110,
+      "streams_open": 15000
+    },
+    {
+      "mode": "burst",
+      "users": 15000,
+      "started": 15000,
+      "first": 15000,
+      "any": 15000,
+      "final": 15000,
+      "codes": {
+        "ok": 15000
+      },
+      "late": 0,
+      "slow": 14149,
+      "elapsed_s": 39.278,
+      "success_p95_ms": 37128,
+      "streams_open": 0
+    },
+    {
+      "mode": "distinct",
+      "users": 15000,
+      "started": 15000,
+      "first": 15000,
+      "any": 15000,
+      "final": 15000,
+      "codes": {
+        "ok": 37958
+      },
+      "late": 12789,
+      "slow": 33869,
+      "elapsed_s": 90.91,
+      "success_p95_ms": 31531,
+      "streams_open": 0
+    },
+    {
+      "mode": "shared",
+      "users": 15000,
+      "started": 15000,
+      "first": 15000,
+      "any": 15000,
+      "final": 15000,
+      "codes": {
+        "ok": 36739
+      },
+      "late": 13103,
+      "slow": 32827,
+      "elapsed_s": 89.581,
+      "success_p95_ms": 32791,
+      "streams_open": 0
+    }
+  ],
+  "repeat": [
+    {
+      "mode": "streams",
+      "users": 15000,
+      "started": 15000,
+      "first": 15000,
+      "any": 15000,
+      "final": 15000,
+      "codes": {
+        "ok": 15000
+      },
+      "late": 0,
+      "slow": 0,
+      "elapsed_s": 51.069,
+      "success_p95_ms": 1483,
+      "streams_open": 15000
+    },
+    {
+      "mode": "burst",
+      "users": 15000,
+      "started": 15000,
+      "first": 15000,
+      "any": 15000,
+      "final": 15000,
+      "codes": {
+        "ok": 15000
+      },
+      "late": 0,
+      "slow": 12843,
+      "elapsed_s": 19.355,
+      "success_p95_ms": 17787,
+      "streams_open": 0
+    },
+    {
+      "mode": "distinct",
+      "users": 15000,
+      "started": 15000,
+      "first": 15000,
+      "any": 15000,
+      "final": 15000,
+      "codes": {
+        "ok": 54327
+      },
+      "late": 10692,
+      "slow": 42113,
+      "elapsed_s": 75.815,
+      "success_p95_ms": 16722,
+      "streams_open": 0
+    },
+    {
+      "mode": "shared",
+      "users": 15000,
+      "started": 15000,
+      "first": 15000,
+      "any": 15000,
+      "final": 15000,
+      "codes": {
+        "ok": 58867
+      },
+      "late": 11276,
+      "slow": 48602,
+      "elapsed_s": 73.344,
+      "success_p95_ms": 13551,
+      "streams_open": 0
+    }
+  ],
+  "both": [
+    {
+      "connected": 2500
+    },
+    {
+      "connected": 5000
+    },
+    {
+      "connected": 7500
+    },
+    {
+      "connected": 10000
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.877
+    },
+    {
+      "connected": 12500
+    },
+    {
+      "connected": 15000
+    },
+    {
+      "viewers": 15000,
+      "connect_s": 44.439,
+      "first_over_4s": 0,
+      "slowest_first_s": 3.887
+    },
+    {
+      "accepted": 1
+    },
+    {
+      "accepted": 100
+    },
+    {
+      "accepted": 500
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.804
+    },
+    {
+      "accepted": 1000
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.275
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.238
+    },
+    {
+      "accepted": 2500
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 2.212
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.114
+    },
+    {
+      "accepted": 5000
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 2.524
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.551
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.102
+    },
+    {
+      "accepted": 7500
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.599
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.316
+    },
+    {
+      "accepted": 10000
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.828
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.063
+    },
+    {
+      "accepted": 12500
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.961
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.915
+    },
+    {
+      "accepted": 15000
+    },
+    {
+      "accepted": 15000,
+      "intake_s": 435.97,
+      "p95_response_ms": 499.56
+    },
+    {
+      "delivered": 12280,
+      "seconds": 435.98
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.276
+    },
+    {
+      "delivered": 13005,
+      "seconds": 455.53
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.848
+    },
+    {
+      "delivered": 14064,
+      "seconds": 481.32
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.223
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 1.739
+    },
+    {
+      "delivered": 15000,
+      "orders": 15000,
+      "receipts": 15000,
+      "attempts": 15000,
+      "total_orders": 15000,
+      "total_receipts": 15000,
+      "elapsed_s": 510.069,
+      "deliveries_per_s": 29.41,
+      "final_updates": 15000,
+      "gap_over_20s": 0,
+      "max_gap_s": 13.178,
+      "last_viewer_s": 519.525
+    }
+  ],
+  "one": [
+    {
+      "viewers": 1,
+      "connect_s": 0.254,
+      "first_over_4s": 0,
+      "slowest_first_s": 0.251
+    },
+    {
+      "accepted": 1
+    },
+    {
+      "accepted": 100
+    },
+    {
+      "accepted": 500
+    },
+    {
+      "accepted": 1000
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.105
+    },
+    {
+      "accepted": 2500
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.068
+    },
+    {
+      "accepted": 5000
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.152
+    },
+    {
+      "accepted": 7500
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.069
+    },
+    {
+      "accepted": 10000
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.058
+    },
+    {
+      "accepted": 12500
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.069
+    },
+    {
+      "accepted": 15000
+    },
+    {
+      "accepted": 15000,
+      "intake_s": 203.79,
+      "p95_response_ms": 214.16
+    },
+    {
+      "delivered": 4386,
+      "seconds": 203.79
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.06
+    },
+    {
+      "delivered": 5002,
+      "seconds": 218.25
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.049
+    },
+    {
+      "delivered": 6011,
+      "seconds": 244.39
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.049
+    },
+    {
+      "delivered": 7006,
+      "seconds": 272.03
+    },
+    {
+      "delivered": 8007,
+      "seconds": 295.78
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.023
+    },
+    {
+      "delivered": 9002,
+      "seconds": 317.02
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.034
+    },
+    {
+      "delivered": 10010,
+      "seconds": 342.11
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.048
+    },
+    {
+      "delivered": 11005,
+      "seconds": 365.62
+    },
+    {
+      "delivered": 12009,
+      "seconds": 388.85
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.022
+    },
+    {
+      "delivered": 13016,
+      "seconds": 413.95
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.202
+    },
+    {
+      "delivered": 14002,
+      "seconds": 440.02
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.129
+    },
+    {
+      "process": "generator",
+      "peak_delay_s": 0.121
+    },
+    {
+      "delivered": 15000,
+      "orders": 15000,
+      "receipts": 15000,
+      "attempts": 15000,
+      "total_orders": 15000,
+      "total_receipts": 15000,
+      "elapsed_s": 467.926,
+      "deliveries_per_s": 32.06,
+      "final_updates": 1,
+      "gap_over_20s": 0,
+      "max_gap_s": 1.551,
+      "last_viewer_s": 467.993
+    }
+  ],
+  "mix": [
+    {
+      "accepted": 1
+    },
+    {
+      "accepted": 100
+    },
+    {
+      "accepted": 500
+    },
+    {
+      "mode": "distinct",
+      "users": 15000,
+      "started": 15000,
+      "first": 15000,
+      "any": 15000,
+      "final": 15000,
+      "codes": {
+        "ok": 45897
+      },
+      "late": 11998,
+      "slow": 38596,
+      "elapsed_s": 78.967,
+      "success_p95_ms": 19772,
+      "streams_open": 0
+    },
+    {
+      "accepted": 1000
+    },
+    {
+      "accepted": 2500
+    },
+    {
+      "accepted": 5000
+    },
+    {
+      "accepted": 7500
+    },
+    {
+      "accepted": 10000
+    },
+    {
+      "accepted": 12500
+    },
+    {
+      "accepted": 15000
+    },
+    {
+      "webhooks_accepted": 15000,
+      "p95_ms": 262.95
+    },
+    {
+      "matched": 15000,
+      "orders": 15000,
+      "receipts": 15000,
+      "stored": 15000,
+      "elapsed_s": 514.33
+    }
+  ],
+  "browser": [
+    "{\"accepted\": 1}",
+    "{\"accepted\": 1}",
+    "{\"accepted\": 100}",
+    "{\"accepted\": 100}",
+    "503 responses with Retry-After: 4",
+    "200 valid submissions, 100 stored, conflict 409, unsigned 401",
+    "Polling 5.28",
+    "Live 6.78",
+    "Receiver committed once before forced worker exit",
+    "Polling 26.99",
+    "Live 28.89",
+    "document loads, fallback overviews, stream requests, page errors: 1 2 3 0",
+    "100 delivered in browser and DB, 101 attempts, 100 matched orders and receipts",
+    "Browser retry gaps in seconds, then normal polling [5.21, 10.43, 4.19]"
+  ],
+  "unit": "267 passed, 2 warnings in 83.59s (0:01:23)",
+  "legend": {
+    "dash": "preliminary",
+    "repeat": "final dashboard",
+    "both": "shared SSE and payments",
+    "one": "one viewer and payments",
+    "mix": "fallback and payments"
+  },
+  "frontend": {
+    "passed": 30,
+    "failed": 0,
+    "build": "passed"
+  }
+}
