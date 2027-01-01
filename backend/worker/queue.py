@@ -91,9 +91,14 @@ def claim_due_event(
 ) -> Claim | None:
     with Session(database_engine) as session, session.begin():
         circuit = lock_circuit(session, destination_id)
-        now = session.scalar(select(func.clock_timestamp()))
-        if not permits_claim(circuit, now):
-            return None
+        # The next statement starts after we hold the circuit lock. PostgreSQL
+        # can use its stable start time for the due index without an extra trip.
+        if circuit.state == "CLOSED":
+            now = func.statement_timestamp()
+        else:
+            now = session.scalar(select(func.clock_timestamp()))
+            if not permits_claim(circuit, now):
+                return None
         statement = select(Event).where(Event.destination_id == destination_id, *eligible_events(now))
         if event_id is not None:
             statement = statement.where(Event.id == event_id)
@@ -158,8 +163,14 @@ def finish_claim(
 ) -> bool:
     with Session(database_engine) as session, session.begin():
         circuit = lock_circuit(session, claim.destination_id)
-        event = session.scalar(
-            select(Event)
+        # Fetch the matching attempt in the same round trip. The event
+        # lock still protects the token check and both writes.
+        row = session.execute(
+            select(Event, DeliveryAttempt)
+            .join(DeliveryAttempt, and_(
+                DeliveryAttempt.event_id == Event.id,
+                DeliveryAttempt.attempt_no == Event.attempt_count,
+            ))
             .where(
                 Event.id == claim.event_id,
                 Event.destination_id == claim.destination_id,
@@ -167,16 +178,16 @@ def finish_claim(
                 Event.lease_token == claim.token,
                 Event.attempt_count == claim.attempt_no,
             )
-            .with_for_update()
-        )
-        if event is None:
+            .with_for_update(of=Event)
+        ).one_or_none()
+        if row is None:
             return False
+        event, attempt = row
 
         now = session.scalar(select(func.clock_timestamp()))
         if event.lease_until is None or now >= event.lease_until:
             return False
 
-        attempt = get_attempt(session, event.id, claim.attempt_no)
         outcome = "DELIVERED" if error_type is None else "FAILED"
         attempt.outcome = outcome
         attempt.finished_at = now
