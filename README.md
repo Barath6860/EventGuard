@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1><img src="frontend/public/eventguard.svg" width="38" height="38" align="absmiddle" alt=""> &nbsp;EventGuard</h1>
+<h1><img src="eventguard-title.svg" alt="EventGuard"></h1>
 
 ### A Secure and Fault-Tolerant Webhook Orchestration Framework with Automated Recovery and Intelligent Anomaly Detection
 
@@ -48,20 +48,7 @@ The central problem is **ambiguous completion**. Suppose an order service commit
 
 ### Failure and recovery paths
 
-```mermaid
-flowchart TD
-    A[Persist authenticated event] --> B[Claim eligible work]
-    B --> C[Send webhook]
-    C --> D{Outcome}
-    D -->|Valid confirmation| E[Record delivery]
-    D -->|Transient failure| F{Attempts remaining?}
-    F -->|Yes| G[Persist next attempt time]
-    G -->|When due| B
-    F -->|No| H[Mark failed for review]
-    D -->|Permanent rejection| H
-    C -.->|Worker exits before completion| I[Lease expires]
-    I --> B
-```
+![Webhook delivery outcomes. Confirmed deliveries complete, transient failures retry when due while attempts remain, permanent or exhausted failures require review, and expired leases allow recovery.](eventguard-recovery.svg)
 
 ## Core capabilities
 
