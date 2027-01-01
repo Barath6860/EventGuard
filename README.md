@@ -18,8 +18,8 @@
 ![Telemetry](https://img.shields.io/badge/Telemetry-SSE-7C3AED?style=flat-square)
 ![Deployment](https://img.shields.io/badge/Deployment-Northflank-0284C7?style=flat-square)
 
-[1. Overview](#overview) · [2. Architecture](#system-architecture) · [3. Capabilities](#core-capabilities) · [4. Dashboard](#dashboard-and-testing-lab) · [5. Security](#security) · [6. Stack](#technology-stack)<br>
-[7. Setup](#quick-start) · [8. API and persistence](#api-and-persistence) · [9. Tests](#verification-and-benchmarks) · [10. Repository](#repository-structure) · [11. Documentation](#documentation)
+[Overview](#overview) · [Architecture](#system-architecture) · [Capabilities](#core-capabilities) · [Dashboard](#dashboard-and-testing-lab) · [Security](#security) · [Stack](#technology-stack)<br>
+[Setup](#quick-start) · [API and persistence](#api-and-persistence) · [Tests](#verification-and-benchmarks) · [Repository](#repository-structure) · [Documentation](#documentation)
 
 **[🚀 Live demo on Northflank](https://p01--eventguard-web--yj6px6vgv576.code.run/) · [Benchmark report](BENCHMARKS.md) · [Phase 2 engineering report](docs/phase-2-final-report.md)**
 
@@ -51,9 +51,7 @@ The central problem is **ambiguous completion**. Suppose an order service commit
 
 **Two acknowledgements matter.** An intake response of HTTP 202 confirms that EventGuard recognises the event. A validated receiver confirmation allows the worker to record delivery. These milestones can be seconds or minutes apart during an outage.
 
-<a name="failure-and-recovery-paths"></a>
-
-### 2.1 Failure and recovery paths
+### Failure and recovery paths
 
 ![Webhook delivery outcomes. Confirmed deliveries complete, transient failures retry when due while attempts remain, permanent or exhausted failures require review, and expired leases allow recovery.](docs/recovery-flow.svg)
 
@@ -63,7 +61,7 @@ The central problem is **ambiguous completion**. Suppose an order service commit
 
 <a name="01--transactional-idempotency"></a>
 
-### 3.1 Transactional idempotency
+### Transactional idempotency
 
 The combination of **source and event key** identifies a submission. Repeating the same content returns the existing event ID. Reusing that key for different content produces HTTP 409, preserving the original record for investigation.
 
@@ -71,7 +69,7 @@ The receiver independently enforces uniqueness. If it crashes before commit, bot
 
 <a name="02--concurrent-dispatch-and-crash-recovery"></a>
 
-### 3.2 Concurrent dispatch and crash recovery
+### Concurrent dispatch and crash recovery
 
 Workers acquire eligible rows with PostgreSQL `FOR UPDATE SKIP LOCKED`. A locked row does not block another worker from claiming unrelated work. Short transactions keep database locks out of network calls, while expiring leases allow another worker to recover interrupted deliveries.
 
@@ -79,7 +77,7 @@ An index supports the destination and scheduling predicates. PostgreSQL `LISTEN/
 
 <a name="03--retry-classification-and-congestion-control"></a>
 
-### 3.3 Retry classification and congestion control
+### Retry classification and congestion control
 
 Connection failures, timeouts and HTTP 429, 502, 503 and 504 responses qualify for automatic retry by default. The worker evaluates `Retry-After` and applies exponential backoff with up to 25% random jitter. Persisting the next attempt time frees the worker to process another payment.
 
@@ -87,7 +85,7 @@ Six automatic attempts exhaust the normal budget. An eligible failed event can r
 
 <a name="04--destination-specific-circuit-breakers"></a>
 
-### 3.4 Destination-specific circuit breakers
+### Destination-specific circuit breakers
 
 Three qualifying failures open a destination's circuit. Workers suspend dispatch to that receiver for 30 seconds while unrelated destinations remain eligible. A single recovery probe then tests availability. A valid confirmation restores normal dispatch, while another qualifying failure restarts the cooldown.
 
@@ -95,7 +93,7 @@ Retry eligibility and circuit health answer different questions. HTTP 429 defers
 
 <a name="05--multivariate-anomaly-detection"></a>
 
-### 3.5 Multivariate anomaly detection
+### Multivariate anomaly detection
 
 An Isolation Forest evaluates delivery volume, error frequency, timeouts, retries and 95th-percentile latency across metric windows. A receiver may still return HTTP 200 while its responses become unusually slow. Operators can inspect that degradation alongside delivery evidence before explicit failures accumulate.
 
@@ -203,9 +201,7 @@ PostgreSQL stores queue state and reporting data together. This avoids a separat
 
 **Recorded regression results** · 267 backend tests passed · 30 frontend tests passed · Vite build passed. A separate [browser verification](docs/milestone-19-test-report/EventGuard-Test-Report.md) covered 49 scenarios across 14 Testing Lab groups.
 
-<a name="dispatch-performance"></a>
-
-### 9.1 Dispatch performance
+### Dispatch performance
 
 | Synthetic batch | Original single worker | Four fixed workers | Autoscaling, 1–4 workers |
 | --- | ---: | ---: | ---: |
@@ -214,9 +210,7 @@ PostgreSQL stores queue state and reporting data together. This avoids a separat
 
 Four fixed workers completed both batches sooner and remain the local default. Autoscaling can release idle workers, but starting them adds delay during short bursts. The original single-worker comparison also includes scheduling changes, so it cannot isolate the benefit of worker count alone.
 
-<a name="load-fault-injection-and-reconciliation"></a>
-
-### 9.2 Load, fault injection and reconciliation
+### Load, fault injection and reconciliation
 
 | Local experiment | Recorded outcome |
 | --- | --- |
@@ -227,9 +221,7 @@ Four fixed workers completed both batches sooner and remain the local default. A
 | 50 concurrent submissions with one key | 28 immediate acknowledgements and 22 initial HTTP 503 responses. After retries, one event, one attempt, one receipt and one order remained. |
 | 30-minute endurance run with fresh connections | 8,970 calls, zero reported failures and 187.97 ms P95 latency. The connection-reuse run recorded seven failures. |
 
-<a name="capacity-limits-and-interpretation"></a>
-
-### 9.3 Capacity limits and interpretation
+### Capacity limits and interpretation
 
 - **Admission pressure.** A faster 500-user run received 3,579 HTTP 503 responses across 5,109 calls. Reconciliation required the sender to retry rejected submissions with their original keys.
 - **Concurrency precision.** The 50 HTTPX calls started across 93.076 ms. The experiment demonstrates concurrent deduplication. Exact same-millisecond arrival remains unverified.
